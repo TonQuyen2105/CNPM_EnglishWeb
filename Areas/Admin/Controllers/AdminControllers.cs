@@ -81,67 +81,78 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     ? $"Quy-{report.SelectedQuarter}-{report.SelectedYear}"
                     : $"Nam-{report.SelectedYear}";
 
-                var sb = new StringBuilder();
-                sb.AppendLine("STT,Mon hoc,Khoa hoc,So lop,Luot ghi danh hop le,Da hoan thanh,Ty le hoan thanh (%),Diem danh gia TB,Doanh thu uoc tinh (VND)");
-
-                for (var i = 0; i < report.CourseBreakdown.Count; i++)
+                var courseHeaders = new[]
                 {
-                    var row = report.CourseBreakdown[i];
-                    sb.AppendLine(string.Join(",",
-                        (i + 1).ToString(CultureInfo.InvariantCulture),
-                        AdminCoreHelpers.EscapeCsv(row.courseTitle),
-                        AdminCoreHelpers.EscapeCsv(row.subjectName),
-                        row.classCount.ToString(CultureInfo.InvariantCulture),
-                        row.enrollmentCount.ToString(CultureInfo.InvariantCulture),
-                        row.completedCount.ToString(CultureInfo.InvariantCulture),
-                        row.completionRate.ToString("0.0", CultureInfo.InvariantCulture),
-                        row.averageRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "--",
-                        row.revenue.ToString("0", CultureInfo.InvariantCulture)));
-                }
+                    "STT", "Môn học", "Khóa học", "Số lớp", "Lượt ghi danh hợp lệ",
+                    "Đã hoàn thành", "Tỷ lệ hoàn thành (%)", "Điểm đánh giá TB", "Doanh thu ước tính (VND)"
+                };
+                var courseRows = report.CourseBreakdown.Select((row, i) => (IReadOnlyList<object?>)
+                [
+                    i + 1,
+                    row.courseTitle,
+                    row.subjectName,
+                    row.classCount,
+                    row.enrollmentCount,
+                    row.completedCount,
+                    Math.Round(row.completionRate, 1),
+                    row.averageRating.HasValue ? (object)Math.Round(row.averageRating.Value, 1) : "--",
+                    row.revenue
+                ]).ToList();
 
-                sb.AppendLine();
-                sb.AppendLine("THONG KE DOANH THU THEO KHOA HOC");
-                sb.AppendLine("STT,Khoa hoc,So mon,So lop,Luot ghi danh,Da hoan thanh,Ty le hoan thanh (%),Ty trong doanh thu (%),Doanh thu uoc tinh (VND)");
-                for (var i = 0; i < report.SubjectBreakdown.Count; i++)
+                var subjectHeaders = new[]
                 {
-                    var s = report.SubjectBreakdown[i];
-                    sb.AppendLine(string.Join(",",
-                        (i + 1).ToString(CultureInfo.InvariantCulture),
-                        AdminCoreHelpers.EscapeCsv(s.subjectName),
-                        s.courseCount.ToString(CultureInfo.InvariantCulture),
-                        s.classCount.ToString(CultureInfo.InvariantCulture),
-                        s.enrollmentCount.ToString(CultureInfo.InvariantCulture),
-                        s.completedCount.ToString(CultureInfo.InvariantCulture),
-                        s.completionRate.ToString("0.0", CultureInfo.InvariantCulture),
-                        s.revenueSharePercent.ToString("0.0", CultureInfo.InvariantCulture),
-                        s.revenue.ToString("0", CultureInfo.InvariantCulture)));
-                }
+                    "STT", "Khóa học", "Số môn", "Số lớp", "Lượt ghi danh",
+                    "Đã hoàn thành", "Tỷ lệ hoàn thành (%)", "Tỷ trọng doanh thu (%)", "Doanh thu ước tính (VND)"
+                };
+                var subjectRows = report.SubjectBreakdown.Select((s, i) => (IReadOnlyList<object?>)
+                [
+                    i + 1,
+                    s.subjectName,
+                    s.courseCount,
+                    s.classCount,
+                    s.enrollmentCount,
+                    s.completedCount,
+                    Math.Round(s.completionRate, 1),
+                    Math.Round(s.revenueSharePercent, 1),
+                    s.revenue
+                ]).ToList();
 
-                sb.AppendLine();
-                sb.AppendLine("THONG KE DOANH THU PHAN BO THEO GIANG VIEN");
-                sb.AppendLine("STT,Giang vien,Trinh do,Lop chinh / Tong lop,Luot hoc vien,Da hoan thanh,Ty le hoan thanh (%),Ty trong doanh thu (%),Doanh thu phan bo (VND)");
-                for (var i = 0; i < report.TeacherBreakdown.Count; i++)
+                var teacherHeaders = new[]
                 {
-                    var t = report.TeacherBreakdown[i];
-                    sb.AppendLine(string.Join(",",
-                        (i + 1).ToString(CultureInfo.InvariantCulture),
-                        AdminCoreHelpers.EscapeCsv(t.teacherName),
-                        AdminCoreHelpers.EscapeCsv(t.qualification ?? "--"),
-                        AdminCoreHelpers.EscapeCsv($"{t.mainClassCount}/{t.assignedClassCount}"),
-                        t.enrollmentCount.ToString(CultureInfo.InvariantCulture),
-                        t.completedCount.ToString(CultureInfo.InvariantCulture),
-                        t.completionRate.ToString("0.0", CultureInfo.InvariantCulture),
-                        t.revenueSharePercent.ToString("0.0", CultureInfo.InvariantCulture),
-                        t.revenue.ToString("0", CultureInfo.InvariantCulture)));
-                }
+                    "STT", "Giảng viên", "Trình độ", "Lớp chính / Tổng lớp", "Lượt học viên",
+                    "Đã hoàn thành", "Tỷ lệ hoàn thành (%)", "Tỷ trọng doanh thu (%)", "Doanh thu phân bổ (VND)"
+                };
+                var teacherRows = report.TeacherBreakdown.Select((t, i) => (IReadOnlyList<object?>)
+                [
+                    i + 1,
+                    t.teacherName,
+                    t.qualification ?? "--",
+                    $"{t.mainClassCount}/{t.assignedClassCount}",
+                    t.enrollmentCount,
+                    t.completedCount,
+                    Math.Round(t.completionRate, 1),
+                    Math.Round(t.revenueSharePercent, 1),
+                    t.revenue
+                ]).ToList();
 
-                var preamble = Encoding.UTF8.GetPreamble();
-                var body = Encoding.UTF8.GetBytes(sb.ToString());
-                var bytes = new byte[preamble.Length + body.Length];
-                Buffer.BlockCopy(preamble, 0, bytes, 0, preamble.Length);
-                Buffer.BlockCopy(body, 0, bytes, preamble.Length, body.Length);
+                var bytes = AdminCoreHelpers.BuildXlsxWorkbook(
+                    new AdminCoreHelpers.ExcelSheetSpec(
+                        "Theo Môn học",
+                        $"BÁO CÁO HIỆU QUẢ & DOANH THU THEO MÔN HỌC ({periodLabel})",
+                        courseHeaders,
+                        courseRows),
+                    new AdminCoreHelpers.ExcelSheetSpec(
+                        "Theo Khóa học",
+                        $"THỐNG KÊ DOANH THU THEO KHÓA HỌC ({periodLabel})",
+                        subjectHeaders,
+                        subjectRows),
+                    new AdminCoreHelpers.ExcelSheetSpec(
+                        "Theo Giảng viên",
+                        $"THỐNG KÊ DOANH THU PHÂN BỔ THEO GIẢNG VIÊN ({periodLabel})",
+                        teacherHeaders,
+                        teacherRows));
 
-                return File(bytes, "text/csv; charset=utf-8", $"bao-cao-van-hanh-{periodLabel}.csv");
+                return File(bytes, AdminCoreHelpers.ExcelContentType, $"bao-cao-van-hanh-{periodLabel}.xlsx");
             }
             catch (OperationCanceledException)
             {

@@ -211,7 +211,7 @@
         <button type="button" class="btn btn-secondary" data-admin-tools-toggle>Công cụ ▾</button>
         <div class="admin-tools-menu">
           <button type="button" class="btn btn-secondary" id="btn-refresh-reports">Làm mới dữ liệu</button>
-          <button type="button" class="btn btn-secondary" id="btn-export-reports">Xuất báo cáo CSV</button>
+          <button type="button" class="btn btn-secondary" id="btn-export-reports">Xuất báo cáo Excel</button>
         </div>
       </div>
     </div>
@@ -844,7 +844,7 @@
           if (yearVal) params.set('year', yearVal);
           if (quarterVal) params.set('quarter', quarterVal);
           window.location.href = `/Admin/api/Reports/ExportCsv?${params.toString()}`;
-          showToast('Đang tải xuống tệp báo cáo CSV...', 'info');
+          showToast('Đang tải xuống tệp báo cáo Excel (.xlsx)...', 'info');
         });
 
         ['rep-courses-tbody', 'rep-subjects-tbody', 'rep-teachers-tbody'].forEach(id => {

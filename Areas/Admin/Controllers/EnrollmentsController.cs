@@ -270,9 +270,13 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 var paymentLookup = await LoadLatestPaymentsAsync(rows, cancellationToken);
 
-                var sb = new StringBuilder();
-                sb.AppendLine("STT,Học viên,Email,Mã lớp,Tên lớp,Môn học,Ngày ghi danh,Học phí (VND),Trạng thái,Thanh toán,Phương thức,Mã giao dịch");
+                var headers = new[]
+                {
+                    "STT", "Học viên", "Email", "Mã lớp", "Tên lớp", "Môn học",
+                    "Ngày ghi danh", "Học phí (VND)", "Trạng thái", "Thanh toán", "Phương thức", "Mã giao dịch"
+                };
 
+                var excelRows = new List<IReadOnlyList<object?>>(rows.Count);
                 for (var i = 0; i < rows.Count; i++)
                 {
                     var row = rows[i];
@@ -284,29 +288,33 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         : (pay != null
                             ? (string.Equals(pay.Status, "completed", StringComparison.OrdinalIgnoreCase) ? pay.Amount : 0m)
                             : row.Price);
-                    sb.AppendLine(string.Join(",",
-                        (i + 1).ToString(CultureInfo.InvariantCulture),
-                        AdminCoreHelpers.EscapeCsv(row.StudentName),
-                        AdminCoreHelpers.EscapeCsv(row.StudentEmail),
-                        AdminCoreHelpers.EscapeCsv(row.ClassCode),
-                        AdminCoreHelpers.EscapeCsv(row.ClassName),
-                        AdminCoreHelpers.EscapeCsv(row.CourseTitle),
-                        AdminCoreHelpers.EscapeCsv(row.EnrolledAt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)),
-                        fee.ToString("0", CultureInfo.InvariantCulture),
-                        AdminCoreHelpers.EscapeCsv(AdminCoreHelpers.FormatEnrollmentStatusVi(row.Status)),
-                        AdminCoreHelpers.EscapeCsv(FormatPaymentStatusVi(pay?.Status)),
-                        AdminCoreHelpers.EscapeCsv(FormatPaymentMethodVi(pay?.PaymentMethod)),
-                        AdminCoreHelpers.EscapeCsv(pay?.TransactionCode ?? string.Empty)));
+
+                    excelRows.Add(
+                    [
+                        i + 1,
+                        row.StudentName,
+                        row.StudentEmail,
+                        row.ClassCode,
+                        row.ClassName,
+                        row.CourseTitle,
+                        row.EnrolledAt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                        fee,
+                        AdminCoreHelpers.FormatEnrollmentStatusVi(row.Status),
+                        FormatPaymentStatusVi(pay?.Status),
+                        FormatPaymentMethodVi(pay?.PaymentMethod),
+                        pay?.TransactionCode ?? string.Empty
+                    ]);
                 }
 
-                var preamble = Encoding.UTF8.GetPreamble();
-                var body = Encoding.UTF8.GetBytes(sb.ToString());
-                var bytes = new byte[preamble.Length + body.Length];
-                Buffer.BlockCopy(preamble, 0, bytes, 0, preamble.Length);
-                Buffer.BlockCopy(body, 0, bytes, preamble.Length, body.Length);
-
                 var dateTag = DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-                return File(bytes, "text/csv; charset=utf-8", $"danh-sach-ghi-danh-{dateTag}.csv");
+                var bytes = AdminCoreHelpers.BuildXlsxWorkbook(
+                    new AdminCoreHelpers.ExcelSheetSpec(
+                        "Danh sách ghi danh",
+                        $"DANH SÁCH HỌC VIÊN GHI DANH & HỌC PHÍ ({DateTime.UtcNow.AddHours(7):dd/MM/yyyy})",
+                        headers,
+                        excelRows));
+
+                return File(bytes, AdminCoreHelpers.ExcelContentType, $"danh-sach-ghi-danh-{dateTag}.xlsx");
             }
             catch (OperationCanceledException)
             {

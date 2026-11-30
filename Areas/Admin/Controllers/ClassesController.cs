@@ -2080,33 +2080,40 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 var (_, students) = await LoadClassStudentsWithStatsAsync(cls.Id, cls.CourseId, cancellationToken);
 
-                var sb = new StringBuilder();
-                sb.AppendLine("STT,Ho ten,Email,Ngay ghi danh,Hoc phi ap dung (VND),Trang thai,So bai hoan thanh,Chuyen can (%),Diem cao nhat");
+                var headers = new[]
+                {
+                    "STT", "Họ tên", "Email", "Ngày ghi danh", "Học phí áp dụng (VND)",
+                    "Trạng thái", "Số bài hoàn thành", "Chuyên cần (%)", "Điểm cao nhất"
+                };
 
+                var excelRows = new List<IReadOnlyList<object?>>(students.Count);
                 for (var i = 0; i < students.Count; i++)
                 {
                     var st = students[i];
                     var appliedFee = string.Equals(st.Status, "cancelled", StringComparison.OrdinalIgnoreCase) ? 0m : cls.Price;
-                    sb.AppendLine(string.Join(",",
-                        (i + 1).ToString(CultureInfo.InvariantCulture),
-                        AdminCoreHelpers.EscapeCsv(st.FullName),
-                        AdminCoreHelpers.EscapeCsv(st.Email),
-                        AdminCoreHelpers.EscapeCsv(st.EnrolledAt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)),
-                        appliedFee.ToString("0", CultureInfo.InvariantCulture),
-                        AdminCoreHelpers.EscapeCsv(AdminCoreHelpers.FormatEnrollmentStatusVi(st.Status)),
-                        AdminCoreHelpers.EscapeCsv($"{st.CompletedLessons}/{st.TotalLessons} bài"),
-                        st.AttendancePercent.ToString("0.0", CultureInfo.InvariantCulture),
-                        st.MidtermScore.HasValue ? st.MidtermScore.Value.ToString("0.##", CultureInfo.InvariantCulture) : "--"));
+                    excelRows.Add(
+                    [
+                        i + 1,
+                        st.FullName,
+                        st.Email,
+                        st.EnrolledAt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                        appliedFee,
+                        AdminCoreHelpers.FormatEnrollmentStatusVi(st.Status),
+                        $"{st.CompletedLessons}/{st.TotalLessons} bài",
+                        Math.Round(st.AttendancePercent, 1),
+                        st.MidtermScore.HasValue ? (object)Math.Round(st.MidtermScore.Value, 2) : "--"
+                    ]);
                 }
 
-                var preamble = Encoding.UTF8.GetPreamble();
-                var body = Encoding.UTF8.GetBytes(sb.ToString());
-                var bytes = new byte[preamble.Length + body.Length];
-                Buffer.BlockCopy(preamble, 0, bytes, 0, preamble.Length);
-                Buffer.BlockCopy(body, 0, bytes, preamble.Length, body.Length);
-
                 var safeCode = SanitizeFileNamePart(cls.ClassCode);
-                return File(bytes, "text/csv; charset=utf-8", $"bang-diem-chuyen-can-{safeCode}.csv");
+                var bytes = AdminCoreHelpers.BuildXlsxWorkbook(
+                    new AdminCoreHelpers.ExcelSheetSpec(
+                        $"Lớp {cls.ClassCode}",
+                        $"BẢNG ĐIỂM & CHUYÊN CẦN LỚP {cls.ClassCode} - {cls.ClassName}",
+                        headers,
+                        excelRows));
+
+                return File(bytes, AdminCoreHelpers.ExcelContentType, $"bang-diem-chuyen-can-{safeCode}.xlsx");
             }
             catch (OperationCanceledException)
             {

@@ -324,7 +324,7 @@
             <h1 class="page-header-title">Quản lý ghi danh &amp; thanh toán học phí</h1>
           </div>
           <div class="page-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-secondary" id="btn-export-enrollments-csv">Xuất CSV</button>
+            <button type="button" class="btn btn-secondary" id="btn-export-enrollments-csv">Xuất Excel</button>
           </div>
         </div>
 
@@ -1287,7 +1287,7 @@
           const params = buildFilterParams();
           const qs = params.toString();
           window.location.href = qs ? `/Admin/api/Enrollments/ExportCsv?${qs}` : '/Admin/api/Enrollments/ExportCsv';
-          showToast('Đang tải xuống tệp CSV danh sách ghi danh...', 'info');
+          showToast('Đang tải xuống tệp Excel (.xlsx) danh sách ghi danh...', 'info');
           setTimeout(() => {
             isExportingCsv = false;
             setBusy(btn, false);

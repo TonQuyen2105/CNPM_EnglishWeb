@@ -212,7 +212,7 @@
         <button type="button" class="btn btn-secondary" data-admin-tools-toggle>Công cụ ▾</button>
         <div class="admin-tools-menu">
           <button type="button" class="btn btn-secondary" id="btn-open-edit-class" disabled>Chỉnh sửa lớp</button>
-          <a href="#" class="btn btn-secondary" id="btn-export-class-csv" style="pointer-events: none; opacity: 0.6;">Xuất CSV bảng điểm</a>
+          <a href="#" class="btn btn-secondary" id="btn-export-class-csv" style="pointer-events: none; opacity: 0.6;">Xuất Excel bảng điểm</a>
         </div>
       </div>
     </div>
@@ -1229,7 +1229,7 @@
           btn.textContent = 'Đang xuất...';
           btn.style.pointerEvents = 'none';
           btn.style.opacity = '0.65';
-          showToast('Đang tải xuống tệp CSV bảng điểm & chuyên cần...', 'info');
+          showToast('Đang tải xuống tệp Excel (.xlsx) bảng điểm & chuyên cần...', 'info');
           setTimeout(() => {
             isExportingCsv = false;
             btn.textContent = origText;

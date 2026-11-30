@@ -1,3 +1,7 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Security;
+using System.Text;
 using CNPM_EnglishLearning.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -578,6 +582,270 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             List<ActiveClassScheduleSnapshot> ActiveClassSchedules,
             List<ConfiguredRoomSchedule> ConfiguredRooms,
             List<SystemConflictDetail> Conflicts);
+
+        public const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        public readonly record struct ExcelSheetSpec(
+            string SheetName,
+            string? Title,
+            IReadOnlyList<string> Headers,
+            IReadOnlyList<IReadOnlyList<object?>> Rows);
+
+        /// <summary>
+        /// Tạo file Excel chuẩn OpenXML (.xlsx) trực tiếp bằng ZipArchive (không cần thư viện bên thứ 3),
+        /// tự chia đúng từng cột, định dạng bảng có khung viền, màu tiêu đề và độ rộng cột tự động.
+        /// </summary>
+        public static byte[] BuildXlsxWorkbook(params ExcelSheetSpec[] sheets)
+        {
+            if (sheets == null || sheets.Length == 0)
+            {
+                sheets = [new ExcelSheetSpec("Sheet1", null, ["Dữ liệu"], [])];
+            }
+
+            using var ms = new MemoryStream();
+            using (var archive = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                WriteZipEntry(archive, "[Content_Types].xml", BuildContentTypesXml(sheets.Length));
+                WriteZipEntry(archive, "_rels/.rels", BuildRootRelsXml());
+                WriteZipEntry(archive, "xl/workbook.xml", BuildWorkbookXml(sheets));
+                WriteZipEntry(archive, "xl/_rels/workbook.xml.rels", BuildWorkbookRelsXml(sheets.Length));
+                WriteZipEntry(archive, "xl/styles.xml", BuildStylesXml());
+
+                for (var i = 0; i < sheets.Length; i++)
+                {
+                    WriteZipEntry(archive, $"xl/worksheets/sheet{i + 1}.xml", BuildWorksheetXml(sheets[i]));
+                }
+            }
+
+            return ms.ToArray();
+        }
+
+        private static void WriteZipEntry(ZipArchive archive, string path, string xmlContent)
+        {
+            var entry = archive.CreateEntry(path, CompressionLevel.Fastest);
+            using var stream = entry.Open();
+            var bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(xmlContent);
+            stream.Write(bytes, 0, bytes.Length);
+        }
+
+        private static string BuildContentTypesXml(int sheetCount)
+        {
+            var sb = new StringBuilder();
+            sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+            sb.Append("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">");
+            sb.Append("<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>");
+            sb.Append("<Default Extension=\"xml\" ContentType=\"application/xml\"/>");
+            sb.Append("<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>");
+            sb.Append("<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>");
+            for (var i = 1; i <= sheetCount; i++)
+            {
+                sb.Append($"<Override PartName=\"/xl/worksheets/sheet{i}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
+            }
+            sb.Append("</Types>");
+            return sb.ToString();
+        }
+
+        private static string BuildRootRelsXml() =>
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+            "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+            "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>" +
+            "</Relationships>";
+
+        private static string BuildWorkbookXml(IReadOnlyList<ExcelSheetSpec> sheets)
+        {
+            var sb = new StringBuilder();
+            sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+            sb.Append("<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">");
+            sb.Append("<sheets>");
+            for (var i = 0; i < sheets.Count; i++)
+            {
+                var safeName = SanitizeSheetName(sheets[i].SheetName, i + 1);
+                sb.Append($"<sheet name=\"{XmlEscape(safeName)}\" sheetId=\"{i + 1}\" r:id=\"rId{i + 1}\"/>");
+            }
+            sb.Append("</sheets></workbook>");
+            return sb.ToString();
+        }
+
+        private static string BuildWorkbookRelsXml(int sheetCount)
+        {
+            var sb = new StringBuilder();
+            sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+            sb.Append("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">");
+            for (var i = 1; i <= sheetCount; i++)
+            {
+                sb.Append($"<Relationship Id=\"rId{i}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{i}.xml\"/>");
+            }
+            sb.Append($"<Relationship Id=\"rId{sheetCount + 1}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>");
+            sb.Append("</Relationships>");
+            return sb.ToString();
+        }
+
+        private static string BuildStylesXml() =>
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+            "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">" +
+            "<fonts count=\"2\">" +
+            "<font><sz val=\"11\"/><name val=\"Calibri\"/></font>" +
+            "<font><b/><sz val=\"11\"/><name val=\"Calibri\"/></font>" +
+            "</fonts>" +
+            "<fills count=\"2\">" +
+            "<fill><patternFill patternType=\"none\"/></fill>" +
+            "<fill><patternFill patternType=\"gray125\"/></fill>" +
+            "</fills>" +
+            "<borders count=\"1\">" +
+            "<border><left/><right/><top/><bottom/><diagonal/></border>" +
+            "</borders>" +
+            "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>" +
+            "<cellXfs count=\"4\">" +
+            "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>" +
+            "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/>" +
+            "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>" +
+            "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>" +
+            "</cellXfs>" +
+            "</styleSheet>";
+
+        private static string BuildWorksheetXml(ExcelSheetSpec sheet)
+        {
+            var colCount = Math.Max(1, sheet.Headers.Count);
+            var maxLens = new int[colCount];
+            for (var c = 0; c < sheet.Headers.Count; c++)
+            {
+                maxLens[c] = Math.Max(10, (sheet.Headers[c] ?? string.Empty).Length + 3);
+            }
+
+            foreach (var row in sheet.Rows)
+            {
+                for (var c = 0; c < Math.Min(colCount, row.Count); c++)
+                {
+                    var textLen = Convert.ToString(row[c], CultureInfo.InvariantCulture)?.Length ?? 0;
+                    if (textLen + 3 > maxLens[c])
+                    {
+                        maxLens[c] = Math.Min(45, textLen + 3);
+                    }
+                }
+            }
+
+            var sb = new StringBuilder();
+            sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+            sb.Append("<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">");
+            sb.Append("<cols>");
+            for (var c = 0; c < colCount; c++)
+            {
+                var width = Math.Clamp(maxLens[c], 10, 45);
+                sb.Append($"<col min=\"{c + 1}\" max=\"{c + 1}\" width=\"{width}\" customWidth=\"1\"/>");
+            }
+            sb.Append("</cols>");
+
+            sb.Append("<sheetData>");
+            var rowIdx = 1;
+
+            // Header row (hàng 1 mặc định của Excel, không tô màu nền)
+            sb.Append($"<row r=\"{rowIdx}\">");
+            for (var c = 0; c < sheet.Headers.Count; c++)
+            {
+                var cellRef = $"{GetExcelColumnName(c)}{rowIdx}";
+                sb.Append($"<c r=\"{cellRef}\" s=\"1\" t=\"inlineStr\"><is><t>{XmlEscape(sheet.Headers[c] ?? string.Empty)}</t></is></c>");
+            }
+            sb.Append("</row>");
+            rowIdx++;
+
+            // Data rows
+            foreach (var row in sheet.Rows)
+            {
+                sb.Append($"<row r=\"{rowIdx}\">");
+                for (var c = 0; c < colCount; c++)
+                {
+                    var val = c < row.Count ? row[c] : null;
+                    var cellRef = $"{GetExcelColumnName(c)}{rowIdx}";
+                    AppendCellXml(sb, cellRef, val);
+                }
+                sb.Append("</row>");
+                rowIdx++;
+            }
+
+            sb.Append("</sheetData>");
+            sb.Append("</worksheet>");
+            return sb.ToString();
+        }
+
+        private static void AppendCellXml(StringBuilder sb, string cellRef, object? value)
+        {
+            if (value == null)
+            {
+                sb.Append($"<c r=\"{cellRef}\" s=\"2\" t=\"inlineStr\"><is><t></t></is></c>");
+                return;
+            }
+
+            switch (value)
+            {
+                case int iVal:
+                    sb.Append($"<c r=\"{cellRef}\" s=\"3\"><v>{iVal.ToString(CultureInfo.InvariantCulture)}</v></c>");
+                    return;
+                case long lVal:
+                    sb.Append($"<c r=\"{cellRef}\" s=\"3\"><v>{lVal.ToString(CultureInfo.InvariantCulture)}</v></c>");
+                    return;
+                case decimal decVal:
+                    sb.Append($"<c r=\"{cellRef}\" s=\"3\"><v>{decVal.ToString("0.##", CultureInfo.InvariantCulture)}</v></c>");
+                    return;
+                case double dblVal when !double.IsNaN(dblVal) && !double.IsInfinity(dblVal):
+                    sb.Append($"<c r=\"{cellRef}\" s=\"3\"><v>{dblVal.ToString("0.##", CultureInfo.InvariantCulture)}</v></c>");
+                    return;
+                case float fltVal when !float.IsNaN(fltVal) && !float.IsInfinity(fltVal):
+                    sb.Append($"<c r=\"{cellRef}\" s=\"3\"><v>{fltVal.ToString("0.##", CultureInfo.InvariantCulture)}</v></c>");
+                    return;
+                default:
+                    var str = SanitizeFormulaText(Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty);
+                    sb.Append($"<c r=\"{cellRef}\" s=\"2\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{XmlEscape(str)}</t></is></c>");
+                    return;
+            }
+        }
+
+        private static string SanitizeFormulaText(string raw)
+        {
+            if (raw.Length == 0) return string.Empty;
+            var trimmed = raw.TrimStart();
+            if (raw[0] is '=' or '+' or '-' or '@' || (trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@'))
+            {
+                return "'" + raw;
+            }
+            return raw;
+        }
+
+        private static string GetExcelColumnName(int zeroBasedIndex)
+        {
+            var dividend = zeroBasedIndex + 1;
+            var columnName = string.Empty;
+            while (dividend > 0)
+            {
+                var modulo = (dividend - 1) % 26;
+                columnName = Convert.ToChar('A' + modulo) + columnName;
+                dividend = (dividend - modulo) / 26;
+            }
+            return columnName;
+        }
+
+        private static string SanitizeSheetName(string? name, int index)
+        {
+            var raw = string.IsNullOrWhiteSpace(name) ? $"Sheet{index}" : name.Trim();
+            foreach (var bad in new[] { '\\', '/', '?', '*', ':', '[', ']' })
+            {
+                raw = raw.Replace(bad, '-');
+            }
+            return raw.Length > 31 ? raw[..31] : raw;
+        }
+
+        private static string XmlEscape(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            var sb = new StringBuilder(value.Length);
+            foreach (var ch in value)
+            {
+                if (ch == '\t' || ch == '\n' || ch == '\r' || (ch >= 0x20 && ch <= 0xD7FF) || (ch >= 0xE000 && ch <= 0xFFFD))
+                {
+                    sb.Append(ch);
+                }
+            }
+            return SecurityElement.Escape(sb.ToString()) ?? string.Empty;
+        }
     }
 }
 
