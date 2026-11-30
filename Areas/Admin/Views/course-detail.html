@@ -10,13 +10,12 @@
   <link rel="stylesheet" href="../../../wwwroot/css/base.css?v=20261124c">
   <link rel="stylesheet" href="../../../wwwroot/css/layout.css?v=20261124c">
   <link rel="stylesheet" href="../../../wwwroot/css/components.css?v=20261124c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261130b">
 
   <style>
-    .notification-wrapper { position: relative; }
-    .notification-badge-dot {
-      position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
-      border-radius: 50%; background-color: var(--danger-main); border: 2px solid white;
-    }
     .user-profile-trigger {
       display: flex; align-items: center; gap: var(--space-2);
       padding: 4px 8px 4px 4px; border-radius: var(--radius-full);
@@ -126,7 +125,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <a href="../../../index.html" class="nav-item text-danger">
+        <a href="../../../index.html" class="nav-item text-danger" id="sidebar-logout-btn">
           <span class="nav-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -159,51 +158,26 @@
         </div>
 
         <div class="topbar-actions" style="display: flex; align-items: center; gap: 12px;">
-          <!-- Thông báo Dropdown -->
-          <div class="dropdown notification-wrapper">
-            <button type="button" class="btn-icon" id="notifications-btn" title="Thông báo hệ thống">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-              </svg>
-              <span class="notification-badge-dot"></span>
-            </button>
-            <div class="dropdown-menu" id="notifications-dropdown" style="width: 320px; right: 0;">
-              <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 0.8125rem;">
-                Thông báo Quản trị
-              </div>
-              <div style="max-height: 240px; overflow-y: auto;">
-                <div class="dropdown-item" style="display: block; padding: 0.625rem 1rem;">
-                  <strong style="display: block; font-size: 0.75rem;">1 Giáo viên mới chờ xác minh</strong>
-                  <small style="color: var(--text-muted);">Phạm Quang Huy đang đợi duyệt hồ sơ</small>
-                </div>
-                <div class="dropdown-item" style="display: block; padding: 0.625rem 1rem;">
-                  <strong style="display: block; font-size: 0.75rem;">3 Lớp sắp khai giảng</strong>
-                  <small style="color: var(--text-muted);">COMM-01, TOEIC-A01, KIDS-01</small>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- Avatar & Profile Dropdown -->
           <div class="dropdown">
             <div class="user-profile-trigger" id="avatar-dropdown-btn" role="button" tabindex="0">
-              <div class="avatar avatar-sm">AD</div>
-              <div style="text-align: left; line-height: 1.2;" class="d-none d-md-block">
-                <div style="font-size: 0.8125rem; font-weight: 600;">Quản trị viên</div>
-                <div style="font-size: 0.7rem; color: var(--text-muted);">admin@el.com</div>
+              <div class="avatar avatar-sm" data-admin-avatar>AD</div>
+              <div style="text-align: left; line-height: 1.25;" class="d-none d-md-block">
+                <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);" data-admin-name>Quản trị viên</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email>admin@englishlearning.example</div>
               </div>
-              <span style="color: var(--text-muted); margin-left: 4px;">
+              <span style="color: var(--text-muted); margin-left: 2px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </span>
             </div>
 
-            <div class="dropdown-menu" id="avatar-dropdown-menu" style="min-width: 200px; right: 0;">
-              <div style="padding: 0.625rem 1rem; border-bottom: 1px solid var(--border-color);">
-                <div style="font-weight: 700; font-size: 0.875rem;">Quản trị viên</div>
-                <span class="badge badge-primary" style="margin-top: 4px;">Super Admin</span>
+            <div class="dropdown-menu" id="avatar-dropdown-menu" style="min-width: 210px; right: 0;">
+              <div style="padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--border-color);">
+                <div style="font-weight: 600; font-size: 0.84rem; color: var(--text-primary);" data-admin-dropdown-name>Quản trị viên</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email>admin@englishlearning.example</div>
+                <span class="badge badge-primary" style="margin-top: 6px;">Super Admin</span>
               </div>
               <a href="/Admin/users.html" class="dropdown-item">
                 <span>Quản lý người dùng</span>
@@ -402,7 +376,7 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261124d"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261130a"></script>
   <script>
     (function () {
       function escapeHtml(str) {

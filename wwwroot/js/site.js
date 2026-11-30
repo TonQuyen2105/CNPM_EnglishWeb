@@ -181,12 +181,71 @@ function syncStudentUserSession() {
   } catch (_) {}
 }
 
+// Đồng bộ hồ sơ Quản trị viên thật trên Topbar của cổng Admin
+function syncAdminUserProfile() {
+  try {
+    if (getCurrentPortalRole() !== 'admin') return;
+    const u = getStrictPortalUser('admin');
+    if (!u) return;
+
+    const rawName = String(u.full_name || u.fullName || u.name || '').trim();
+    const rawEmail = String(u.email || '').trim();
+    const displayName = rawName || 'Quản trị viên';
+    const displayEmail = rawEmail || 'admin@englishlearning.example';
+
+    const parts = displayName.split(/\s+/).filter(Boolean);
+    const initials = parts.length === 0
+      ? 'AD'
+      : (parts.length === 1
+          ? parts[0].slice(0, 2).toUpperCase()
+          : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase());
+
+    const trigger = document.getElementById('avatar-dropdown-btn');
+    if (trigger) {
+      const avEl = trigger.querySelector('[data-admin-avatar], .avatar');
+      if (avEl) avEl.textContent = initials;
+
+      const nameEl = trigger.querySelector('[data-admin-name]');
+      const emailEl = trigger.querySelector('[data-admin-email]');
+      if (nameEl) nameEl.textContent = displayName;
+      if (emailEl) {
+        emailEl.textContent = displayEmail;
+        emailEl.title = displayEmail;
+      } else if (!nameEl) {
+        const infoDiv = Array.from(trigger.children).find(
+          el => !el.classList.contains('avatar') && el.children && el.children.length >= 2
+        );
+        if (infoDiv) {
+          infoDiv.children[0].textContent = displayName;
+          infoDiv.children[1].textContent = displayEmail;
+          infoDiv.children[1].title = displayEmail;
+        }
+      }
+    }
+
+    const menu = document.getElementById('avatar-dropdown-menu');
+    if (menu) {
+      const menuNameEl = menu.querySelector('[data-admin-dropdown-name]');
+      const menuEmailEl = menu.querySelector('[data-admin-dropdown-email]');
+      if (menuNameEl) {
+        menuNameEl.textContent = displayName;
+      } else if (menu.firstElementChild && menu.firstElementChild.firstElementChild) {
+        menu.firstElementChild.firstElementChild.textContent = displayName;
+      }
+      if (menuEmailEl) {
+        menuEmailEl.textContent = displayEmail;
+      }
+    }
+  } catch (_) {}
+}
+
 // Chạy kiểm tra vai trò cổng & đồng bộ session ngay khi script load
 if (typeof window !== 'undefined') {
   window.getPortalStorageKey = getPortalStorageKey;
   window.getStrictPortalUser = getStrictPortalUser;
   if (enforcePortalRoleGuard()) {
     syncStudentUserSession();
+    syncAdminUserProfile();
   }
 
   // Bọc window.fetch riêng cho cổng Admin: tự động hiện Top Progress Bar + tự đăng nhập lại khi 401/403
@@ -324,6 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Kiểm tra lại vai trò cổng & đồng bộ sau khi DOM đã sẵn sàng
   if (!enforcePortalRoleGuard()) return;
   syncStudentUserSession();
+  syncAdminUserProfile();
 
   // 1. Sidebar Mobile Toggle
   const sidebarToggleBtn = document.getElementById('btn-sidebar-toggle');
@@ -414,9 +474,9 @@ document.addEventListener('DOMContentLoaded', () => {
     styleEl.id = 'admin-tools-dropdown-style';
     styleEl.textContent = [
       '.admin-tools-dropdown { position: relative; display: inline-flex; }',
-      '.admin-tools-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 205px; background: #FFFFFF; border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); padding: 5px; z-index: 60; display: none; flex-direction: column; gap: 2px; }',
+      '.admin-tools-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 205px; background: #FFFFFF; border: 1px solid var(--border-color, #E2E8F0); border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); padding: 5px; z-index: 60; display: none; flex-direction: column; gap: 2px; }',
       '.admin-tools-menu.show { display: flex; }',
-      '.admin-tools-menu > button, .admin-tools-menu > a { width: 100% !important; justify-content: flex-start !important; text-align: left !important; background: transparent !important; border: none !important; box-shadow: none !important; color: var(--text-primary, #0F172A) !important; font-size: 0.8125rem !important; font-weight: 500 !important; padding: 0.5rem 0.75rem !important; border-radius: 7px !important; height: auto !important; gap: 8px !important; display: flex !important; align-items: center !important; text-decoration: none !important; cursor: pointer; }',
+      '.admin-tools-menu > button, .admin-tools-menu > a { width: 100% !important; justify-content: flex-start !important; text-align: left !important; background: transparent !important; border: none !important; box-shadow: none !important; color: var(--text-primary, #0F172A) !important; font-size: 0.825rem !important; font-weight: 500 !important; padding: 0.48rem 0.7rem !important; border-radius: 8px !important; height: auto !important; gap: 8px !important; display: flex !important; align-items: center !important; text-decoration: none !important; cursor: pointer; }',
       '.admin-tools-menu > button:hover:not(:disabled), .admin-tools-menu > a:hover:not(.disabled) { background: var(--neutral-100, #F1F5F9) !important; color: var(--primary-700, #1D4ED8) !important; }',
       '.admin-tools-menu > button.btn-primary { background: #EFF6FF !important; color: #1D4ED8 !important; font-weight: 600 !important; }',
       '.admin-tools-menu > button:disabled { opacity: 0.5 !important; cursor: not-allowed !important; pointer-events: none !important; }'

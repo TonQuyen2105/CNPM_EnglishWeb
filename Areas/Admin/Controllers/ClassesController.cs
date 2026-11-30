@@ -2678,7 +2678,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 .Select(g =>
                 {
                     var first = g.First();
-                    var daysLabel = string.Join(" - ", g.Select(r => r.DayOfWeek).Distinct().OrderBy(d => d).Select(AdminCoreHelpers.FormatDayShort));
+                    var days = g.Select(r => r.DayOfWeek).Distinct().OrderBy(d => d).ToArray();
+                    var daysLabel = string.Join(" - ", days.Select(AdminCoreHelpers.FormatDayShort));
                     return new
                     {
                         first.RoomId,
@@ -2692,6 +2693,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         first.SlotName,
                         first.StartTime,
                         first.EndTime,
+                        Days = days,
                         DaysLabel = daysLabel
                     };
                 })
@@ -2711,6 +2713,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         startTime = AdminCoreHelpers.FormatTime24(x.StartTime),
                         endTime = AdminCoreHelpers.FormatTime24(x.EndTime),
                         timeRange = AdminCoreHelpers.FormatTimeRange(x.StartTime, x.EndTime),
+                        days = x.Days,
                         daysLabel = x.DaysLabel
                     }).ToList());
 
