@@ -325,6 +325,10 @@
           </div>
           <div class="page-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn btn-secondary" id="btn-export-enrollments-csv">Xuất Excel</button>
+            <button type="button" class="btn btn-primary" id="btn-print-enrollments-pdf">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: -2px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              In / Xuất báo cáo PDF
+            </button>
           </div>
         </div>
 
@@ -545,6 +549,7 @@
 
   <!-- Shared Interactive Script -->
   <script src="../../../wwwroot/js/site.js?v=20261130a"></script>
+  <script src="../../../wwwroot/js/admin-pdf-report.js?v=20261201a"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -1292,6 +1297,47 @@
             isExportingCsv = false;
             setBusy(btn, false);
           }, 1500);
+        });
+
+        document.getElementById('btn-print-enrollments-pdf')?.addEventListener('click', async (e) => {
+          const btn = e.currentTarget;
+          setBusy(btn, true, 'Đang chuẩn bị PDF...');
+          try {
+            const allItems = [];
+            let paymentStats = {};
+            let page = 1;
+            let totalPages = 1;
+            do {
+              const params = buildFilterParams();
+              params.set('page', String(page));
+              params.set('pageSize', '50');
+              params.set('lookups', 'false');
+              const data = await fetchJson(`/Admin/api/Enrollments/List?${params.toString()}`);
+              if (Array.isArray(data.items)) allItems.push(...data.items);
+              if (data.paymentStats) paymentStats = data.paymentStats;
+              totalPages = Math.min(10, Number(data.pagination?.totalPages) || 1);
+              page++;
+            } while (page <= totalPages);
+
+            const classSel = document.getElementById('enrollments-class-filter');
+            const statusSel = document.getElementById('enrollments-status-filter');
+            const parts = [];
+            if (classSel && classSel.value && classSel.value !== '0') parts.push(`Lớp: ${classSel.selectedOptions[0]?.textContent || classSel.value}`);
+            if (statusSel && statusSel.value && statusSel.value !== 'all') parts.push(`Trạng thái: ${statusSel.selectedOptions[0]?.textContent || statusSel.value}`);
+            if (activeViewTab && activeViewTab !== 'all') parts.push(`Thanh toán: ${activeViewTab}`);
+            const qText = (searchInput?.value || '').trim();
+            if (qText) parts.push(`Từ khóa: "${qText}"`);
+
+            window.AdminPdfReport?.openEnrollmentsReport({
+              items: allItems,
+              paymentStats,
+              filterSummary: parts.length > 0 ? parts.join(' • ') : 'Tất cả hồ sơ ghi danh'
+            });
+          } catch (err) {
+            showToast(err.message || 'Không thể tải dữ liệu in báo cáo PDF.', 'error');
+          } finally {
+            setBusy(btn, false);
+          }
         });
 
         document.getElementById('enrollments-pagination').addEventListener('click', (e) => {

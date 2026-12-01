@@ -207,11 +207,16 @@
         <option value="4">Quý 4 (T10 - T12)</option>
       </select>
       <select id="report-year-filter" class="form-control" style="width: auto; min-width: 110px;"></select>
+      <button type="button" class="btn btn-primary" id="btn-print-report-pdf">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: -2px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        In / Xuất báo cáo PDF
+      </button>
       <div class="admin-tools-dropdown">
         <button type="button" class="btn btn-secondary" data-admin-tools-toggle>Công cụ ▾</button>
         <div class="admin-tools-menu">
           <button type="button" class="btn btn-secondary" id="btn-refresh-reports">Làm mới dữ liệu</button>
           <button type="button" class="btn btn-secondary" id="btn-export-reports">Xuất báo cáo Excel</button>
+          <button type="button" class="btn btn-secondary" id="btn-print-report-pdf-menu">In / Xuất báo cáo PDF</button>
         </div>
       </div>
     </div>
@@ -348,6 +353,7 @@
 
   <!-- Shared Interactive Script -->
   <script src="../../../wwwroot/js/site.js?v=20261130a"></script>
+  <script src="../../../wwwroot/js/admin-pdf-report.js?v=20261201a"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -446,6 +452,7 @@
       let cachedSubjectBreakdown = [];
       let cachedTeacherBreakdown = [];
       let cachedPeriodRevenue = 0;
+      let lastReportData = null;
 
       function populateYearFilter(years, selectedYear) {
         const yearSel = document.getElementById('report-year-filter');
@@ -785,6 +792,7 @@
           if (isManualRefresh) params.set('refresh', 'true');
 
           const data = await fetchJson(`/Admin/api/Reports/Summary?${params.toString()}`, { signal: controller.signal });
+          lastReportData = data;
           cachedCourseBreakdown = Array.isArray(data.courseBreakdown) ? data.courseBreakdown : [];
           cachedSubjectBreakdown = Array.isArray(data.subjectBreakdown) ? data.subjectBreakdown : [];
           cachedTeacherBreakdown = Array.isArray(data.teacherBreakdown) ? data.teacherBreakdown : [];
@@ -846,6 +854,18 @@
           window.location.href = `/Admin/api/Reports/ExportCsv?${params.toString()}`;
           showToast('Đang tải xuống tệp báo cáo Excel (.xlsx)...', 'info');
         });
+
+        const handleOpenPdfReport = () => {
+          if (!lastReportData) {
+            showToast('Dữ liệu báo cáo đang được tải, vui lòng đợi giây lát.', 'warning');
+            return;
+          }
+          if (window.AdminPdfReport && typeof window.AdminPdfReport.openOperationalReport === 'function') {
+            window.AdminPdfReport.openOperationalReport(lastReportData);
+          }
+        };
+        document.getElementById('btn-print-report-pdf')?.addEventListener('click', handleOpenPdfReport);
+        document.getElementById('btn-print-report-pdf-menu')?.addEventListener('click', handleOpenPdfReport);
 
         ['rep-courses-tbody', 'rep-subjects-tbody', 'rep-teachers-tbody'].forEach(id => {
           document.getElementById(id).addEventListener('click', (e) => {
