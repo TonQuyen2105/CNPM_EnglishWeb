@@ -829,7 +829,10 @@
             </select>
             <button type="button" class="btn btn-secondary" id="btn-header-manage-expenses">Quản lý Khoản chi</button>
             <button type="button" class="btn btn-secondary" id="btn-export-reports">Xuất Excel (.xlsx)</button>
-            <button type="button" class="btn btn-primary" id="btn-export-reports-pdf">Xuất Report PDF</button>
+            <button type="button" class="btn btn-primary" id="btn-print-report-pdf">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: -2px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              In / Xuất báo cáo PDF
+            </button>
           </div>
         </div>
 
@@ -1398,6 +1401,7 @@
 
   <!-- Shared Interactive Script -->
   <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/admin-pdf-report.js?v=20261201a"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -3098,13 +3102,14 @@
           window.location.href = `/Admin/api/Reports/ExportCsv?${qs.toString()}`;
         });
 
-        document.getElementById('btn-export-reports-pdf').addEventListener('click', () => {
-          const qs = new URLSearchParams();
-          if (stateYear !== null) qs.set('year', String(stateYear));
-          qs.set('quarter', String(stateQuarter || 0));
-          if (stateTopMonths > 0) qs.set('topMonths', String(stateTopMonths));
-          if (stateTopScope) qs.set('topScope', stateTopScope);
-          window.location.href = `/Admin/api/Reports/ExportPdf?${qs.toString()}`;
+        document.getElementById('btn-print-report-pdf')?.addEventListener('click', () => {
+          if (!reportCache) {
+            showToast('Dữ liệu báo cáo đang được tải, vui lòng đợi giây lát.', 'warning');
+            return;
+          }
+          if (window.AdminPdfReport && typeof window.AdminPdfReport.openOperationalReport === 'function') {
+            window.AdminPdfReport.openOperationalReport(reportCache);
+          }
         });
 
         document.getElementById('btn-download-expense-template').addEventListener('click', () => {

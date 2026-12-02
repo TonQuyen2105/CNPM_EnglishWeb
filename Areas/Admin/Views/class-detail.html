@@ -212,6 +212,7 @@
       </select>
       <button type="button" class="btn btn-secondary" id="btn-open-edit-class" disabled>Chỉnh sửa lớp</button>
       <a href="#" class="btn btn-secondary" id="btn-export-class-csv" style="pointer-events: none; opacity: 0.6;">Xuất Excel bảng điểm</a>
+      <button type="button" class="btn btn-primary" id="btn-print-class-pdf" disabled>In / Xuất PDF bảng điểm</button>
     </div>
   </div>
 
@@ -432,6 +433,7 @@
 
   <!-- Shared Interactive Script -->
   <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/admin-pdf-report.js?v=20261201a"></script>
   <script>
     (function () {
       // ===== Helpers dùng chung =====
@@ -1094,6 +1096,8 @@
         exportBtn.href = `/Admin/api/Classes/${encodeURIComponent(info.id)}/ExportCsv`;
         exportBtn.style.pointerEvents = '';
         exportBtn.style.opacity = '';
+        const pdfBtn = document.getElementById('btn-print-class-pdf');
+        if (pdfBtn) pdfBtn.disabled = false;
 
         document.getElementById('detail-kpi-students').textContent = `${info.activeStudents} / ${info.maxStudents}`;
         document.getElementById('detail-kpi-lessons').textContent = `${info.totalLessons} bài`;
@@ -1234,6 +1238,15 @@
             btn.style.opacity = '';
           }, 1500);
         });
+
+        const handleOpenClassPdf = () => {
+          if (!currentDetail) {
+            showToast('Dữ liệu lớp học đang được tải, vui lòng đợi giây lát.', 'warning');
+            return;
+          }
+          window.AdminPdfReport?.openClassGradebookReport(currentDetail);
+        };
+        document.getElementById('btn-print-class-pdf')?.addEventListener('click', handleOpenClassPdf);
 
         document.getElementById('edit-class-form').addEventListener('submit', async (e) => {
           e.preventDefault();
