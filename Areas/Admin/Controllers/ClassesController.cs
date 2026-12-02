@@ -70,6 +70,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             string? search,
             int? courseId,
             int? teacherId,
+            string? startDateFrom,
+            string? startDateTo,
+            decimal? minPrice,
+            decimal? maxPrice,
             CancellationToken cancellationToken,
             bool lookups = true)
         {
@@ -94,6 +98,30 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 {
                     var normalizedStatus = status.Trim().ToLowerInvariant();
                     query = query.Where(c => c.Status == normalizedStatus);
+                }
+
+                if (!string.IsNullOrWhiteSpace(startDateFrom)
+                    && DateTime.TryParse(startDateFrom.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedFrom))
+                {
+                    var dFrom = DateTime.SpecifyKind(parsedFrom.Date, DateTimeKind.Unspecified);
+                    query = query.Where(c => c.StartDate >= dFrom);
+                }
+
+                if (!string.IsNullOrWhiteSpace(startDateTo)
+                    && DateTime.TryParse(startDateTo.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTo))
+                {
+                    var dTo = DateTime.SpecifyKind(parsedTo.Date, DateTimeKind.Unspecified);
+                    query = query.Where(c => c.StartDate <= dTo);
+                }
+
+                if (minPrice.HasValue)
+                {
+                    query = query.Where(c => c.Price >= minPrice.Value);
+                }
+
+                if (maxPrice.HasValue)
+                {
+                    query = query.Where(c => c.Price <= maxPrice.Value);
                 }
 
                 if (!string.IsNullOrWhiteSpace(search))
@@ -177,21 +205,97 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     }).ToList()
                     : null;
 
-                var teachers = lookups
-                    ? await (
+                List<object>? teachers = null;
+                if (lookups)
+                {
+                    var rawTeachers = await (
                         from t in _context.Teachers.AsNoTracking()
                         join u in _context.Users.AsNoTracking() on t.UserId equals u.Id
                         where t.IsVerified && u.Role == "teacher" && u.IsActive
                         orderby u.FullName
                         select new
                         {
-                            id = t.Id,
-                            userId = u.Id,
-                            fullName = u.FullName,
-                            qualification = t.Qualification
+                            t.Id,
+                            UserId = u.Id,
+                            u.FullName,
+                            t.Qualification
                         }
-                    ).ToListAsync(cancellationToken)
-                    : null;
+                    ).ToListAsync(cancellationToken);
+
+                    var lookupTeacherIds = rawTeachers.Select(t => t.Id).ToList();
+                    var rawTeacherBusy = lookupTeacherIds.Count == 0
+                        ? []
+                        : await (
+                            from ct in _context.ClassTeachers.AsNoTracking()
+                            join cc in _context.CourseClasses.AsNoTracking() on ct.ClassId equals cc.Id
+                            join cs in _context.ClassSchedules.AsNoTracking() on cc.Id equals cs.ClassId
+                            join ts in _context.TimeSlots.AsNoTracking() on cs.TimeSlotId equals ts.Id
+                            where lookupTeacherIds.Contains(ct.TeacherId)
+                                  && (cc.Status == "upcoming" || cc.Status == "ongoing")
+                            select new
+                            {
+                                ct.TeacherId,
+                                ClassId = cc.Id,
+                                cc.ClassCode,
+                                cc.ClassName,
+                                cc.StartDate,
+                                cc.EndDate,
+                                TimeSlotId = ts.Id,
+                                TimeSlotName = ts.Name,
+                                ts.StartTime,
+                                ts.EndTime,
+                                cs.DayOfWeek
+                            }
+                        ).ToListAsync(cancellationToken);
+
+                    var busyByTeacher = rawTeacherBusy
+                        .GroupBy(x => (x.TeacherId, x.ClassId, x.TimeSlotId))
+                        .Select(g =>
+                        {
+                            var first = g.First();
+                            var days = g.Select(r => r.DayOfWeek).Distinct().OrderBy(d => d).ToArray();
+                            return new
+                            {
+                                first.TeacherId,
+                                first.ClassId,
+                                first.ClassCode,
+                                first.ClassName,
+                                first.StartDate,
+                                first.EndDate,
+                                first.TimeSlotId,
+                                first.TimeSlotName,
+                                first.StartTime,
+                                first.EndTime,
+                                Days = days
+                            };
+                        })
+                        .GroupBy(x => x.TeacherId)
+                        .ToDictionary(
+                            g => g.Key,
+                            g => g.OrderBy(x => x.StartTime).ThenBy(x => x.ClassCode).Select(x => new
+                            {
+                                classId = x.ClassId,
+                                classCode = x.ClassCode,
+                                className = x.ClassName,
+                                startDate = x.StartDate,
+                                endDate = x.EndDate,
+                                timeSlotId = x.TimeSlotId,
+                                timeSlotName = x.TimeSlotName,
+                                startTime = AdminCoreHelpers.FormatTime24(x.StartTime),
+                                endTime = AdminCoreHelpers.FormatTime24(x.EndTime),
+                                timeRange = AdminCoreHelpers.FormatTimeRange(x.StartTime, x.EndTime),
+                                days = x.Days
+                            }).ToList());
+
+                    teachers = rawTeachers.Select(t => (object)new
+                    {
+                        id = t.Id,
+                        userId = t.UserId,
+                        fullName = t.FullName,
+                        qualification = t.Qualification,
+                        busySchedules = busyByTeacher.TryGetValue(t.Id, out var bList) ? bList : []
+                    }).ToList();
+                }
 
                 var classroomsLookup = lookups
                     ? await BuildClassroomsLookupAsync(cancellationToken)
@@ -286,12 +390,13 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         : clsSchedules?.Select(s => (int?)s.TimeSlotId).FirstOrDefault();
 
                     string? effectiveScheduleDays = null;
+                    int[] effectiveSelectedDays = [];
                     if (!isCancelled && clsSchedules != null && clsSchedules.Count > 0)
                     {
-                        var dSet = clsSchedules.Select(s => s.DayOfWeek).Distinct().OrderBy(d => d).ToArray();
-                        if (dSet.SequenceEqual(new[] { 1, 3, 5 })) effectiveScheduleDays = "t246";
-                        else if (dSet.SequenceEqual(new[] { 2, 4, 6 })) effectiveScheduleDays = "t357";
-                        else if (dSet.SequenceEqual(new[] { 1, 2, 3, 4, 5, 6 })) effectiveScheduleDays = "all";
+                        effectiveSelectedDays = clsSchedules.Select(s => s.DayOfWeek).Distinct().OrderBy(d => d).ToArray();
+                        if (effectiveSelectedDays.SequenceEqual(new[] { 1, 3, 5 })) effectiveScheduleDays = "t246";
+                        else if (effectiveSelectedDays.SequenceEqual(new[] { 2, 4, 6 })) effectiveScheduleDays = "t357";
+                        else if (effectiveSelectedDays.SequenceEqual(new[] { 1, 2, 3, 4, 5, 6 })) effectiveScheduleDays = "all";
                     }
 
                     var scheduleSummary = isCancelled
@@ -320,6 +425,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         className = c.ClassName,
                         classroomId = effectiveRoomId,
                         scheduleDays = effectiveScheduleDays,
+                        selectedDays = effectiveSelectedDays,
                         timeSlotId = effectiveTimeSlotId,
                         teacherId = teacherInfo?.TeacherId,
                         teacherName = teacherInfo?.TeacherName ?? "Chưa phân công",
@@ -411,15 +517,14 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
             var teacherId = dto.TeacherId.HasValue && dto.TeacherId.Value > 0 ? dto.TeacherId : null;
             var classroomId = dto.ClassroomId.HasValue && dto.ClassroomId.Value > 0 ? dto.ClassroomId : null;
-            var requestedScheduleDays = string.IsNullOrWhiteSpace(dto.ScheduleDays) ? null : dto.ScheduleDays.Trim().ToLowerInvariant();
-            if (requestedScheduleDays != null && requestedScheduleDays is not ("t246" or "t357" or "all"))
+            if (!TryResolveRequestedDays(dto.SelectedDays, dto.ScheduleDays, out var autoDays, out var createDaysError))
             {
-                return this.ApiBadRequest("Lịch ngày học không hợp lệ (chọn Thứ 2-4-6, Thứ 3-5-7 hoặc Cả tuần).");
+                return this.ApiBadRequest(createDaysError!);
             }
             var requestedTimeSlotId = dto.TimeSlotId.HasValue && dto.TimeSlotId.Value > 0 ? dto.TimeSlotId : null;
-            if (classroomId.HasValue && (string.IsNullOrEmpty(requestedScheduleDays) || !requestedTimeSlotId.HasValue))
+            if (classroomId.HasValue && (autoDays.Count == 0 || !requestedTimeSlotId.HasValue))
             {
-                return this.ApiBadRequest("Khi chọn phòng học cho lớp, vui lòng chọn đầy đủ Lịch ngày học và Ca học để hệ thống xếp vào Thời khóa biểu.");
+                return this.ApiBadRequest("Khi chọn phòng học cho lớp, vui lòng chọn đầy đủ Ca học và ít nhất một Thứ trong tuần để hệ thống xếp vào Thời khóa biểu.");
             }
             if (dto.CourseId <= 0)
             {
@@ -454,7 +559,6 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     await AcquireAdvisoryLockAsync(TeacherLockOffset + teacherId.Value, cancellationToken);
                 }
 
-                var autoDays = ResolveSchedulePatternDays(requestedScheduleDays);
                 var needTimeSlotCheck = classroomId.HasValue && IsActiveClassStatus(status) && requestedTimeSlotId.HasValue;
                 if (needTimeSlotCheck)
                 {
@@ -536,7 +640,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         return this.ApiBadRequest("Ca học được chọn không tồn tại hoặc đang ngừng sử dụng.");
                     }
 
-                    // Một phòng có thể mở nhiều lớp, nhưng mỗi lớp trong cùng phòng bắt buộc phải chọn ca học khác nhau (không trùng TimeSlotId / giao giờ)
+                    // Kiểm tra trùng lịch theo (Phòng, Khoảng ngày, Thứ, Ca) để cùng 1 phòng có thể mở T2-4-6 Ca 1 và T3-5-7 Ca 1
                     var roomSlotConflict = await CheckRoomTimeSlotConflictAsync(
                         null,
                         classroomId!.Value,
@@ -546,6 +650,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         tsInfo.Id,
                         tsInfo.StartTime,
                         tsInfo.EndTime,
+                        autoDays,
                         cancellationToken);
                     if (roomSlotConflict != null)
                     {
@@ -729,12 +834,9 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             var requestedClassroomId = dto.ClassroomId.HasValue && dto.ClassroomId.Value > 0
                 ? dto.ClassroomId
                 : null;
-            var requestedScheduleDays = string.IsNullOrWhiteSpace(dto.ScheduleDays)
-                ? null
-                : dto.ScheduleDays.Trim().ToLowerInvariant();
-            if (requestedScheduleDays != null && requestedScheduleDays is not ("t246" or "t357" or "all"))
+            if (!TryResolveRequestedDays(dto.SelectedDays, dto.ScheduleDays, out var requestedAutoDays, out var updateDaysError))
             {
-                return this.ApiBadRequest("Lịch ngày học không hợp lệ (chọn Thứ 2-4-6, Thứ 3-5-7 hoặc Cả tuần).");
+                return this.ApiBadRequest(updateDaysError!);
             }
             var requestedTimeSlotId = dto.TimeSlotId.HasValue && dto.TimeSlotId.Value > 0
                 ? dto.TimeSlotId
@@ -873,7 +975,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 var datesChanged = courseClass.StartDate.Date != newStartDate.Date || courseClass.EndDate.Date != newEndDate.Date;
                 var capacityIncreased = dto.MaxStudents > courseClass.MaxStudents;
                 var mainTeacherChanged = currentMain?.TeacherId != requestedMainTeacherId;
-                var classroomUpdated = dto.ClassroomId.HasValue;
+                var classroomUpdated = dto.ClassroomId.HasValue || dto.ClearSchedule;
 
                 if (isActivating && newEndDate.Date <= AdminCoreHelpers.GetTodayVnDate())
                 {
@@ -919,11 +1021,20 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     : new List<ClassScheduleWindow>();
 
                 var oldClassroomId = classSchedules.Select(s => (int?)s.ClassroomId).FirstOrDefault();
-                var isClearingRoom = dto.ClassroomId.HasValue && !requestedClassroomId.HasValue;
-                var isReplacingSchedule = willBeActive && requestedClassroomId.HasValue && !string.IsNullOrEmpty(requestedScheduleDays) && requestedTimeSlotId.HasValue;
+                var isClearingRoom = dto.ClearSchedule || (dto.ClassroomId.HasValue && !requestedClassroomId.HasValue);
+                var isReplacingSchedule = willBeActive && !isClearingRoom && requestedClassroomId.HasValue && requestedAutoDays.Count > 0 && requestedTimeSlotId.HasValue;
                 var isMovingExistingRoom = willBeActive && !isReplacingSchedule && !isClearingRoom
                     && dto.ClassroomId.HasValue && requestedClassroomId.HasValue
                     && oldClassroomId != requestedClassroomId && classSchedules.Count > 0;
+
+                if (willBeActive && !isClearingRoom && requestedClassroomId.HasValue && !isReplacingSchedule)
+                {
+                    if ((dto.SelectedDays != null && dto.SelectedDays.Count == 0) || classSchedules.Count == 0)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest("Khi chọn phòng học cho lớp, vui lòng chọn đầy đủ Ca học và ít nhất một Thứ trong tuần để xếp vào Thời khóa biểu (hoặc bấm 'Xếp lịch sau' để bỏ chọn phòng).");
+                    }
+                }
 
                 // 2. Khóa các phòng liên quan theo thứ tự tăng dần (200M + classroomId)
                 var roomsToLock = classSchedules.Select(s => s.ClassroomId).ToList();
@@ -1020,6 +1131,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                             return this.ApiBadRequest("Ca học được chọn không tồn tại hoặc đang ngừng sử dụng.");
                         }
 
+                        var fallbackDays = requestedAutoDays.Count > 0
+                            ? requestedAutoDays
+                            : classSchedules.Select(s => s.DayOfWeek).Distinct().OrderBy(d => d).ToList();
+
                         var explicitRoomSlotErr = await CheckRoomTimeSlotConflictAsync(
                             id,
                             requestedClassroomId.Value,
@@ -1029,6 +1144,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                             explicitTs.Id,
                             explicitTs.StartTime,
                             explicitTs.EndTime,
+                            fallbackDays,
                             cancellationToken);
                         if (explicitRoomSlotErr != null)
                         {
@@ -1130,7 +1246,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 }
                 else if (isReplacingSchedule)
                 {
-                    var autoDays = ResolveSchedulePatternDays(requestedScheduleDays);
+                    var autoDays = requestedAutoDays;
                     var tsInfo = await _context.TimeSlots
                         .AsNoTracking()
                         .Where(ts => ts.Id == requestedTimeSlotId!.Value && ts.IsActive)
@@ -1151,6 +1267,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         tsInfo.Id,
                         tsInfo.StartTime,
                         tsInfo.EndTime,
+                        autoDays,
                         cancellationToken);
                     if (roomSlotConflict != null)
                     {
@@ -2635,6 +2752,43 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             _ => []
         };
 
+        private static bool TryResolveRequestedDays(
+            List<int>? selectedDays,
+            string? scheduleDays,
+            out List<int> resolvedDays,
+            out string? errorMessage)
+        {
+            resolvedDays = [];
+            errorMessage = null;
+
+            if (selectedDays != null && selectedDays.Count > 0)
+            {
+                if (selectedDays.Any(d => d < 1 || d > 7))
+                {
+                    errorMessage = "Danh sách thứ học không hợp lệ (chỉ chấp nhận Thứ 2 đến Chủ nhật: 1..7).";
+                    return false;
+                }
+
+                resolvedDays = selectedDays.Distinct().OrderBy(d => d).ToList();
+                return true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(scheduleDays))
+            {
+                var normalized = scheduleDays.Trim().ToLowerInvariant();
+                if (normalized is not ("t246" or "t357" or "all"))
+                {
+                    errorMessage = "Lịch ngày học không hợp lệ (chọn Thứ 2-4-6, Thứ 3-5-7 hoặc Cả tuần).";
+                    return false;
+                }
+
+                resolvedDays = ResolveSchedulePatternDays(normalized);
+                return true;
+            }
+
+            return true;
+        }
+
         private static string? FormatScheduleDaysLabel(string? scheduleDays) => (scheduleDays ?? string.Empty).Trim().ToLowerInvariant() switch
         {
             "t246" => "Thứ 2 - Thứ 4 - Thứ 6",
@@ -2758,8 +2912,16 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             int targetTimeSlotId,
             TimeSpan targetSlotStart,
             TimeSpan targetSlotEnd,
+            IReadOnlyCollection<int> targetDays,
             CancellationToken cancellationToken)
         {
+            if (targetDays == null || targetDays.Count == 0)
+            {
+                return null;
+            }
+
+            var dayList = targetDays.Distinct().ToList();
+
             var hit = await (
                 from cs in _context.ClassSchedules.AsNoTracking()
                 join cc in _context.CourseClasses.AsNoTracking() on cs.ClassId equals cc.Id
@@ -2769,10 +2931,13 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                       && (cc.Status == "upcoming" || cc.Status == "ongoing")
                       && targetStart <= cc.EndDate
                       && cc.StartDate <= targetEnd
+                      && dayList.Contains(cs.DayOfWeek)
                       && (cs.TimeSlotId == targetTimeSlotId
                           || (ts.StartTime < targetSlotEnd && targetSlotStart < ts.EndTime))
+                orderby cs.DayOfWeek, ts.StartTime
                 select new
                 {
+                    cs.DayOfWeek,
                     cc.ClassCode,
                     cc.ClassName,
                     SlotName = ts.Name,
@@ -2784,7 +2949,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             if (hit != null)
             {
                 var hitRange = AdminCoreHelpers.FormatTimeRange(hit.StartTime, hit.EndTime);
-                return $"Trùng ca học trong cùng phòng: Phòng {classroomName} đã có lớp {hit.ClassCode} ({hit.ClassName}) đăng ký ở ca {hit.SlotName} ({hitRange}). Mỗi lớp trong cùng một phòng bắt buộc phải chọn ca học khác nhau.";
+                var dayText = AdminCoreHelpers.FormatDayFull(hit.DayOfWeek);
+                return $"Phòng {classroomName} đã có lớp {hit.ClassCode} ({hit.ClassName}) vào {dayText} ({hit.SlotName}: {hitRange}) trong khoảng thời gian này.";
             }
 
             return null;
@@ -2810,6 +2976,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             public int? ClassroomId { get; set; }
             public int? TeacherId { get; set; }
             public string? ScheduleDays { get; set; }
+            public List<int>? SelectedDays { get; set; }
             public int? TimeSlotId { get; set; }
             public DateTime StartDate { get; set; }
             public DateTime EndDate { get; set; }
@@ -2825,6 +2992,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             public int CourseId { get; set; }
             public int? ClassroomId { get; set; }
             public string? ScheduleDays { get; set; }
+            public List<int>? SelectedDays { get; set; }
+            public bool ClearSchedule { get; set; }
             public int? TimeSlotId { get; set; }
             public DateTime StartDate { get; set; }
             public DateTime EndDate { get; set; }

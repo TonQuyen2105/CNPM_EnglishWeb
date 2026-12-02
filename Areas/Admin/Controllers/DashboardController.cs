@@ -66,7 +66,9 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         e.UserId,
                         e.ClassId,
                         e.Status,
-                        cc.Price
+                        e.EnrolledAt,
+                        cc.Price,
+                        cc.CourseId
                     }
                 ).ToListAsync(cancellationToken);
 
@@ -128,36 +130,18 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     ? "payments"
                     : "enrollments_estimate";
 
-                // 4. Ghi danh theo tháng (12 tháng của năm hiện tại, hoặc năm mới nhất có dữ liệu; loại ghi danh/lớp đã hủy)
-                var validEnrollmentsBase =
-                    from e in _context.Enrollments.AsNoTracking()
-                    join cc in _context.CourseClasses.AsNoTracking() on e.ClassId equals cc.Id
-                    where (e.Status == "active" || e.Status == "completed") && cc.Status != "cancelled"
-                    select e;
-
-                var targetYear = DateTime.UtcNow.Year;
-                var hasCurrentYear = await validEnrollmentsBase
-                    .AnyAsync(e => e.EnrolledAt.Year == targetYear, cancellationToken);
-                if (!hasCurrentYear)
+                // 4. Ghi danh theo tháng tính trực tiếp trong RAM từ validEnrollments (0 round-trip SQL phụ)
+                var currentYear = DateTime.UtcNow.Year;
+                var targetYear = currentYear;
+                if (validEnrollments.Count > 0 && !validEnrollments.Any(e => e.EnrolledAt.Year == currentYear))
                 {
-                    var latestEnrollmentDate = await validEnrollmentsBase
-                        .OrderByDescending(e => e.EnrolledAt)
-                        .Select(e => (DateTime?)e.EnrolledAt)
-                        .FirstOrDefaultAsync(cancellationToken);
-                    if (latestEnrollmentDate.HasValue)
-                    {
-                        targetYear = latestEnrollmentDate.Value.Year;
-                    }
+                    targetYear = validEnrollments.Max(e => e.EnrolledAt).Year;
                 }
 
-                // Lọc theo khoảng thời gian (sargable) thay vì EXTRACT(year) để tận dụng index trên enrolled_at
-                var yearStart = new DateTime(targetYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-                var yearEnd = yearStart.AddYears(1);
-                var monthlyLookup = await validEnrollmentsBase
-                    .Where(e => e.EnrolledAt >= yearStart && e.EnrolledAt < yearEnd)
+                var monthlyLookup = validEnrollments
+                    .Where(e => e.EnrolledAt.Year == targetYear)
                     .GroupBy(e => e.EnrolledAt.Month)
-                    .Select(g => new { Month = g.Key, Count = g.Count() })
-                    .ToDictionaryAsync(x => x.Month, x => x.Count, cancellationToken);
+                    .ToDictionary(g => g.Key, g => g.Count());
 
                 var monthlyEnrollments = Enumerable.Range(1, 12)
                     .Select(m => new
@@ -168,15 +152,14 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     })
                     .ToList();
 
-                // 5. Phân bổ trình độ: Enrollments -> CourseClasses -> Courses (loại ghi danh/lớp đã hủy)
-                var rawLevels = await (
-                    from e in _context.Enrollments.AsNoTracking()
-                    join cc in _context.CourseClasses.AsNoTracking() on e.ClassId equals cc.Id
-                    join c in _context.Courses.AsNoTracking() on cc.CourseId equals c.Id
-                    where (e.Status == "active" || e.Status == "completed") && cc.Status != "cancelled"
-                    group e by c.Level into g
-                    select new { Level = g.Key, Count = g.Count() }
-                ).ToListAsync(cancellationToken);
+                // 5. Phân bổ trình độ: chỉ lấy { Id, Level } của các Course xuất hiện trong validEnrollments rồi đếm trong RAM
+                var distinctCourseIds = validEnrollments.Select(e => e.CourseId).Distinct().ToList();
+                var courseLevelById = distinctCourseIds.Count == 0
+                    ? new Dictionary<int, string?>()
+                    : await _context.Courses.AsNoTracking()
+                        .Where(c => distinctCourseIds.Contains(c.Id))
+                        .Select(c => new { c.Id, c.Level })
+                        .ToDictionaryAsync(c => c.Id, c => (string?)c.Level, cancellationToken);
 
                 var levelCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                 {
@@ -186,16 +169,21 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     ["other"] = 0
                 };
 
-                foreach (var item in rawLevels)
+                foreach (var e in validEnrollments)
                 {
-                    var key = (item.Level ?? string.Empty).Trim().ToLowerInvariant();
+                    if (!courseLevelById.TryGetValue(e.CourseId, out var rawLevel))
+                    {
+                        continue;
+                    }
+
+                    var key = (rawLevel ?? string.Empty).Trim().ToLowerInvariant();
                     if (key is "beginner" or "intermediate" or "advanced")
                     {
-                        levelCounts[key] += item.Count;
+                        levelCounts[key]++;
                     }
                     else
                     {
-                        levelCounts["other"] += item.Count;
+                        levelCounts["other"]++;
                     }
                 }
 

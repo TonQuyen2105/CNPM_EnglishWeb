@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Security;
 using System.Text;
+using System.Xml.Linq;
 using CNPM_EnglishLearning.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -618,6 +619,166 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             }
 
             return ms.ToArray();
+        }
+
+        /// <summary>
+        /// Đọc danh sách các dòng từ sheet đầu tiên của file Excel chuẩn OpenXML (.xlsx) bằng ZipArchive + XDocument,
+        /// hỗ trợ đầy đủ xl/sharedStrings.xml (t="s"), inlineStr (t="inlineStr"), số (<v>) và căn đúng tọa độ cột (r="A1", "C1"...).
+        /// </summary>
+        public static List<List<string>> ReadXlsxRows(Stream stream)
+        {
+            var rows = new List<List<string>>();
+            using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
+
+            var sharedStrings = new List<string>();
+            var sharedEntry = archive.Entries.FirstOrDefault(e =>
+                string.Equals(e.FullName.Replace('\\', '/').TrimStart('/'), "xl/sharedStrings.xml", StringComparison.OrdinalIgnoreCase));
+
+            if (sharedEntry != null)
+            {
+                using var ssStream = sharedEntry.Open();
+                var ssDoc = XDocument.Load(ssStream);
+                foreach (var si in ssDoc.Descendants().Where(el => el.Name.LocalName == "si"))
+                {
+                    var textParts = si.Descendants()
+                        .Where(el => el.Name.LocalName == "t" && !el.Ancestors().Any(a => a.Name.LocalName == "rPh"))
+                        .Select(el => el.Value);
+                    sharedStrings.Add(string.Concat(textParts));
+                }
+            }
+
+            var sheetEntry = archive.Entries.FirstOrDefault(e =>
+                    string.Equals(e.FullName.Replace('\\', '/').TrimStart('/'), "xl/worksheets/sheet1.xml", StringComparison.OrdinalIgnoreCase))
+                ?? archive.Entries
+                    .Where(e =>
+                    {
+                        var norm = e.FullName.Replace('\\', '/').TrimStart('/');
+                        return norm.StartsWith("xl/worksheets/sheet", StringComparison.OrdinalIgnoreCase)
+                               && norm.EndsWith(".xml", StringComparison.OrdinalIgnoreCase);
+                    })
+                    .OrderBy(e => e.FullName, StringComparer.OrdinalIgnoreCase)
+                    .FirstOrDefault();
+
+            if (sheetEntry == null)
+            {
+                return rows;
+            }
+
+            using var wsStream = sheetEntry.Open();
+            var wsDoc = XDocument.Load(wsStream);
+
+            foreach (var rowEl in wsDoc.Descendants().Where(el => el.Name.LocalName == "row"))
+            {
+                var rowValues = new List<string>();
+                var nextColIndex = 0;
+
+                foreach (var cellEl in rowEl.Elements().Where(el => el.Name.LocalName == "c"))
+                {
+                    var refAttr = cellEl.Attribute("r")?.Value;
+                    var colIndex = TryParseExcelColumnIndex(refAttr, out var parsedCol)
+                        ? parsedCol
+                        : nextColIndex;
+
+                    while (rowValues.Count <= colIndex)
+                    {
+                        rowValues.Add(string.Empty);
+                    }
+
+                    var cellType = cellEl.Attribute("t")?.Value;
+                    var cellText = ExtractXlsxCellValue(cellEl, cellType, sharedStrings);
+                    rowValues[colIndex] = cellText.Trim();
+                    nextColIndex = colIndex + 1;
+                }
+
+                rows.Add(rowValues);
+            }
+
+            return rows;
+        }
+
+        private static string ExtractXlsxCellValue(XElement cellEl, string? cellType, IReadOnlyList<string> sharedStrings)
+        {
+            if (string.Equals(cellType, "s", StringComparison.OrdinalIgnoreCase))
+            {
+                var rawIdx = cellEl.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value;
+                if (int.TryParse(rawIdx, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ssIdx)
+                    && ssIdx >= 0 && ssIdx < sharedStrings.Count)
+                {
+                    return sharedStrings[ssIdx];
+                }
+                return string.Empty;
+            }
+
+            if (string.Equals(cellType, "inlineStr", StringComparison.OrdinalIgnoreCase))
+            {
+                var isEl = cellEl.Elements().FirstOrDefault(e => e.Name.LocalName == "is");
+                if (isEl == null) return string.Empty;
+                var parts = isEl.Descendants()
+                    .Where(e => e.Name.LocalName == "t" && !e.Ancestors().Any(a => a.Name.LocalName == "rPh"))
+                    .Select(e => e.Value);
+                return string.Concat(parts);
+            }
+
+            if (string.Equals(cellType, "b", StringComparison.OrdinalIgnoreCase))
+            {
+                var v = cellEl.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value;
+                return v == "1" ? "TRUE" : "FALSE";
+            }
+
+            var valEl = cellEl.Elements().FirstOrDefault(e => e.Name.LocalName == "v");
+            if (valEl != null)
+            {
+                return valEl.Value;
+            }
+
+            var fallbackIs = cellEl.Elements().FirstOrDefault(e => e.Name.LocalName == "is");
+            if (fallbackIs != null)
+            {
+                return string.Concat(fallbackIs.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value));
+            }
+
+            return string.Empty;
+        }
+
+        private static bool TryParseExcelColumnIndex(string? cellReference, out int zeroBasedColIndex)
+        {
+            zeroBasedColIndex = 0;
+            if (string.IsNullOrWhiteSpace(cellReference))
+            {
+                return false;
+            }
+
+            var colAcc = 0;
+            var hasLetter = false;
+            foreach (var ch in cellReference.Trim())
+            {
+                if (ch is >= 'A' and <= 'Z')
+                {
+                    colAcc = colAcc * 26 + (ch - 'A' + 1);
+                    hasLetter = true;
+                }
+                else if (ch is >= 'a' and <= 'z')
+                {
+                    colAcc = colAcc * 26 + (ch - 'a' + 1);
+                    hasLetter = true;
+                }
+                else if (ch == '$')
+                {
+                    continue;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            if (!hasLetter || colAcc <= 0)
+            {
+                return false;
+            }
+
+            zeroBasedColIndex = colAcc - 1;
+            return true;
         }
 
         private static void WriteZipEntry(ZipArchive archive, string path, string xmlContent)

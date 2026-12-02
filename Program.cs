@@ -8,12 +8,14 @@ using CNPM_EnglishLearning.Models.Entities;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.FileProviders;
 
 // Kích hoạt LegacyTimestampBehavior cho Npgsql để tương thích linh hoạt với cả UTC và Unspecified DateTime
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var migrateGradeHistory = args.Contains("--migrate-grade-history", StringComparer.Ordinal);
 var migrateExamReview = args.Contains("--migrate-exam-review", StringComparer.Ordinal);
@@ -359,10 +361,24 @@ app.Use(async (context, next) =>
 });
 
 // Serve static files from wwwroot at root (/css/...) and with /wwwroot prefix (/wwwroot/css/...)
-app.UseStaticFiles();
+Action<StaticFileResponseContext> applyVersionedStaticCache = ctx =>
+{
+    var reqPath = ctx.Context.Request.Path.Value;
+    if (ctx.Context.Request.QueryString.HasValue
+        && (reqPath is null || !teacherAssets.Contains(reqPath)))
+    {
+        ctx.Context.Response.Headers.CacheControl = "public, max-age=86400";
+    }
+};
+
 app.UseStaticFiles(new StaticFileOptions
 {
-    RequestPath = "/wwwroot"
+    OnPrepareResponse = applyVersionedStaticCache
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    RequestPath = "/wwwroot",
+    OnPrepareResponse = applyVersionedStaticCache
 });
 
 // Cho phép truy cập trực tiếp các view tĩnh trong Areas/ nếu được gọi trực tiếp qua URL
@@ -436,7 +452,8 @@ app.Use(async (context, next) =>
         && context.User.IsInRole("admin"))
     {
         var pathValue = context.Request.Path.Value ?? string.Empty;
-        if (!pathValue.Contains("ExportCsv", StringComparison.OrdinalIgnoreCase))
+        if (!pathValue.Contains("Export", StringComparison.OrdinalIgnoreCase)
+            && !pathValue.Contains("Template", StringComparison.OrdinalIgnoreCase))
         {
             var rawQuery = (context.Request.QueryString.Value ?? string.Empty).TrimStart('?');
             var isManualRefresh = string.Equals(context.Request.Query["refresh"], "true", StringComparison.OrdinalIgnoreCase);

@@ -191,7 +191,7 @@ function syncAdminUserProfile() {
     const rawName = String(u.full_name || u.fullName || u.name || '').trim();
     const rawEmail = String(u.email || '').trim();
     const displayName = rawName || 'Quản trị viên';
-    const displayEmail = rawEmail || 'admin@englishlearning.example';
+    const displayEmail = rawEmail || '';
 
     const parts = displayName.split(/\s+/).filter(Boolean);
     const initials = parts.length === 0
@@ -248,11 +248,202 @@ if (typeof window !== 'undefined') {
     syncAdminUserProfile();
   }
 
-  // Bọc window.fetch riêng cho cổng Admin: tự động hiện Top Progress Bar + tự đăng nhập lại khi 401/403
-  if (getCurrentPortalRole() === 'admin' && typeof window.fetch === 'function' && !window.__adminFetchAuthWrapped) {
+  // Bọc window.fetch + SWR Cache + Sidebar SPA State riêng cho cổng Admin (KHÔNG ảnh hưởng Teacher & Student)
+  if (getCurrentPortalRole() === 'admin' && window.location.protocol !== 'file:' && typeof window.fetch === 'function' && !window.__adminFetchAuthWrapped) {
     window.__adminFetchAuthWrapped = true;
     const originalFetch = window.fetch.bind(window);
     window.__adminSilentFetch = originalFetch;
+
+    const SWR_PREFIX = 'agy_adm_swr_v1:';
+    const SWR_MAX_ENTRIES = 25;
+    const SWR_MAX_BYTES = 512 * 1024;
+    const SWR_TTL_MS = 60 * 1000;
+    const SWR_STALE_MS = 8 * 1000;
+    const swrMemCache = new Map();
+    const swrRevalidating = new Set();
+    const prefetchedApiTimestamps = new Map();
+
+    function isSwrEligibleGetUrl(urlObj) {
+      if (!urlObj || urlObj.origin !== window.location.origin) return false;
+      if (!/^\/Admin\/api(\/|$)/i.test(urlObj.pathname)) return false;
+      const combined = urlObj.pathname + urlObj.search;
+      if (/export|template/i.test(combined)) return false;
+      if (/(^|[?&])refresh=true(&|$)/i.test(urlObj.search)) return false;
+      return true;
+    }
+
+    function normalizeSwrKey(urlObj) {
+      return urlObj.pathname + urlObj.search;
+    }
+
+    function clearAdminSwrCache() {
+      swrMemCache.clear();
+      prefetchedApiTimestamps.clear();
+      try {
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const k = sessionStorage.key(i);
+          if (k && k.indexOf(SWR_PREFIX) === 0) {
+            sessionStorage.removeItem(k);
+          }
+        }
+      } catch (_) {}
+    }
+
+    window.__clearAdminSwrCache = clearAdminSwrCache;
+
+    function evictOldestSwrInSession(excludeStorageKey) {
+      try {
+        let oldestKey = null;
+        let oldestTs = Infinity;
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          if (!k || k.indexOf(SWR_PREFIX) !== 0 || k === excludeStorageKey) continue;
+          let ts = 0;
+          try {
+            const parsed = JSON.parse(sessionStorage.getItem(k) || '');
+            ts = (parsed && typeof parsed.ts === 'number') ? parsed.ts : 0;
+          } catch (_) {
+            ts = 0;
+          }
+          if (ts < oldestTs) {
+            oldestTs = ts;
+            oldestKey = k;
+          }
+        }
+        if (oldestKey) {
+          sessionStorage.removeItem(oldestKey);
+          swrMemCache.delete(oldestKey.slice(SWR_PREFIX.length));
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function countSessionSwrEntries(excludeStorageKey) {
+      let count = 0;
+      try {
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          if (k && k.indexOf(SWR_PREFIX) === 0 && k !== excludeStorageKey) count++;
+        }
+      } catch (_) {}
+      return count;
+    }
+
+    function writeSwrEntry(urlKey, text, contentType) {
+      if (typeof text !== 'string' || text.length === 0 || text.length > SWR_MAX_BYTES) return;
+      const entry = {
+        ts: Date.now(),
+        text,
+        ct: contentType || 'application/json; charset=utf-8'
+      };
+
+      swrMemCache.delete(urlKey);
+      swrMemCache.set(urlKey, entry);
+      while (swrMemCache.size > SWR_MAX_ENTRIES) {
+        const firstKey = swrMemCache.keys().next().value;
+        if (firstKey === undefined) break;
+        swrMemCache.delete(firstKey);
+      }
+
+      const storageKey = SWR_PREFIX + urlKey;
+      const serialized = JSON.stringify(entry);
+      if (serialized.length > SWR_MAX_BYTES + 256) return;
+
+      try {
+        while (countSessionSwrEntries(storageKey) >= SWR_MAX_ENTRIES) {
+          if (!evictOldestSwrInSession(storageKey)) break;
+        }
+        for (let attempt = 0; attempt <= SWR_MAX_ENTRIES; attempt++) {
+          try {
+            sessionStorage.setItem(storageKey, serialized);
+            break;
+          } catch (err) {
+            const isQuota = err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014);
+            if (!isQuota || !evictOldestSwrInSession(storageKey)) break;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function readSwrEntry(urlKey) {
+      const now = Date.now();
+      let entry = swrMemCache.get(urlKey) || null;
+      if (!entry) {
+        try {
+          const raw = sessionStorage.getItem(SWR_PREFIX + urlKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.text === 'string' && typeof parsed.ts === 'number') {
+              entry = parsed;
+              swrMemCache.set(urlKey, entry);
+            } else {
+              sessionStorage.removeItem(SWR_PREFIX + urlKey);
+            }
+          }
+        } catch (_) {}
+      }
+      if (!entry) return null;
+
+      const age = now - entry.ts;
+      if (age < 0 || age >= SWR_TTL_MS || entry.text.length > SWR_MAX_BYTES) {
+        swrMemCache.delete(urlKey);
+        try { sessionStorage.removeItem(SWR_PREFIX + urlKey); } catch (_) {}
+        return null;
+      }
+
+      swrMemCache.delete(urlKey);
+      swrMemCache.set(urlKey, entry);
+      return { entry, age };
+    }
+
+    function revalidateSwrInBackground(urlKey) {
+      if (swrRevalidating.has(urlKey)) return;
+      swrRevalidating.add(urlKey);
+      originalFetch(urlKey, {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(async (res) => {
+          if (res.status === 401 || res.status === 403) {
+            try { localStorage.removeItem('admin_user'); } catch (_) {}
+            clearAdminSwrCache();
+            redirectToLoginWithReason('auth_required');
+            return;
+          }
+          if (res.status !== 200) return;
+          const ct = res.headers.get('content-type') || '';
+          if (!/application\/json/i.test(ct)) return;
+          const txt = await res.text();
+          if (!txt || txt.length > SWR_MAX_BYTES) return;
+          try {
+            const parsed = JSON.parse(txt);
+            if (parsed && parsed.success === false) return;
+            writeSwrEntry(urlKey, txt, ct);
+          } catch (_) {}
+        })
+        .catch(() => {})
+        .finally(() => {
+          swrRevalidating.delete(urlKey);
+        });
+    }
+
+    window.__adminPrefetchApiToSwr = function (apiUrl, cooldownMs) {
+      try {
+        const urlObj = new URL(apiUrl, window.location.origin);
+        if (!isSwrEligibleGetUrl(urlObj)) return;
+        const urlKey = normalizeSwrKey(urlObj);
+        const existing = readSwrEntry(urlKey);
+        if (existing && existing.age <= SWR_STALE_MS) return;
+        const now = Date.now();
+        const lastAt = prefetchedApiTimestamps.get(urlKey) || 0;
+        if (now - lastAt < (cooldownMs || 15000)) return;
+        prefetchedApiTimestamps.set(urlKey, now);
+        revalidateSwrInBackground(urlKey);
+      } catch (_) {}
+    };
+
     let activeRequests = 0;
     let progressVal = 0;
     let trickleTimer = null;
@@ -316,24 +507,79 @@ if (typeof window !== 'undefined') {
     }
 
     window.fetch = async function (input, init) {
+      let urlObj = null;
       let isAdminApi = false;
       const isSilent = !!(init && init.__silent);
+      const isBgRevalidate = !!(init && init.__swrRevalidate);
+      const method = String(
+        (init && init.method)
+        || (input && typeof input === 'object' && input.method)
+        || 'GET'
+      ).toUpperCase();
+      const isMutation = method === 'POST' || method === 'PUT' || method === 'DELETE' || method === 'PATCH';
+
       try {
         const rawUrl = typeof input === 'string'
           ? input
           : (input && typeof input.url === 'string' ? input.url : '');
-        const pathname = rawUrl ? new URL(rawUrl, window.location.origin).pathname : '';
-        isAdminApi = /^\/(Admin\/api|api\/admin)(\/|$)/i.test(pathname);
+        if (rawUrl) {
+          urlObj = new URL(rawUrl, window.location.origin);
+          isAdminApi = urlObj.origin === window.location.origin
+            && /^\/(Admin\/api|api\/admin)(\/|$)/i.test(urlObj.pathname);
+        }
       } catch (_) {}
 
-      const trackProgress = isAdminApi && !isSilent;
+      // Đường nhanh SWR (< 1ms) cho GET /Admin/api/*
+      if (method === 'GET' && !isBgRevalidate && urlObj && isSwrEligibleGetUrl(urlObj)) {
+        if (init && init.signal && init.signal.aborted) {
+          throw new DOMException('The operation was aborted.', 'AbortError');
+        }
+        const urlKey = normalizeSwrKey(urlObj);
+        const hit = readSwrEntry(urlKey);
+        if (hit) {
+          if (hit.age > SWR_STALE_MS) {
+            revalidateSwrInBackground(urlKey);
+          }
+          return new Response(hit.entry.text, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Client-SWR': 'HIT'
+            }
+          });
+        }
+      }
+
+      const trackProgress = isAdminApi && !isSilent && !isBgRevalidate;
       if (trackProgress) startTopProgress();
       try {
         const res = await originalFetch(input, init);
         if (isAdminApi && !isSilent && (res.status === 401 || res.status === 403)) {
           try { localStorage.removeItem('admin_user'); } catch (_) {}
+          clearAdminSwrCache();
           redirectToLoginWithReason('auth_required');
+          return res;
         }
+
+        if (isMutation && res.ok) {
+          clearAdminSwrCache();
+        } else if (method === 'GET' && res.ok && urlObj && /(^|[?&])refresh=true(&|$)/i.test(urlObj.search)) {
+          clearAdminSwrCache();
+        } else if (method === 'GET' && !isBgRevalidate && res.status === 200 && urlObj && isSwrEligibleGetUrl(urlObj)) {
+          const ct = res.headers.get('content-type') || '';
+          if (/application\/json/i.test(ct)) {
+            const urlKey = normalizeSwrKey(urlObj);
+            res.clone().text().then(txt => {
+              if (!txt || txt.length > SWR_MAX_BYTES) return;
+              try {
+                const parsed = JSON.parse(txt);
+                if (parsed && parsed.success === false) return;
+                writeSwrEntry(urlKey, txt, ct);
+              } catch (_) {}
+            }).catch(() => {});
+          }
+        }
+
         return res;
       } finally {
         if (trackProgress) finishTopProgress();
@@ -379,11 +625,97 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// Khôi phục tức thì trạng thái nhóm menu & vị trí cuộn Sidebar Admin (tránh nháy/đóng sập khi chuyển trang)
+const ADMIN_SIDEBAR_GROUPS_KEY = 'admin_sidebar_groups';
+const ADMIN_SIDEBAR_SCROLL_KEY = 'admin_sidebar_scroll';
+
+function saveAdminSidebarGroupsState() {
+  if (getCurrentPortalRole() !== 'admin' || window.location.protocol === 'file:') return;
+  const sidebar = document.getElementById('app-sidebar');
+  if (!sidebar) return;
+  try {
+    const state = {};
+    sidebar.querySelectorAll('.nav-group[data-nav-group]').forEach(group => {
+      const key = group.getAttribute('data-nav-group');
+      if (key) {
+        state[key] = group.classList.contains('is-open');
+      }
+    });
+    sessionStorage.setItem(ADMIN_SIDEBAR_GROUPS_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function restoreAdminSidebarSpaState() {
+  if (getCurrentPortalRole() !== 'admin' || window.location.protocol === 'file:') return;
+  const sidebar = document.getElementById('app-sidebar');
+  if (!sidebar) return;
+
+  try {
+    sidebar.classList.add('is-restoring');
+    let saved = {};
+    try {
+      const raw = sessionStorage.getItem(ADMIN_SIDEBAR_GROUPS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') saved = parsed;
+      }
+    } catch (_) {}
+
+    sidebar.querySelectorAll('.nav-group[data-nav-group]').forEach(group => {
+      const key = group.getAttribute('data-nav-group');
+      if (!key) return;
+      const hasActiveItem = !!group.querySelector('.nav-item.active');
+      const shouldOpen = hasActiveItem
+        ? true
+        : (typeof saved[key] === 'boolean' ? saved[key] : group.classList.contains('is-open'));
+      group.classList.toggle('is-open', shouldOpen);
+      const toggleBtn = group.querySelector('[data-nav-group-toggle]');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      }
+      saved[key] = shouldOpen;
+    });
+
+    try {
+      sessionStorage.setItem(ADMIN_SIDEBAR_GROUPS_KEY, JSON.stringify(saved));
+    } catch (_) {}
+
+    const sidebarNav = sidebar.querySelector('.sidebar-nav');
+    if (sidebarNav) {
+      const savedScroll = parseInt(sessionStorage.getItem(ADMIN_SIDEBAR_SCROLL_KEY) || '0', 10);
+      if (!isNaN(savedScroll) && savedScroll > 0) {
+        sidebarNav.scrollTop = savedScroll;
+      }
+      if (!sidebarNav.dataset.spaScrollBound) {
+        sidebarNav.dataset.spaScrollBound = 'true';
+        sidebarNav.addEventListener('scroll', () => {
+          try {
+            sessionStorage.setItem(ADMIN_SIDEBAR_SCROLL_KEY, String(Math.round(sidebarNav.scrollTop)));
+          } catch (_) {}
+        }, { passive: true });
+      }
+    }
+
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => sidebar.classList.remove('is-restoring'));
+    } else {
+      sidebar.classList.remove('is-restoring');
+    }
+  } catch (_) {
+    sidebar.classList.remove('is-restoring');
+  }
+}
+
+if (typeof document !== 'undefined') {
+  restoreAdminSidebarSpaState();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   // Kiểm tra lại vai trò cổng & đồng bộ sau khi DOM đã sẵn sàng
   if (!enforcePortalRoleGuard()) return;
   syncStudentUserSession();
   syncAdminUserProfile();
+  restoreAdminSidebarSpaState();
 
   // 1. Sidebar Mobile Toggle
   const sidebarToggleBtn = document.getElementById('btn-sidebar-toggle');
@@ -403,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 1b. Sidebar Accordion Group Toggle ([data-nav-group-toggle]) & Admin Hover Prefetch
+  // 1b. Sidebar Accordion Group Toggle ([data-nav-group-toggle]) & Admin Hover/Mousedown Prefetch
   document.addEventListener('click', (e) => {
     const groupToggle = e.target.closest('[data-nav-group-toggle]');
     if (!groupToggle) return;
@@ -412,12 +744,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!group) return;
     const isOpen = group.classList.toggle('is-open');
     groupToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    saveAdminSidebarGroupsState();
   });
 
   if (getCurrentPortalRole() === 'admin' && window.location.protocol !== 'file:') {
     const prefetchedAdminUrls = new Set();
-    const prefetchedApiTimestamps = new Map();
-    const API_PREFETCH_COOLDOWN_MS = 20000;
     const ADMIN_PAGE_PREFETCH_APIS = {
       '/Admin/dashboard.html': '/Admin/api/Dashboard/Summary',
       '/Admin/reports.html': '/Admin/api/Reports/Summary?quarter=0',
@@ -427,97 +758,102 @@ document.addEventListener('DOMContentLoaded', () => {
       '/Admin/classes.html': '/Admin/api/Classes/List',
       '/Admin/schedules.html': '/Admin/api/Schedules/Weekly',
       '/Admin/facilities.html': '/Admin/api/Facilities/List',
-      '/Admin/enrollments.html': '/Admin/api/Enrollments/List?page=1&pageSize=15',
+      '/Admin/enrollments.html': '/Admin/api/Enrollments/Invoices',
       '/Admin/teachers.html': '/Admin/api/Teachers/List?search=&verified=all',
       '/Admin/users.html': '/Admin/api/Users/List?search=&role=all&status=all&page=1&pageSize=10',
       '/Admin/exams.html': '/Admin/api/Exams/List?search=&courseId=0&published=all&lookups=true',
       '/Admin/reviews.html': '/Admin/api/Reviews/List?search=&courseId=0&rating=0&page=1&pageSize=8&lookups=true'
     };
 
-    document.addEventListener('pointerenter', (e) => {
-      if (!e.target || typeof e.target.closest !== 'function') return;
-      const link = e.target.closest('.sidebar-nav a[href^="/Admin/"][href$=".html"]');
-      if (!link) return;
-      const href = link.getAttribute('href');
-      if (!href || link.pathname === window.location.pathname) return;
+    function resolveAdminPrefetchApis(targetUrl) {
+      const p = targetUrl.pathname;
+      const sp = targetUrl.searchParams;
+      if (/^\/Admin\/class-detail\.html$/i.test(p)) {
+        const id = sp.get('id');
+        return id ? [`/Admin/api/Classes/Detail/${encodeURIComponent(id)}?lookups=true`] : [];
+      }
+      if (/^\/Admin\/course-detail\.html$/i.test(p)) {
+        const id = sp.get('id');
+        return id ? [`/Admin/api/Courses/Detail/${encodeURIComponent(id)}`] : ['/Admin/api/Courses/List?lookups=false'];
+      }
+      if (/^\/Admin\/courses\.html$/i.test(p)) {
+        const qs = new URLSearchParams();
+        const sid = sp.get('subjectId');
+        if (sid && sid !== '0') qs.set('subjectId', sid);
+        qs.set('lookups', 'true');
+        return [`/Admin/api/Courses/List?${qs.toString()}`];
+      }
+      if (/^\/Admin\/classes\.html$/i.test(p)) {
+        const qs = new URLSearchParams();
+        const cid = sp.get('courseId');
+        const tid = sp.get('teacherId');
+        if (cid && cid !== '0') qs.set('courseId', cid);
+        if (tid && tid !== '0') qs.set('teacherId', tid);
+        const s = qs.toString();
+        return [s ? `/Admin/api/Classes/List?${s}` : '/Admin/api/Classes/List'];
+      }
+      if (/^\/Admin\/schedules\.html$/i.test(p)) {
+        const qs = new URLSearchParams();
+        const rid = sp.get('classroomId');
+        const tid = sp.get('teacherId');
+        if (rid) qs.set('classroomId', rid);
+        if (tid) qs.set('teacherId', tid);
+        const s = qs.toString();
+        return [s ? `/Admin/api/Schedules/Weekly?${s}` : '/Admin/api/Schedules/Weekly'];
+      }
+      const direct = ADMIN_PAGE_PREFETCH_APIS[p];
+      return direct ? [direct] : [];
+    }
 
-      if (!prefetchedAdminUrls.has(href)) {
-        prefetchedAdminUrls.add(href);
+    function handleAdminLinkPrefetch(e) {
+      if (!e.target || typeof e.target.closest !== 'function') return;
+      if (e.type === 'mousedown' && (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+      const link = e.target.closest('a[href^="/Admin/"]');
+      if (!link || link.hasAttribute('download') || link.target === '_blank') return;
+      const href = link.getAttribute('href');
+      if (!href) return;
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(href, window.location.origin);
+      } catch (_) {
+        return;
+      }
+      if (targetUrl.origin !== window.location.origin) return;
+      if (/^\/Admin\/api(\/|$)/i.test(targetUrl.pathname)) return;
+      if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+
+      const pageKey = targetUrl.pathname + targetUrl.search;
+      if (!prefetchedAdminUrls.has(pageKey)) {
+        prefetchedAdminUrls.add(pageKey);
         const prefetchTag = document.createElement('link');
         prefetchTag.rel = 'prefetch';
-        prefetchTag.href = href;
+        prefetchTag.href = pageKey;
         document.head.appendChild(prefetchTag);
       }
 
-      const apiUrl = ADMIN_PAGE_PREFETCH_APIS[link.pathname] || ADMIN_PAGE_PREFETCH_APIS[href];
-      if (apiUrl) {
-        const now = Date.now();
-        const lastFetchedAt = prefetchedApiTimestamps.get(apiUrl) || 0;
-        if (now - lastFetchedAt > API_PREFETCH_COOLDOWN_MS) {
-          prefetchedApiTimestamps.set(apiUrl, now);
-          const silentFetch = typeof window.__adminSilentFetch === 'function'
-            ? window.__adminSilentFetch
-            : window.fetch;
-          silentFetch(apiUrl, {
-            method: 'GET',
-            credentials: 'same-origin',
-            headers: { 'Accept': 'application/json' }
-          }).catch(() => {});
-        }
+      if (typeof window.__adminPrefetchApiToSwr === 'function') {
+        const cooldown = e.type === 'mousedown' ? 3000 : 18000;
+        resolveAdminPrefetchApis(targetUrl).forEach(apiUrl => {
+          window.__adminPrefetchApiToSwr(apiUrl, cooldown);
+        });
       }
-    }, { capture: true, passive: true });
+    }
+
+    document.addEventListener('pointerenter', handleAdminLinkPrefetch, { capture: true, passive: true });
+    document.addEventListener('mousedown', handleAdminLinkPrefetch, { capture: true, passive: true });
   }
 
-  // 2. Dropdown Avatar, Notifications & Admin Tools Menu - Quản lý tập trung bằng Event Delegation
-  if (getCurrentPortalRole() === 'admin' && !document.getElementById('admin-tools-dropdown-style')) {
-    const styleEl = document.createElement('style');
-    styleEl.id = 'admin-tools-dropdown-style';
-    styleEl.textContent = [
-      '.admin-tools-dropdown { position: relative; display: inline-flex; }',
-      '.admin-tools-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 205px; background: #FFFFFF; border: 1px solid var(--border-color, #E2E8F0); border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); padding: 5px; z-index: 60; display: none; flex-direction: column; gap: 2px; }',
-      '.admin-tools-menu.show { display: flex; }',
-      '.admin-tools-menu > button, .admin-tools-menu > a { width: 100% !important; justify-content: flex-start !important; text-align: left !important; background: transparent !important; border: none !important; box-shadow: none !important; color: var(--text-primary, #0F172A) !important; font-size: 0.825rem !important; font-weight: 500 !important; padding: 0.48rem 0.7rem !important; border-radius: 8px !important; height: auto !important; gap: 8px !important; display: flex !important; align-items: center !important; text-decoration: none !important; cursor: pointer; }',
-      '.admin-tools-menu > button:hover:not(:disabled), .admin-tools-menu > a:hover:not(.disabled) { background: var(--neutral-100, #F1F5F9) !important; color: var(--primary-700, #1D4ED8) !important; }',
-      '.admin-tools-menu > button.btn-primary { background: #EFF6FF !important; color: #1D4ED8 !important; font-weight: 600 !important; }',
-      '.admin-tools-menu > button:disabled { opacity: 0.5 !important; cursor: not-allowed !important; pointer-events: none !important; }'
-    ].join('\n');
-    document.head.appendChild(styleEl);
-  }
-
+  // 2. Dropdown Avatar & Notifications - Quản lý tập trung bằng Event Delegation
   document.addEventListener('click', (e) => {
-    const toolsTrigger = e.target.closest('[data-admin-tools-toggle]');
-    const clickedToolItem = e.target.closest('.admin-tools-menu > button, .admin-tools-menu > a');
     const avatarTrigger = e.target.closest('#avatar-dropdown-btn, .user-profile-trigger');
     const notifTrigger = e.target.closest('#notifications-btn, .notification-wrapper > button');
     const avatarMenu = document.getElementById('avatar-dropdown-menu');
     const notifMenu = document.getElementById('notifications-dropdown');
 
-    if (toolsTrigger) {
-      e.preventDefault();
-      e.stopPropagation();
-      const wrapper = toolsTrigger.closest('.admin-tools-dropdown');
-      const targetMenu = wrapper ? wrapper.querySelector('.admin-tools-menu') : null;
-      document.querySelectorAll('.admin-tools-menu.show').forEach(m => {
-        if (m !== targetMenu) m.classList.remove('show');
-      });
-      if (avatarMenu) avatarMenu.classList.remove('show');
-      if (notifMenu) notifMenu.classList.remove('show');
-      if (targetMenu) targetMenu.classList.toggle('show');
-      return;
-    }
-
-    if (clickedToolItem && !clickedToolItem.disabled) {
-      setTimeout(() => {
-        document.querySelectorAll('.admin-tools-menu.show').forEach(m => m.classList.remove('show'));
-      }, 0);
-    } else if (!e.target.closest('.admin-tools-dropdown')) {
-      document.querySelectorAll('.admin-tools-menu.show').forEach(m => m.classList.remove('show'));
-    }
-
     if (avatarTrigger) {
       e.preventDefault();
       e.stopPropagation();
-      document.querySelectorAll('.admin-tools-menu.show').forEach(m => m.classList.remove('show'));
       if (notifMenu) notifMenu.classList.remove('show');
       if (avatarMenu) avatarMenu.classList.toggle('show');
       return;
@@ -526,7 +862,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (notifTrigger) {
       e.preventDefault();
       e.stopPropagation();
-      document.querySelectorAll('.admin-tools-menu.show').forEach(m => m.classList.remove('show'));
       if (avatarMenu) avatarMenu.classList.remove('show');
       if (notifMenu) notifMenu.classList.toggle('show');
       return;
@@ -547,7 +882,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const notifMenu = document.getElementById('notifications-dropdown');
       if (avatarMenu) avatarMenu.classList.remove('show');
       if (notifMenu) notifMenu.classList.remove('show');
-      document.querySelectorAll('.admin-tools-menu.show').forEach(m => m.classList.remove('show'));
     }
   });
 
@@ -572,6 +906,11 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         if (storageKey) {
           localStorage.removeItem(storageKey);
+        }
+        if (portalRole === 'admin') {
+          if (typeof window.__clearAdminSwrCache === 'function') window.__clearAdminSwrCache();
+          sessionStorage.removeItem(ADMIN_SIDEBAR_GROUPS_KEY);
+          sessionStorage.removeItem(ADMIN_SIDEBAR_SCROLL_KEY);
         }
       } catch (_) {}
 
