@@ -12,8 +12,10 @@
   <link rel="stylesheet" href="../../../wwwroot/css/components.css?v=20261124c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261130b">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
 
   <style>
     .user-profile-trigger {
@@ -25,100 +27,284 @@
       background-color: var(--neutral-100); border-color: var(--border-color);
     }
     #modal-create-class .modal-dialog {
-      max-width: 960px;
+      max-width: 1120px;
       width: 96%;
     }
-    #modal-create-class .modal-body {
-      max-height: 80vh;
-      overflow-y: auto;
+    #modal-create-class.is-status-only .modal-dialog {
+      max-width: 600px;
     }
-    .room-picker-box {
+    #modal-create-class .modal-body {
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 1.15rem 1.35rem;
+    }
+    .cls-modal-two-col {
+      display: grid;
+      grid-template-columns: minmax(330px, 4fr) minmax(460px, 6fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .cls-modal-two-col.is-single-col {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 960px) {
+      .cls-modal-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+    .cls-info-col {
+      background: #FFFFFF;
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      background: var(--neutral-50, #F8FAFC);
-      padding: 0.75rem 0.875rem;
-      margin-bottom: 0.875rem;
+      padding: 0.95rem 1rem;
     }
-    .room-picker-header {
+    .cls-schedule-col {
+      background: var(--neutral-50, #F8FAFC);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .cls-col-heading {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
       flex-wrap: wrap;
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid #E2E8F0;
     }
-    .room-picker-legend {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.73rem;
+    .cls-col-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .cls-info-col .form-group {
+      margin-bottom: 0;
+    }
+    .cls-info-row {
+      margin-bottom: 0.8rem;
+    }
+    .cls-info-row:last-child {
+      margin-bottom: 0;
+    }
+    .cls-link-btn {
+      border: 1px solid #BFDBFE;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .cls-link-btn:hover {
+      background: #DBEAFE;
+      border-color: #93C5FD;
+    }
+    .cls-cap-warn-banner {
+      padding: 0.45rem 0.7rem;
+      border-radius: 7px;
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      color: #9A3412;
+      font-size: 0.78rem;
+      font-weight: 500;
+      margin-top: 0.45rem;
+    }
+    .cls-room-cards-hint {
+      font-size: 0.79rem;
       color: var(--text-secondary);
-      flex-wrap: wrap;
+      margin-bottom: 0.55rem;
     }
-    .room-preview-tabs {
+    .cls-room-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    @media (max-width: 600px) {
+      .cls-room-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .cls-room-card {
       display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      text-align: left;
+      padding: 0.7rem 0.8rem;
+      border-radius: 9px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cls-room-card:hover {
+      border-color: #2563EB;
+      background: #F8FAFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+    }
+    .cls-room-card.is-cap-warn {
+      border-color: #FDBA74;
+      background: #FFFBEB;
+    }
+    .cls-room-card.is-cap-warn:hover {
+      border-color: #F59E0B;
+    }
+    .cls-room-card-top {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
-      margin: 0.55rem 0 0.6rem;
     }
-    .room-tab-pill {
+    .cls-room-card-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .cls-room-cap-pill {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .cls-room-cap-pill.is-warn {
+      background: #FFEDD5;
+      color: #9A3412;
+      border: 1px solid #FDBA74;
+    }
+    .cls-room-card-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .cls-room-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 0.74rem;
+    }
+    .cls-room-card-action {
+      font-weight: 600;
+      color: #2563EB;
+      white-space: nowrap;
+    }
+    .cls-tkb-toolbar {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .cls-tkb-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .cls-slot-select {
+      min-width: 195px;
+      flex: 1 1 200px;
+      max-width: 260px;
+      height: 34px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+      font-size: 0.8125rem;
+    }
+    .cls-preset-group {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 11px;
-      border-radius: 999px;
+      flex-wrap: wrap;
+    }
+    .cls-preset-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
       border: 1px solid #CBD5E1;
       background: #FFFFFF;
       color: var(--text-secondary);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      line-height: 1.3;
       cursor: pointer;
+      transition: all 0.14s ease;
       white-space: nowrap;
-      transition: all 0.15s ease;
     }
-    .room-tab-pill:hover {
+    .cls-preset-btn:hover {
       border-color: #2563EB;
-      background: #EFF6FF;
       color: #1D4ED8;
-    }
-    .room-tab-pill.is-room-picked {
-      border-color: #2563EB;
       background: #EFF6FF;
-      color: #1D4ED8;
     }
-    .room-tab-pill.is-active {
+    .cls-preset-btn.is-active {
       background: #2563EB;
       border-color: #2563EB;
       color: #FFFFFF;
-      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
     }
-    .room-tab-pill.is-active:hover {
-      background: #1D4ED8;
-      border-color: #1D4ED8;
-      color: #FFFFFF;
+    .cls-preset-btn.is-clear {
+      color: #64748B;
+      background: #F8FAFC;
     }
-    .room-tab-pill.is-cap-warn:not(.is-active) {
-      border-color: #F59E0B;
-      background: #FFFBEB;
-      color: #92400E;
+    .cls-preset-btn.is-clear:hover {
+      border-color: #94A3B8;
+      color: #0F172A;
+      background: #F1F5F9;
     }
-    .room-tab-pill.is-cap-warn.is-active {
-      box-shadow: 0 0 0 2px #F59E0B;
+    .cls-tkb-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      padding-top: 0.35rem;
+      border-top: 1px dashed #E2E8F0;
     }
-    .room-cap-warn-dot {
-      width: 7px;
-      height: 7px;
+    .cls-tkb-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cls-tkb-dot {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: #F59E0B;
       display: inline-block;
       flex-shrink: 0;
     }
-    .room-tab-pill.is-active .room-cap-warn-dot {
-      background: #FDE047;
+    .cls-tkb-dot.dot-room-busy {
+      background: #DBEAFE;
+      border: 1.5px solid #2563EB;
+    }
+    .cls-tkb-dot.dot-teacher-busy {
+      background: #FFEDD5;
+      border: 1.5px solid #EA580C;
+    }
+    .cls-tkb-dot.dot-picked {
+      background: #D1FAE5;
+      border: 1.5px solid #10B981;
+    }
+    .cls-tkb-dot.dot-free {
+      background: #FFFFFF;
+      border: 1.5px dashed #94A3B8;
     }
     .room-tkb-scroll {
-      max-height: 290px;
+      max-height: 315px;
       overflow: auto;
       border: 1px solid var(--border-color);
       border-radius: 8px;
@@ -126,7 +312,7 @@
     }
     .room-tkb-table {
       width: 100%;
-      min-width: 720px;
+      min-width: 560px;
       table-layout: fixed;
       border-collapse: collapse;
       text-align: center;
@@ -156,46 +342,105 @@
       text-align: center !important;
       vertical-align: middle !important;
       border-right: 1px solid var(--border-color);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       line-height: 1.25;
     }
     .room-tkb-day-cell {
       padding: 4px !important;
-      vertical-align: top !important;
+      vertical-align: middle !important;
       border-right: 1px solid #F1F5F9;
+      height: 46px;
       transition: background-color 0.12s ease;
     }
     .room-tkb-day-cell:last-child {
       border-right: none;
     }
-    .room-tkb-day-cell.is-clickable {
-      cursor: pointer;
-    }
-    .room-tkb-day-cell.is-clickable:hover {
-      background-color: #F0F9FF;
-    }
-    .room-tkb-day-cell.is-slot-busy {
-      background-color: #FAFAFA;
+    .room-tkb-day-cell.is-room-busy {
+      background-color: #F8FAFC;
       cursor: not-allowed;
     }
+    .room-tkb-day-cell.is-teacher-busy {
+      background-color: #FFFBF5;
+      cursor: not-allowed;
+    }
+    .room-tkb-day-cell.is-picked-cell {
+      background-color: #F0FDF4;
+      cursor: pointer;
+    }
+    .room-tkb-day-cell.is-conflict-cell {
+      background-color: #FEF2F2;
+      cursor: pointer;
+    }
+    .room-tkb-day-cell.is-free-cell {
+      background-color: #FFFFFF;
+      cursor: pointer;
+    }
     .room-tkb-card {
-      padding: 4px 6px;
-      border-radius: 5px;
-      margin-bottom: 3px;
-      text-align: left;
-      font-size: 0.72rem;
-      line-height: 1.25;
+      padding: 4px 5px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.71rem;
+      line-height: 1.22;
       word-break: break-word;
     }
-    .room-tkb-card:last-child {
-      margin-bottom: 0;
+    .room-tkb-card.card-room-busy {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1D4ED8;
     }
-    .room-tkb-empty {
-      display: block;
-      padding: 6px 0;
+    .room-tkb-card.card-teacher-busy {
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      color: #9A3412;
+    }
+    .room-tkb-card.card-picked {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #065F46;
+      font-weight: 600;
+    }
+    .room-tkb-card.card-conflict {
+      background: #FEF2F2;
+      border: 1.5px solid #EF4444;
+      color: #991B1B;
+      font-weight: 600;
+    }
+    .room-tkb-free-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      border-radius: 6px;
+      border: 1px solid transparent;
       color: var(--text-muted);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       user-select: none;
+      transition: all 0.12s ease;
+    }
+    .room-tkb-free-pill .pick-hint {
+      display: none;
+      font-weight: 600;
+      color: #1D4ED8;
+      font-size: 0.71rem;
+    }
+    .room-tkb-day-cell.is-free-cell:hover {
+      background-color: #EFF6FF;
+    }
+    .room-tkb-day-cell.is-free-cell:hover .room-tkb-free-pill {
+      border: 1px dashed #93C5FD;
+      background: #EFF6FF;
+    }
+    .room-tkb-day-cell.is-free-cell:hover .room-tkb-free-pill .empty-dash {
+      display: none;
+    }
+    .room-tkb-day-cell.is-free-cell:hover .room-tkb-free-pill .pick-hint {
+      display: inline;
+    }
+    .cls-room-status-box {
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -267,7 +512,7 @@
           <div class="nav-group-items">
           <a href="/Admin/enrollments.html" class="nav-item">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg></span>
-            <span>Học viên</span>
+            <span>Hóa đơn &amp; HV</span>
           </a>
           <a href="/Admin/teachers.html" class="nav-item">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></span>
@@ -337,7 +582,7 @@
               <div class="avatar avatar-sm" data-admin-avatar>AD</div>
               <div style="text-align: left; line-height: 1.25;" class="d-none d-md-block">
                 <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);" data-admin-name>Quản trị viên</div>
-                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email></div>
               </div>
               <span style="color: var(--text-muted); margin-left: 2px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -349,7 +594,7 @@
             <div class="dropdown-menu" id="avatar-dropdown-menu" style="min-width: 210px; right: 0;">
               <div style="padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--border-color);">
                 <div style="font-weight: 600; font-size: 0.84rem; color: var(--text-primary);" data-admin-dropdown-name>Quản trị viên</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email></div>
                 <span class="badge badge-primary" style="margin-top: 6px;">Super Admin</span>
               </div>
               <a href="/Admin/users.html" class="dropdown-item">
@@ -372,12 +617,7 @@
       <h1 class="page-header-title">Quản lý lớp học</h1>
     </div>
     <div class="page-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-      <div class="admin-tools-dropdown">
-        <button type="button" class="btn btn-secondary" data-admin-tools-toggle>Công cụ ▾</button>
-        <div class="admin-tools-menu">
-          <button type="button" class="btn btn-secondary" id="btn-open-manage-timeslots">Quản lý ca học</button>
-        </div>
-      </div>
+      <button type="button" class="btn btn-secondary" id="btn-open-manage-timeslots">Quản lý ca học</button>
       <button type="button" class="btn btn-primary" id="btn-open-create-class" data-modal-target="modal-create-class">+ Tạo lớp</button>
     </div>
   </div>
@@ -409,7 +649,30 @@
           <option value="completed">Đã kết thúc</option>
           <option value="cancelled">Đã hủy</option>
         </select>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-toggle-classes-adv-filter" style="height: 38px; padding: 0 12px; white-space: nowrap; flex: 0 0 auto;">Tìm nâng cao</button>
         <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-classes-filter" style="height: 38px; padding: 0 12px; white-space: nowrap; flex: 0 0 auto;">Đặt lại</button>
+      </div>
+    </div>
+
+    <!-- Khay Tìm kiếm nâng cao Lớp học -->
+    <div id="classes-adv-filter-tray" style="display: none; margin-top: 0.75rem; padding: 0.75rem 0.875rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem;">
+        <div>
+          <label class="form-label" for="classes-start-from" style="font-size: 0.76rem; margin-bottom: 4px;">Khai giảng từ</label>
+          <input type="date" id="classes-start-from" class="form-control" style="height: 35px; font-size: 0.8125rem;">
+        </div>
+        <div>
+          <label class="form-label" for="classes-start-to" style="font-size: 0.76rem; margin-bottom: 4px;">Khai giảng đến</label>
+          <input type="date" id="classes-start-to" class="form-control" style="height: 35px; font-size: 0.8125rem;">
+        </div>
+        <div>
+          <label class="form-label" for="classes-min-price" style="font-size: 0.76rem; margin-bottom: 4px;">Học phí từ (₫)</label>
+          <input type="number" id="classes-min-price" class="form-control" min="0" step="100000" placeholder="0" style="height: 35px; font-size: 0.8125rem;">
+        </div>
+        <div>
+          <label class="form-label" for="classes-max-price" style="font-size: 0.76rem; margin-bottom: 4px;">Học phí đến (₫)</label>
+          <input type="number" id="classes-max-price" class="form-control" min="0" step="100000" placeholder="20.000.000" style="height: 35px; font-size: 0.8125rem;">
+        </div>
       </div>
     </div>
   </div>
@@ -451,123 +714,149 @@
       <form id="create-class-form">
         <input type="hidden" id="cls-edit-id" value="">
         <div class="modal-body">
-          <div id="class-form-error" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); font-size: 0.875rem; margin-bottom: 1rem;"></div>
-          <div id="cls-edit-mode-note" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; font-size: 0.84rem; margin-bottom: 1rem;"></div>
-          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Mã lớp học <span class="required" style="color:red;">*</span></label>
-              <input type="text" id="cls-code" class="form-control" placeholder="Ví dụ: IELTS-A02" maxlength="50" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Tên lớp học <span class="required" style="color:red;">*</span></label>
-              <input type="text" id="cls-name" class="form-control" placeholder="Ví dụ: Luyện Thi IELTS 6.5+ Tối" maxlength="150" required>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Môn học trực thuộc <span class="required" style="color:red;">*</span></label>
-              <select id="cls-course-id" class="form-control" required>
-                <option value="">-- Đang tải môn học --</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Phòng học mở lớp</label>
-              <select id="cls-classroom-id" class="form-control">
-                <option value="">-- Chưa chọn phòng --</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group" style="margin-bottom: 1rem;">
-            <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Giảng viên phụ trách</label>
-            <select id="cls-teacher-id" class="form-control">
-              <option value="">-- Chưa phân công --</option>
-            </select>
-          </div>
-          <div id="cls-room-slot-picker" class="room-picker-box">
-            <div class="room-picker-header">
-              <div style="display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <strong style="font-size: 0.84rem; color: var(--text-primary);">Xem trước Phòng &amp; Thời khóa biểu</strong>
-                <span class="room-picker-legend">
-                  <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#DBEAFE;border:1px solid #3B82F6;"></span>Đã có lớp</span>
-                  <span>•</span>
-                  <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#D1FAE5;border:1.5px dashed #10B981;"></span>Lớp đang chọn</span>
-                  <span>•</span>
-                  <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#FEE2E2;border:1px solid #EF4444;"></span>Trùng ca</span>
-                </span>
+          <div id="class-form-error" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); font-size: 0.875rem; margin-bottom: 0.875rem;"></div>
+          <div id="cls-edit-mode-note" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; font-size: 0.84rem; margin-bottom: 0.875rem;"></div>
+
+          <div id="cls-modal-grid" class="cls-modal-two-col">
+            <!-- CỘT TRÁI (~40%): Thông tin Lớp học -->
+            <div class="cls-info-col">
+              <div class="cls-col-heading">
+                <span class="cls-col-title">1. Thông tin lớp học</span>
+                <span style="font-size: 0.74rem; color: var(--text-muted);">Điền thông tin &amp; khoảng ngày mở lớp</span>
               </div>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-toggle-room-picker" style="padding: 2px 10px; font-size: 0.75rem;">Ẩn/Hiện bảng lịch</button>
-            </div>
-            <div id="cls-room-picker-body">
-              <div id="cls-room-preview-tabs" class="room-preview-tabs"></div>
-              <div class="room-tkb-scroll" style="max-height: 290px; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px;">
-                <table class="table room-tkb-table">
-                  <thead>
-                    <tr>
-                      <th style="width: 118px;">Ca học</th>
-                      <th>T2</th>
-                      <th>T3</th>
-                      <th>T4</th>
-                      <th>T5</th>
-                      <th>T6</th>
-                      <th>T7</th>
-                      <th>CN</th>
-                    </tr>
-                  </thead>
-                  <tbody id="cls-room-tkb-tbody">
-                    <tr>
-                      <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1rem;">Đang tải lịch phòng học...</td>
-                    </tr>
-                  </tbody>
-                </table>
+
+              <div class="grid grid-cols-2 gap-4 cls-info-row">
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Mã lớp học <span class="required" style="color:red;">*</span></label>
+                  <input type="text" id="cls-code" class="form-control" placeholder="Ví dụ: IELTS-A02" maxlength="50" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Tên lớp học <span class="required" style="color:red;">*</span></label>
+                  <input type="text" id="cls-name" class="form-control" placeholder="Ví dụ: Luyện Thi IELTS 6.5+" maxlength="150" required>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 cls-info-row">
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Môn học trực thuộc <span class="required" style="color:red;">*</span></label>
+                  <select id="cls-course-id" class="form-control" required>
+                    <option value="">-- Đang tải môn học --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Giảng viên phụ trách</label>
+                  <select id="cls-teacher-id" class="form-control">
+                    <option value="">-- Chưa phân công --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 cls-info-row">
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Ngày khai giảng <span class="required" style="color:red;">*</span></label>
+                  <input type="date" id="cls-start-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Ngày kết thúc <span class="required" style="color:red;">*</span></label>
+                  <input type="date" id="cls-end-date" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 cls-info-row">
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Sĩ số tối đa <span class="required" style="color:red;">*</span></label>
+                  <input type="number" id="cls-max-students" class="form-control" value="20" min="1" max="1000" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Học phí (₫) <span class="required" style="color:red;">*</span></label>
+                  <input type="number" id="cls-price" class="form-control" value="0" min="0" step="10000" required>
+                </div>
+              </div>
+
+              <div class="cls-info-row">
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Trạng thái lớp</label>
+                  <select id="cls-status" class="form-control">
+                    <option value="upcoming">Sắp khai giảng</option>
+                    <option value="ongoing">Đang diễn ra</option>
+                  </select>
+                </div>
               </div>
             </div>
-          </div>
-          <div id="cls-schedule-row" class="grid grid-cols-2 gap-4" style="margin-bottom: 0.875rem;">
-            <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Lịch thứ học</label>
-              <select id="cls-schedule-days" class="form-control">
-                <option value="">-- Chưa xếp thứ --</option>
-                <option value="t246">Thứ 2 - Thứ 4 - Thứ 6</option>
-                <option value="t357">Thứ 3 - Thứ 5 - Thứ 7</option>
-                <option value="all">Cả tuần (Thứ 2 - Thứ 7)</option>
-              </select>
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                <label class="form-label" style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0;">Ca học</label>
-                <button type="button" id="btn-inline-manage-timeslots" style="border: none; background: transparent; color: var(--primary-600, #2563EB); font-size: 0.78rem; font-weight: 600; cursor: pointer; padding: 0;">+ Quản lý ca</button>
+
+            <!-- CỘT PHẢI (~60%): Chọn Phòng học & Xếp Lịch Trực Quan -->
+            <div id="cls-schedule-col" class="cls-schedule-col">
+              <div class="cls-col-heading" style="margin-bottom: 0;">
+                <span class="cls-col-title">2. Chọn Phòng học &amp; Xếp lịch trực quan</span>
+                <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-room-schedule" style="display: none; padding: 3px 10px; font-size: 0.76rem;">Xếp lịch sau</button>
+                  <button type="button" id="btn-inline-manage-timeslots" class="cls-link-btn">+ Quản lý ca</button>
+                </div>
               </div>
-              <select id="cls-timeslot-id" class="form-control">
-                <option value="">-- Chưa xếp ca --</option>
-              </select>
-            </div>
-          </div>
-          <div id="cls-room-status-box" style="display: none; padding: 0.55rem 0.875rem; border-radius: var(--radius-md); font-size: 0.8125rem; margin-bottom: 0.875rem;"></div>
-          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Ngày khai giảng <span class="required" style="color:red;">*</span></label>
-              <input type="date" id="cls-start-date" class="form-control" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Ngày kết thúc <span class="required" style="color:red;">*</span></label>
-              <input type="date" id="cls-end-date" class="form-control" required>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-4" style="margin-bottom: 0.5rem;">
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Sĩ số tối đa <span class="required" style="color:red;">*</span></label>
-              <input type="number" id="cls-max-students" class="form-control" value="20" min="1" max="1000" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Học phí (₫) <span class="required" style="color:red;">*</span></label>
-              <input type="number" id="cls-price" class="form-control" value="0" min="0" step="10000" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Trạng thái lớp</label>
-              <select id="cls-status" class="form-control">
-                <option value="upcoming">Sắp khai giảng</option>
-                <option value="ongoing">Đang diễn ra</option>
-              </select>
+
+              <!-- Bước A: Chọn Phòng học -->
+              <div>
+                <label class="form-label" for="cls-classroom-id" style="font-weight: 600; font-size: 0.82rem; margin-bottom: 4px;">Phòng học mở lớp</label>
+                <select id="cls-classroom-id" class="form-control">
+                  <option value="">-- Chưa chọn phòng (Xếp lịch sau) --</option>
+                </select>
+                <div id="cls-room-cap-inline-warn" class="cls-cap-warn-banner" style="display: none;"></div>
+              </div>
+
+              <!-- Bước A (khi chưa chọn phòng): Lưới thẻ Phòng học khả dụng -->
+              <div id="cls-room-cards-wrap">
+                <div class="cls-room-cards-hint">Chọn một phòng học bên dưới để mở bảng Thời khóa biểu riêng của phòng đó (hoặc giữ trống nếu muốn xếp lịch sau):</div>
+                <div id="cls-room-cards-grid" class="cls-room-cards-grid"></div>
+              </div>
+
+              <!-- Bước B (khi đã chọn phòng): Bảng TKB riêng của phòng đang chọn -->
+              <div id="cls-room-tkb-wrap" style="display: none;">
+                <div class="cls-tkb-toolbar">
+                  <div class="cls-tkb-toolbar-top">
+                    <select id="cls-timeslot-id" class="form-control cls-slot-select" aria-label="Chọn ca học">
+                      <option value="">-- Chọn ca học --</option>
+                    </select>
+                    <div id="cls-day-presets" class="cls-preset-group" role="group" aria-label="Chọn nhanh thứ học">
+                      <button type="button" class="cls-preset-btn" data-preset-days="1,3,5">T2-4-6</button>
+                      <button type="button" class="cls-preset-btn" data-preset-days="2,4,6">T3-5-7</button>
+                      <button type="button" class="cls-preset-btn" data-preset-days="6,7">T7-CN</button>
+                      <button type="button" class="cls-preset-btn" data-preset-days="1,2,3,4,5,6">T2-T7</button>
+                      <button type="button" class="cls-preset-btn is-clear" data-preset-days="clear">Bỏ chọn</button>
+                    </div>
+                  </div>
+                  <div class="cls-tkb-legend">
+                    <span class="cls-tkb-legend-item"><span class="cls-tkb-dot dot-room-busy"></span>Phòng đã có lớp</span>
+                    <span class="cls-tkb-legend-item"><span class="cls-tkb-dot dot-teacher-busy"></span>Giảng viên bận</span>
+                    <span class="cls-tkb-legend-item"><span class="cls-tkb-dot dot-picked"></span>Ô đang chọn</span>
+                    <span class="cls-tkb-legend-item"><span class="cls-tkb-dot dot-free"></span>Trống (bấm để chọn)</span>
+                  </div>
+                </div>
+
+                <div class="room-tkb-scroll">
+                  <table class="table room-tkb-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 112px;">Ca học</th>
+                        <th>T2</th>
+                        <th>T3</th>
+                        <th>T4</th>
+                        <th>T5</th>
+                        <th>T6</th>
+                        <th>T7</th>
+                        <th>CN</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cls-room-tkb-tbody">
+                      <tr>
+                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1rem;">Đang tải lịch phòng học...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Hộp tóm tắt kết quả rõ ràng ở đáy Cột Phải -->
+              <div id="cls-room-status-box" class="cls-room-status-box"></div>
             </div>
           </div>
         </div>
@@ -665,7 +954,7 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261130a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
   <script>
     (function () {
       // ===== Helpers dùng chung =====
@@ -816,6 +1105,11 @@
       let activeCourseFilter = initialUrlParams.get('courseId') || '';
       let activeTeacherFilter = initialUrlParams.get('teacherId') || '';
       let pendingAutoOpenCreate = initialUrlParams.get('action') === 'create';
+      let pendingCreateClassroomId = initialUrlParams.get('classroomId') || '';
+      let pendingCreateTimeSlotId = initialUrlParams.get('timeSlotId') || '';
+      let pendingCreateDay = parseInt(initialUrlParams.get('day') || '', 10) || 0;
+      let pendingCreateScheduleDays = (initialUrlParams.get('scheduleDays') || '').toLowerCase();
+      let selectedDaysSet = new Set();
 
       function toDateInputValue(value) {
         if (!value) return '';
@@ -879,6 +1173,12 @@
         const teacherSelect = document.getElementById('cls-teacher-id');
         if (!teacherSelect) return;
         teacherSelect.querySelectorAll('option[data-temp-teacher="true"]').forEach(opt => opt.remove());
+      }
+
+      function removeTempTimeSlotOption() {
+        const slotSelect = document.getElementById('cls-timeslot-id');
+        if (!slotSelect) return;
+        slotSelect.querySelectorAll('option[data-temp-slot="true"]').forEach(opt => opt.remove());
       }
 
       function setModalBusy(id, busy) {
@@ -956,20 +1256,23 @@
         });
       }
 
-      let roomPickerCollapsed = false;
-      let roomPreviewTab = 'all';
+      function syncScheduleColVisibility(visible) {
+        const schedCol = document.getElementById('cls-schedule-col');
+        const gridEl = document.getElementById('cls-modal-grid');
+        const modalEl = document.getElementById('modal-create-class');
+        if (schedCol) schedCol.style.display = visible ? 'flex' : 'none';
+        if (gridEl) gridEl.classList.toggle('is-single-col', !visible);
+        if (modalEl) modalEl.classList.toggle('is-status-only', !visible);
+      }
 
-      function setRoomPickerVisible(visible, resetOpen = false) {
-        const picker = document.getElementById('cls-room-slot-picker');
-        const body = document.getElementById('cls-room-picker-body');
-        if (!picker || !body) return;
-        if (!visible) {
-          picker.style.display = 'none';
-          return;
-        }
-        picker.style.display = 'block';
-        if (resetOpen) roomPickerCollapsed = false;
-        body.style.display = roomPickerCollapsed ? 'none' : 'block';
+      function formatDayShortLabel(day) {
+        const map = { 1: 'T2', 2: 'T3', 3: 'T4', 4: 'T5', 5: 'T6', 6: 'T7', 7: 'CN' };
+        return map[Number(day)] || `T${day}`;
+      }
+
+      function formatDayFullLabel(day) {
+        const map = { 1: 'Thứ 2', 2: 'Thứ 3', 3: 'Thứ 4', 4: 'Thứ 5', 5: 'Thứ 6', 6: 'Thứ 7', 7: 'Chủ nhật' };
+        return map[Number(day)] || `Thứ ${day}`;
       }
 
       function resolveClassDays(ac) {
@@ -995,169 +1298,236 @@
         }
       }
 
+      function deriveLegacyScheduleDays(daysArr) {
+        const key = (Array.isArray(daysArr) ? daysArr : []).slice().sort((a, b) => a - b).join(',');
+        if (key === '1,3,5') return 't246';
+        if (key === '2,4,6') return 't357';
+        if (key === '1,2,3,4,5,6') return 'all';
+        return null;
+      }
+
+      function getTeacherOverlappingBusySchedules(teacherId, startVal, endVal, editId) {
+        const tid = Number(teacherId) || 0;
+        if (!tid || !Array.isArray(teachersList)) return [];
+        const teacher = teachersList.find(t => Number(t.id) === tid);
+        const list = teacher && Array.isArray(teacher.busySchedules) ? teacher.busySchedules : [];
+        return list.filter(bs => {
+          if (editId && Number(bs.classId) === Number(editId)) return false;
+          if (!startVal || !endVal) return true;
+          const aStart = new Date(startVal);
+          const aEnd = new Date(endVal);
+          const bStart = new Date(toDateInputValue(bs.startDate));
+          const bEnd = new Date(toDateInputValue(bs.endDate));
+          return aStart <= bEnd && bStart <= aEnd;
+        });
+      }
+
+      function getRoomCellConflict(overlappingRoomClasses, ts, day) {
+        if (!Array.isArray(overlappingRoomClasses) || !ts) return null;
+        return overlappingRoomClasses.find(ac =>
+          isTimeSlotOverlapping(ts, ac) && resolveClassDays(ac).includes(Number(day))
+        ) || null;
+      }
+
+      function getTeacherCellConflict(overlappingTeacherBusy, ts, day) {
+        if (!Array.isArray(overlappingTeacherBusy) || !ts) return null;
+        return overlappingTeacherBusy.find(bs =>
+          isTimeSlotOverlapping(ts, bs) && Array.isArray(bs.days) && bs.days.map(Number).includes(Number(day))
+        ) || null;
+      }
+
+      function findBestAvailableRoomForSlotAndDays(ts, targetDays, startVal, endVal, editId, maxStudents) {
+        if (!ts || !Array.isArray(classroomsList) || classroomsList.length === 0) return null;
+        const daysToCheck = (Array.isArray(targetDays) && targetDays.length > 0)
+          ? targetDays.map(Number).filter(d => d >= 1 && d <= 7)
+          : [1, 3, 5];
+        const freeRooms = classroomsList.filter(r => {
+          const overlapping = getRoomOverlappingClasses(r, startVal, endVal, editId);
+          return daysToCheck.every(d => !getRoomCellConflict(overlapping, ts, d));
+        });
+        if (freeRooms.length === 0) return null;
+        const capFit = maxStudents > 0
+          ? freeRooms.find(r => (Number(r.capacity) || 0) >= maxStudents)
+          : null;
+        return capFit || freeRooms[0];
+      }
+
+      function syncPresetActiveButtons() {
+        const wrap = document.getElementById('cls-day-presets');
+        if (!wrap) return;
+        const currentKey = Array.from(selectedDaysSet).sort((a, b) => a - b).join(',');
+        wrap.querySelectorAll('[data-preset-days]').forEach(btn => {
+          const preset = btn.getAttribute('data-preset-days') || '';
+          if (preset === 'clear') {
+            btn.classList.remove('is-active');
+          } else {
+            btn.classList.toggle('is-active', currentKey !== '' && currentKey === preset);
+          }
+        });
+      }
+
+      function renderRoomCardsGrid(startVal, endVal, editId, maxStudents) {
+        const gridEl = document.getElementById('cls-room-cards-grid');
+        if (!gridEl) return;
+        if (!Array.isArray(classroomsList) || classroomsList.length === 0) {
+          gridEl.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 1.25rem; background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 8px; font-size: 0.82rem;">Chưa có phòng học khả dụng trong hệ thống.</div>';
+          return;
+        }
+
+        gridEl.innerHTML = classroomsList.map(r => {
+          const cap = Number(r.capacity) || 0;
+          const capWarn = maxStudents > 0 && cap < maxStudents;
+          const overlapping = getRoomOverlappingClasses(r, startVal, endVal, editId);
+          const distinctClasses = new Set(overlapping.map(ac => ac.id)).size;
+          let busySessions = 0;
+          overlapping.forEach(ac => {
+            busySessions += resolveClassDays(ac).length;
+          });
+          const workloadText = distinctClasses > 0
+            ? `Đang mở ${distinctClasses} lớp • ${busySessions} buổi/tuần`
+            : 'Phòng trống hoàn toàn trong kỳ này';
+          const workloadColor = distinctClasses > 0 ? 'var(--text-secondary)' : '#047857';
+          const capBadgeText = capWarn ? `${cap} chỗ (< ${maxStudents})` : `${cap} chỗ`;
+          const locText = r.location ? `Vị trí: ${r.location}` : 'Vị trí: Cơ sở chính';
+
+          return `
+            <button type="button" class="cls-room-card${capWarn ? ' is-cap-warn' : ''}" data-select-room="${r.id}">
+              <div class="cls-room-card-top">
+                <span class="cls-room-card-name">${escapeHtml(r.name)}</span>
+                <span class="cls-room-cap-pill${capWarn ? ' is-warn' : ''}">${escapeHtml(capBadgeText)}</span>
+              </div>
+              <div class="cls-room-card-meta">${escapeHtml(locText)}</div>
+              <div class="cls-room-card-foot">
+                <span style="color: ${workloadColor}; font-weight: 500;">${escapeHtml(workloadText)}</span>
+                <span class="cls-room-card-action">Chọn phòng &rarr;</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
       function renderRoomSlotPicker() {
-        const tabsEl = document.getElementById('cls-room-preview-tabs');
+        const cardsWrap = document.getElementById('cls-room-cards-wrap');
+        const tkbWrap = document.getElementById('cls-room-tkb-wrap');
+        const clearBtn = document.getElementById('btn-clear-room-schedule');
+        const capWarnBanner = document.getElementById('cls-room-cap-inline-warn');
         const tbody = document.getElementById('cls-room-tkb-tbody');
-        if (!tabsEl || !tbody) return;
+        if (!cardsWrap || !tkbWrap || !tbody) return;
 
         const selectedRoomId = Number(document.getElementById('cls-classroom-id')?.value) || 0;
+        const selectedRoom = selectedRoomId
+          ? (classroomsList.find(r => r.id === selectedRoomId) || null)
+          : null;
         const selectedSlotId = Number(document.getElementById('cls-timeslot-id')?.value) || 0;
-        const schedDaysVal = document.getElementById('cls-schedule-days')?.value || '';
-        const previewDays = getSchedulePatternDays(schedDaysVal);
+        const selectedTeacherId = Number(document.getElementById('cls-teacher-id')?.value) || 0;
         const codeVal = (document.getElementById('cls-code')?.value || '').trim();
         const startVal = document.getElementById('cls-start-date')?.value || '';
         const endVal = document.getElementById('cls-end-date')?.value || '';
         const editId = Number(document.getElementById('cls-edit-id')?.value) || 0;
         const maxStudents = parseInt(document.getElementById('cls-max-students')?.value, 10) || 0;
 
-        if (!Array.isArray(classroomsList) || classroomsList.length === 0) {
-          tabsEl.innerHTML = '<span style="font-size: 0.78rem; color: var(--text-muted);">Chưa có phòng học khả dụng.</span>';
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1rem;">Chưa có phòng học khả dụng.</td></tr>';
+        if (clearBtn) {
+          clearBtn.style.display = selectedRoom ? 'inline-flex' : 'none';
+        }
+
+        if (capWarnBanner) {
+          if (selectedRoom && maxStudents > 0 && (Number(selectedRoom.capacity) || 0) < maxStudents) {
+            capWarnBanner.textContent = `Cảnh báo sức chứa: Phòng ${selectedRoom.name} chỉ có ${selectedRoom.capacity} chỗ, nhỏ hơn sĩ số tối đa (${maxStudents} học viên). Hãy giảm sĩ số hoặc đổi phòng lớn hơn.`;
+            capWarnBanner.style.display = 'block';
+          } else {
+            capWarnBanner.textContent = '';
+            capWarnBanner.style.display = 'none';
+          }
+        }
+
+        if (!selectedRoom) {
+          cardsWrap.style.display = 'block';
+          tkbWrap.style.display = 'none';
+          renderRoomCardsGrid(startVal, endVal, editId, maxStudents);
           return;
         }
 
-        if (roomPreviewTab !== 'all' && !classroomsList.some(r => r.id === Number(roomPreviewTab))) {
-          roomPreviewTab = selectedRoomId && classroomsList.some(r => r.id === selectedRoomId)
-            ? selectedRoomId
-            : 'all';
-        }
-
-        const isAllViewing = roomPreviewTab === 'all';
-        const isAllTabActive = isAllViewing && !selectedRoomId;
-        const allTabClass = 'room-tab-pill' + (isAllTabActive ? ' is-active' : (isAllViewing ? ' is-room-picked' : ''));
-
-        const roomTabsHtml = classroomsList.map(r => {
-          const isSelectedRoom = selectedRoomId === r.id;
-          const isViewingRoom = !isAllViewing && Number(roomPreviewTab) === r.id;
-          const capacityWarn = maxStudents > 0 && r.capacity < maxStudents;
-          let cls = 'room-tab-pill';
-          if (isSelectedRoom || isViewingRoom) cls += ' is-active';
-          if (capacityWarn) cls += ' is-cap-warn';
-          const capTitle = capacityWarn
-            ? `${r.name} (${r.capacity} chỗ) — Nhỏ hơn sĩ số tối đa (${maxStudents})`
-            : `${r.name}${r.location ? ' - ' + r.location : ''} (${r.capacity} chỗ)`;
-          const warnDot = capacityWarn
-            ? '<span class="room-cap-warn-dot" aria-hidden="true"></span>'
-            : '';
-          return `<button type="button" class="${cls}" data-room-tab="${r.id}" title="${escapeHtml(capTitle)}">${warnDot}<span>${escapeHtml(r.name)} (${Number(r.capacity) || 0} chỗ)</span></button>`;
-        }).join('');
-
-        tabsEl.innerHTML =
-          `<button type="button" class="${allTabClass}" data-room-tab="all" title="Xem tổng hợp lịch tất cả phòng học">Tất cả phòng</button>` +
-          roomTabsHtml;
+        cardsWrap.style.display = 'none';
+        tkbWrap.style.display = 'block';
+        syncPresetActiveButtons();
 
         if (!Array.isArray(timeSlotsList) || timeSlotsList.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1rem;">Chưa có ca học hoạt động. Bấm "+ Quản lý ca" bên dưới để tạo nhanh.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1.25rem;">Chưa có ca học hoạt động. Bấm "+ Quản lý ca" ở góc trên để tạo nhanh.</td></tr>';
           return;
         }
 
-        const viewedRooms = isAllViewing
-          ? classroomsList
-          : classroomsList.filter(r => r.id === Number(roomPreviewTab));
-
-        const selectedRoom = selectedRoomId
-          ? classroomsList.find(r => r.id === selectedRoomId) || null
-          : null;
-        const selectedRoomOverlapping = selectedRoom
-          ? getRoomOverlappingClasses(selectedRoom, startVal, endVal, editId)
+        const roomOverlapping = getRoomOverlappingClasses(selectedRoom, startVal, endVal, editId);
+        const teacherOverlapping = selectedTeacherId
+          ? getTeacherOverlappingBusySchedules(selectedTeacherId, startVal, endVal, editId)
           : [];
-
-        const targetClickRoom = (!isAllViewing ? viewedRooms[0] : null) || selectedRoom;
-        const targetClickOverlapping = targetClickRoom
-          ? getRoomOverlappingClasses(targetClickRoom, startVal, endVal, editId)
-          : [];
-
-        const roomEntries = viewedRooms.map(r => ({
-          room: r,
-          classes: getRoomOverlappingClasses(r, startVal, endVal, editId)
-        }));
-
-        const showLivePreviewForRoom = Boolean(
-          selectedRoom &&
-          selectedSlotId > 0 &&
-          previewDays.length > 0 &&
-          (isAllViewing || Number(roomPreviewTab) === selectedRoom.id)
-        );
 
         tbody.innerHTML = timeSlotsList.map(ts => {
-          const isSlotMatchPreview = showLivePreviewForRoom && selectedSlotId === ts.id;
-          const previewConflicts = isSlotMatchPreview
-            ? selectedRoomOverlapping.filter(ac => isTimeSlotOverlapping(ts, ac))
-            : [];
-          const isClickSlotBusy = targetClickRoom
-            ? targetClickOverlapping.some(ac => isTimeSlotOverlapping(ts, ac))
-            : false;
-
           const dayCellsHtml = [1, 2, 3, 4, 5, 6, 7].map(day => {
-            const cards = [];
+            const roomHit = getRoomCellConflict(roomOverlapping, ts, day);
+            const teacherHit = !roomHit ? getTeacherCellConflict(teacherOverlapping, ts, day) : null;
+            const isPicked = selectedSlotId === ts.id && selectedDaysSet.has(day);
+            const dayFull = formatDayFullLabel(day);
 
-            roomEntries.forEach(({ room, classes }) => {
-              classes.forEach(ac => {
-                const sameSlot = Number(ac.timeSlotId) === Number(ts.id)
-                  || (!timeSlotsList.some(s => s.id === Number(ac.timeSlotId)) && isTimeSlotOverlapping(ts, ac));
-                if (!sameSlot) return;
-                const acDays = resolveClassDays(ac);
-                if (!acDays.includes(day)) return;
-
-                const fullTitle = [
-                  `${ac.classCode}${ac.className ? ' - ' + ac.className : ''}`,
-                  `Phòng: ${room.name}`,
-                  ac.timeSlotName ? `${ac.timeSlotName}${ac.timeRange ? ' (' + ac.timeRange + ')' : ''}` : (ac.timeRange || ''),
-                  `${formatDate(ac.startDate)} → ${formatDate(ac.endDate)}`
-                ].filter(Boolean).join(' • ');
-
-                const roomSub = isAllViewing
-                  ? `<div style="font-size: 0.65rem; color: #2563EB; font-weight: 500; margin-top: 1px;">${escapeHtml(room.name)}</div>`
-                  : '';
-
-                cards.push(
-                  `<div class="room-tkb-card" style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8;" title="${escapeHtml(fullTitle)}">` +
-                  `<strong>${escapeHtml(ac.classCode)}</strong>${roomSub}` +
-                  '</div>'
-                );
-              });
-            });
-
-            if (isSlotMatchPreview && previewDays.includes(day)) {
-              if (previewConflicts.length > 0) {
-                const conflictCodes = [...new Set(previewConflicts.map(c => c.classCode).filter(Boolean))].join(', ');
-                const conflictTip = `Trùng ca tại ${selectedRoom.name} với lớp ${conflictCodes || 'khác'}`;
-                const conflictSub = isAllViewing
-                  ? `<div style="font-size: 0.64rem; color: #B91C1C; margin-top: 1px;">${escapeHtml(selectedRoom.name)}${conflictCodes ? ' • ' + escapeHtml(conflictCodes) : ''}</div>`
-                  : (conflictCodes ? `<div style="font-size: 0.64rem; color: #B91C1C; margin-top: 1px;">vs ${escapeHtml(conflictCodes)}</div>` : '');
-                cards.push(
-                  `<div class="room-tkb-card" style="background: #FEF2F2; border: 2px solid #EF4444; color: #991B1B;" title="${escapeHtml(conflictTip)}">` +
-                  '<strong>⚠ Trùng ca</strong>' + conflictSub +
-                  '</div>'
-                );
-              } else {
-                const previewCode = codeVal || 'Lớp mới';
-                const previewSub = isAllViewing
-                  ? `Đang chọn • ${escapeHtml(selectedRoom.name)}`
-                  : 'Đang chọn';
-                const previewTip = `${previewCode} • ${selectedRoom.name} • ${ts.name} (${ts.timeRange || ''})`;
-                cards.push(
-                  `<div class="room-tkb-card" style="background: #ECFDF5; border: 1.5px dashed #10B981; color: #065F46;" title="${escapeHtml(previewTip)}">` +
-                  `<strong>${escapeHtml(previewCode)}</strong>` +
-                  `<div style="font-size: 0.64rem; font-weight: 600; color: #047857; margin-top: 1px;">${previewSub}</div>` +
-                  '</div>'
-                );
-              }
+            if (isPicked && (roomHit || teacherHit)) {
+              const conflictTarget = roomHit
+                ? `Phòng bận: ${roomHit.classCode}`
+                : `GV bận: ${teacherHit.classCode}`;
+              const tip = roomHit
+                ? `Trùng phòng ${selectedRoom.name} vào ${dayFull} (${ts.name}) với lớp ${roomHit.classCode} — bấm để bỏ chọn thứ này`
+                : `Giảng viên đang chọn bị trùng lịch dạy lớp ${teacherHit.classCode} vào ${dayFull} (${ts.name}) — bấm để bỏ chọn thứ này`;
+              return (
+                `<td class="room-tkb-day-cell is-conflict-cell" data-pick-slot="${ts.id}" data-pick-day="${day}" title="${escapeHtml(tip)}">` +
+                '<div class="room-tkb-card card-conflict">' +
+                '<div>Trùng lịch</div>' +
+                `<div style="font-size: 0.64rem; font-weight: 500; margin-top: 1px;">${escapeHtml(conflictTarget)}</div>` +
+                '</div></td>'
+              );
             }
 
-            const innerHtml = cards.length > 0
-              ? cards.join('')
-              : '<span class="room-tkb-empty">—</span>';
+            if (roomHit) {
+              const fullTitle = [
+                `Phòng ${selectedRoom.name} đã có lớp ${roomHit.classCode}${roomHit.className ? ' (' + roomHit.className + ')' : ''}`,
+                `${dayFull} • ${ts.name}${ts.timeRange ? ' (' + ts.timeRange + ')' : ''}`,
+                `${formatDate(roomHit.startDate)} → ${formatDate(roomHit.endDate)}`
+              ].join(' • ');
+              return (
+                `<td class="room-tkb-day-cell is-room-busy" title="${escapeHtml(fullTitle)}">` +
+                `<div class="room-tkb-card card-room-busy"><strong>${escapeHtml(roomHit.classCode)}</strong></div>` +
+                '</td>'
+              );
+            }
 
-            if (!targetClickRoom) {
-              return `<td class="room-tkb-day-cell" data-need-room="true" title="Chọn một phòng học ở thanh phía trên trước để gán nhanh ca học">${innerHtml}</td>`;
+            if (teacherHit) {
+              const teacherTip = [
+                `Giảng viên đang dạy lớp ${teacherHit.classCode}${teacherHit.className ? ' (' + teacherHit.className + ')' : ''}`,
+                `${dayFull} • ${teacherHit.timeSlotName || ts.name}`,
+                `${formatDate(teacherHit.startDate)} → ${formatDate(teacherHit.endDate)}`
+              ].join(' • ');
+              return (
+                `<td class="room-tkb-day-cell is-teacher-busy" title="${escapeHtml(teacherTip)}">` +
+                '<div class="room-tkb-card card-teacher-busy">' +
+                '<strong>GV bận</strong>' +
+                `<div style="font-size: 0.64rem; margin-top: 1px;">${escapeHtml(teacherHit.classCode)}</div>` +
+                '</div></td>'
+              );
             }
-            if (isClickSlotBusy) {
-              const busyList = [...new Set(targetClickOverlapping.filter(ac => isTimeSlotOverlapping(ts, ac)).map(c => c.classCode).filter(Boolean))].join(', ');
-              return `<td class="room-tkb-day-cell is-slot-busy" title="${escapeHtml(`Ca ${ts.name} đã có lớp ${busyList || ''} tại ${targetClickRoom.name} — vui lòng chọn ca khác`)}">${innerHtml}</td>`;
+
+            if (isPicked) {
+              const pickedLabel = codeVal || 'Đã chọn';
+              const pickedTip = `Đang chọn ${dayFull} • ${ts.name} (${ts.timeRange || ''}) — bấm lần nữa để bỏ chọn`;
+              return (
+                `<td class="room-tkb-day-cell is-picked-cell" data-pick-slot="${ts.id}" data-pick-day="${day}" title="${escapeHtml(pickedTip)}">` +
+                `<div class="room-tkb-card card-picked">&#10003; ${escapeHtml(pickedLabel)}</div>` +
+                '</td>'
+              );
             }
-            const suggestedLabel = (day === 2 || day === 4 || day === 6) ? 'T3 - T5 - T7' : 'T2 - T4 - T6';
-            return `<td class="room-tkb-day-cell is-clickable" data-pick-slot="${ts.id}" data-pick-day="${day}" title="${escapeHtml(`Bấm để chọn ${targetClickRoom.name} • ${ts.name} (${suggestedLabel})`)}">${innerHtml}</td>`;
+
+            const freeTip = `Bấm để chọn ${selectedRoom.name} • ${ts.name} (${ts.timeRange || ''}) • ${dayFull}`;
+            return (
+              `<td class="room-tkb-day-cell is-free-cell" data-pick-slot="${ts.id}" data-pick-day="${day}" title="${escapeHtml(freeTip)}">` +
+              '<div class="room-tkb-free-pill"><span class="empty-dash">&mdash;</span><span class="pick-hint">+ Chọn</span></div>' +
+              '</td>'
+            );
           }).join('');
 
           return `
@@ -1172,7 +1542,48 @@
         }).join('');
       }
 
-      function updateRoomStatusPreview(autoAssignDefaultTeacher = false) {
+      function getCurrentSelectionConflictMessage() {
+        const roomId = Number(document.getElementById('cls-classroom-id')?.value) || 0;
+        const room = roomId ? classroomsList.find(r => r.id === roomId) : null;
+        if (!room) return null;
+
+        const maxStudents = parseInt(document.getElementById('cls-max-students')?.value, 10) || 0;
+        if (maxStudents > 0 && (Number(room.capacity) || 0) < maxStudents) {
+          return `Sức chứa phòng ${room.name} (${room.capacity} chỗ) nhỏ hơn sĩ số tối đa của lớp (${maxStudents} học viên). Vui lòng giảm sĩ số hoặc chọn phòng lớn hơn.`;
+        }
+
+        const slotId = Number(document.getElementById('cls-timeslot-id')?.value) || 0;
+        const selectedSlot = slotId ? (timeSlotsList.find(ts => ts.id === slotId) || { id: slotId }) : null;
+        const sortedDays = Array.from(selectedDaysSet).filter(d => d >= 1 && d <= 7).sort((a, b) => a - b);
+        if (!selectedSlot || sortedDays.length === 0) return null;
+
+        const startVal = document.getElementById('cls-start-date')?.value || '';
+        const endVal = document.getElementById('cls-end-date')?.value || '';
+        const editId = Number(document.getElementById('cls-edit-id')?.value) || 0;
+        const teacherId = Number(document.getElementById('cls-teacher-id')?.value) || 0;
+
+        const roomOverlapping = getRoomOverlappingClasses(room, startVal, endVal, editId);
+        for (const day of sortedDays) {
+          const rHit = getRoomCellConflict(roomOverlapping, selectedSlot, day);
+          if (rHit) {
+            return `Phòng ${room.name} đã có lớp ${rHit.classCode} vào ${formatDayFullLabel(day)} (${selectedSlot.name || 'ca đã chọn'}). Vui lòng bỏ chọn thứ bị trùng hoặc đổi ca/phòng.`;
+          }
+        }
+
+        if (teacherId > 0) {
+          const teacherOverlapping = getTeacherOverlappingBusySchedules(teacherId, startVal, endVal, editId);
+          for (const day of sortedDays) {
+            const tHit = getTeacherCellConflict(teacherOverlapping, selectedSlot, day);
+            if (tHit) {
+              return `Giảng viên đã chọn đang bận dạy lớp ${tHit.classCode} vào ${formatDayFullLabel(day)} (${selectedSlot.name || 'ca đã chọn'}). Vui lòng chọn thứ/ca khác hoặc đổi giảng viên.`;
+            }
+          }
+        }
+
+        return null;
+      }
+
+      function updateRoomStatusPreview() {
         const roomSel = document.getElementById('cls-classroom-id');
         const box = document.getElementById('cls-room-status-box');
         if (!roomSel || !box) return;
@@ -1185,76 +1596,57 @@
           return;
         }
 
-        const roomId = Number(roomSel.value);
-        const room = roomId ? classroomsList.find(r => r.id === roomId) : null;
-        const startVal = document.getElementById('cls-start-date').value;
-        const endVal = document.getElementById('cls-end-date').value;
-        const overlappingClasses = room ? getRoomOverlappingClasses(room, startVal, endVal, editId) : [];
-
-        if (room && autoAssignDefaultTeacher && !editId) {
-          const schedDaysEl = document.getElementById('cls-schedule-days');
-          const slotEl = document.getElementById('cls-timeslot-id');
-          if (schedDaysEl && !schedDaysEl.value) schedDaysEl.value = 't246';
-          if (slotEl && !slotEl.value && timeSlotsList.length > 0) {
-            const firstFreeSlot = timeSlotsList.find(ts => !overlappingClasses.some(ac => isTimeSlotOverlapping(ts, ac)));
-            slotEl.value = String((firstFreeSlot || timeSlotsList[0]).id);
-          }
-          syncClassStatusByStartDate();
-        }
-
         renderRoomSlotPicker();
 
+        const roomId = Number(roomSel.value) || 0;
+        const room = roomId ? classroomsList.find(r => r.id === roomId) : null;
         if (!room) {
-          box.style.display = 'none';
-          box.innerHTML = '';
+          box.style.display = 'block';
+          box.style.background = '#F8FAFC';
+          box.style.border = '1px solid #E2E8F0';
+          box.style.color = 'var(--text-secondary)';
+          box.innerHTML = 'Chưa chọn phòng học &mdash; lớp sẽ được lưu ở trạng thái <strong>Chưa xếp lịch</strong> (có thể xếp lịch sau bất kỳ lúc nào).';
           return;
         }
 
-        const maxStudents = parseInt(document.getElementById('cls-max-students').value, 10) || 0;
-        const statusVal = (document.getElementById('cls-status').value || 'upcoming').toLowerCase();
-        const isTargetActive = statusVal === 'upcoming' || statusVal === 'ongoing';
-        const selectedTimeSlotId = Number(document.getElementById('cls-timeslot-id')?.value) || 0;
-        const selectedSlot = selectedTimeSlotId
-          ? (timeSlotsList.find(ts => ts.id === selectedTimeSlotId) || { id: selectedTimeSlotId })
-          : null;
-
-        const slotConflicts = selectedSlot
-          ? overlappingClasses.filter(ac => isTimeSlotOverlapping(selectedSlot, ac))
-          : [];
-
-        const capacityBad = maxStudents > 0 && room.capacity < maxStudents;
-        const todayIso = toDateInputValue(new Date());
-        const expiredDateHint = endVal && endVal <= todayIso
-          ? ' <span style="color: #92400E;">(Ngày kết thúc ≤ hôm nay → tự chuyển Đã kết thúc)</span>'
-          : '';
-
-        if (isTargetActive && slotConflicts.length > 0) {
-          const hit = slotConflicts[0];
-          const hitSlotLabel = hit.timeSlotName || hit.timeRange || 'ca này';
+        const conflictMsg = getCurrentSelectionConflictMessage();
+        if (conflictMsg) {
           box.style.display = 'block';
           box.style.background = '#FEF2F2';
           box.style.border = '1px solid #FECACA';
           box.style.color = '#991B1B';
-          box.innerHTML = `⚠ Trùng <strong>${escapeHtml(hitSlotLabel)}</strong> tại <strong>${escapeHtml(room.name)}</strong> với lớp <strong>${escapeHtml(hit.classCode)}</strong>. Chọn ca khác.`;
-        } else if (capacityBad) {
-          box.style.display = 'block';
-          box.style.background = '#FFFBEB';
-          box.style.border = '1px solid #FDE68A';
-          box.style.color = '#92400E';
-          box.innerHTML = `⚠ Phòng <strong>${escapeHtml(room.name)}</strong> (${room.capacity} chỗ) nhỏ hơn sĩ số tối đa (${maxStudents}).`;
-        } else {
-          box.style.display = 'block';
-          box.style.background = '#ECFDF5';
-          box.style.border = '1px solid #A7F3D0';
-          box.style.color = '#065F46';
-          const schedDaysVal = document.getElementById('cls-schedule-days')?.value || '';
-          const schedDaysLabels = { t246: 'T2 - T4 - T6', t357: 'T3 - T5 - T7', all: 'T2 - T7' };
-          const schedDaysDesc = schedDaysLabels[schedDaysVal] ? ` • ${schedDaysLabels[schedDaysVal]}` : '';
-          const selectedSlotDesc = selectedSlot && selectedSlot.name
-            ? ` • <strong>${escapeHtml(selectedSlot.name)}</strong>${selectedSlot.timeRange ? ` (${escapeHtml(selectedSlot.timeRange)})` : ''}`
-            : '';
-          box.innerHTML = `✓ Phòng <strong>${escapeHtml(room.name)}</strong> (${room.capacity} chỗ)${selectedSlotDesc}${schedDaysDesc} sẵn sàng.${expiredDateHint}`;
+          box.innerHTML = `<strong>Cần điều chỉnh:</strong> ${escapeHtml(conflictMsg)}`;
+          return;
         }
+
+        const selectedTimeSlotId = Number(document.getElementById('cls-timeslot-id')?.value) || 0;
+        const selectedSlot = selectedTimeSlotId
+          ? (timeSlotsList.find(ts => ts.id === selectedTimeSlotId) || null)
+          : null;
+        const sortedDays = Array.from(selectedDaysSet).filter(d => d >= 1 && d <= 7).sort((a, b) => a - b);
+
+        if (!selectedSlot || sortedDays.length === 0) {
+          box.style.display = 'block';
+          box.style.background = '#EFF6FF';
+          box.style.border = '1px solid #BFDBFE';
+          box.style.color = '#1E40AF';
+          box.innerHTML = `Đã chọn <strong>${escapeHtml(room.name)} (${room.capacity} chỗ)</strong> &mdash; hãy bấm vào các ô <strong>Trống</strong> trên bảng TKB hoặc nút chọn nhanh (<strong>T2-4-6</strong>, <strong>T3-5-7</strong>...) để chọn Ca và Thứ học.`;
+          return;
+        }
+
+        const endVal = document.getElementById('cls-end-date')?.value || '';
+        const todayIso = toDateInputValue(new Date());
+        const expiredDateHint = endVal && endVal <= todayIso
+          ? ' <span style="color: #92400E;">(Ngày kết thúc &le; hôm nay &rarr; tự chuyển Đã kết thúc)</span>'
+          : '';
+        const daysFullText = sortedDays.map(formatDayFullLabel).join(', ');
+        const slotRangeText = selectedSlot.timeRange ? ` (${escapeHtml(selectedSlot.timeRange)})` : '';
+
+        box.style.display = 'block';
+        box.style.background = '#ECFDF5';
+        box.style.border = '1px solid #A7F3D0';
+        box.style.color = '#065F46';
+        box.innerHTML = `&#10003; Phòng <strong>${escapeHtml(room.name)}</strong> (${room.capacity} chỗ) &bull; <strong>${escapeHtml(selectedSlot.name)}</strong>${slotRangeText} &bull; <strong>${escapeHtml(daysFullText)}</strong> (${sortedDays.length} buổi/tuần)${expiredDateHint}`;
       }
 
       function setClassFormFieldsDisabled(disabled) {
@@ -1356,6 +1748,7 @@
 
       function openCreateMode() {
         removeTempTeacherOption();
+        removeTempTimeSlotOption();
         setClassFormFieldsDisabled(false);
         const modeNote = document.getElementById('cls-edit-mode-note');
         if (modeNote) { modeNote.style.display = 'none'; modeNote.textContent = ''; }
@@ -1364,14 +1757,10 @@
         document.getElementById('cls-submit-btn').textContent = 'Tạo lớp học';
         document.getElementById('create-class-form').reset();
         document.getElementById('cls-classroom-id').value = '';
-        roomPreviewTab = 'all';
-        const schedRow = document.getElementById('cls-schedule-row');
-        if (schedRow) schedRow.style.display = 'grid';
-        setRoomPickerVisible(true, true);
-        const schedDaysEl = document.getElementById('cls-schedule-days');
         const slotEl = document.getElementById('cls-timeslot-id');
-        if (schedDaysEl) schedDaysEl.value = '';
         if (slotEl) slotEl.value = '';
+        selectedDaysSet = new Set();
+        syncScheduleColVisibility(true);
         populateClassStatusSelect('create', 'upcoming');
         document.getElementById('cls-max-students').value = '20';
         initDefaultDates(true);
@@ -1384,7 +1773,7 @@
           document.getElementById('cls-course-id').value = String(targetCourse.id);
           document.getElementById('cls-price').value = targetCourse.price ?? 0;
         }
-        updateRoomStatusPreview(false);
+        updateRoomStatusPreview();
         showFormError('');
         focusFirstField('modal-create-class', 'cls-code');
       }
@@ -1396,6 +1785,7 @@
         if (st === 'ongoing' || st === 'cancelled') return;
 
         removeTempTeacherOption();
+        removeTempTimeSlotOption();
         const isCompletedOnlyStatus = st === 'completed';
         setClassFormFieldsDisabled(isCompletedOnlyStatus);
         const modeNote = document.getElementById('cls-edit-mode-note');
@@ -1414,20 +1804,37 @@
           ? `Đổi trạng thái lớp: ${cls.classCode}`
           : `Chỉnh sửa lớp học: ${cls.classCode}`;
         document.getElementById('cls-submit-btn').textContent = isCompletedOnlyStatus ? 'Đổi sang Đã hủy' : 'Lưu thay đổi';
-        const schedRow = document.getElementById('cls-schedule-row');
-        if (schedRow) schedRow.style.display = isCompletedOnlyStatus ? 'none' : 'grid';
-        setRoomPickerVisible(!isCompletedOnlyStatus, !isCompletedOnlyStatus);
-        const schedDaysEl = document.getElementById('cls-schedule-days');
+        syncScheduleColVisibility(!isCompletedOnlyStatus);
+
         const slotEl = document.getElementById('cls-timeslot-id');
-        if (schedDaysEl) schedDaysEl.value = cls.scheduleDays || '';
-        if (slotEl) slotEl.value = cls.timeSlotId ? String(cls.timeSlotId) : '';
+        if (slotEl) {
+          if (cls.timeSlotId) {
+            const hasSlotOpt = Array.from(slotEl.options).some(opt => opt.value === String(cls.timeSlotId));
+            if (!hasSlotOpt) {
+              const tempSlotOpt = document.createElement('option');
+              tempSlotOpt.value = String(cls.timeSlotId);
+              tempSlotOpt.textContent = `Ca học #${cls.timeSlotId} (Hiện tại)`;
+              tempSlotOpt.dataset.tempSlot = 'true';
+              slotEl.appendChild(tempSlotOpt);
+            }
+            slotEl.value = String(cls.timeSlotId);
+          } else {
+            slotEl.value = '';
+          }
+        }
+
+        if (Array.isArray(cls.selectedDays) && cls.selectedDays.length > 0) {
+          selectedDaysSet = new Set(cls.selectedDays.map(Number).filter(d => d >= 1 && d <= 7));
+        } else if (cls.scheduleDays) {
+          selectedDaysSet = new Set(getSchedulePatternDays(cls.scheduleDays));
+        } else {
+          selectedDaysSet = new Set();
+        }
+
         document.getElementById('cls-code').value = cls.classCode || '';
         document.getElementById('cls-name').value = cls.className || '';
         document.getElementById('cls-course-id').value = String(cls.courseId || '');
         document.getElementById('cls-classroom-id').value = cls.classroomId ? String(cls.classroomId) : '';
-        roomPreviewTab = (cls.classroomId && classroomsList.some(r => r.id === Number(cls.classroomId)))
-          ? Number(cls.classroomId)
-          : 'all';
         document.getElementById('cls-start-date').value = toDateInputValue(cls.startDate);
         document.getElementById('cls-end-date').value = toDateInputValue(cls.endDate);
         document.getElementById('cls-max-students').value = String(cls.maxStudents ?? 20);
@@ -1450,7 +1857,7 @@
           teacherSelect.value = '';
         }
 
-        updateRoomStatusPreview(false);
+        updateRoomStatusPreview();
         showFormError('');
         openModal('modal-create-class');
         focusFirstField('modal-create-class', isCompletedOnlyStatus ? 'cls-status' : 'cls-code');
@@ -1462,7 +1869,7 @@
           const slotSelect = document.getElementById('cls-timeslot-id');
           if (slotSelect) {
             const prevSlot = slotSelect.value;
-            slotSelect.innerHTML = '<option value="">-- Chưa xếp ca --</option>' +
+            slotSelect.innerHTML = '<option value="">-- Chọn ca học --</option>' +
               timeSlotsList.map(ts => `<option value="${ts.id}">${escapeHtml(ts.name)} (${escapeHtml(ts.timeRange)})</option>`).join('');
             if (prevSlot && timeSlotsList.some(ts => String(ts.id) === prevSlot)) {
               slotSelect.value = prevSlot;
@@ -1474,16 +1881,15 @@
           const roomSelect = document.getElementById('cls-classroom-id');
           if (roomSelect) {
             const prevRoom = roomSelect.value;
-            roomSelect.innerHTML = '<option value="">-- Chưa chọn phòng --</option>' +
+            roomSelect.innerHTML = '<option value="">-- Chưa chọn phòng (Xếp lịch sau) --</option>' +
               classroomsList.map(r => {
                 const activeList = Array.isArray(r.activeClasses) ? r.activeClasses : [];
                 const distinctClassCount = new Set(activeList.map(c => c.id)).size;
-                const slotNames = [...new Set(activeList.map(c => c.timeSlotName).filter(Boolean))];
                 const statusTxt = distinctClassCount > 0
-                  ? `Đang mở ${distinctClassCount} lớp${slotNames.length > 0 ? ` (${slotNames.join(', ')})` : ''}`
-                  : '✓ Phòng trống';
-                const teacherTxt = r.defaultTeacherName ? ` • GV: ${r.defaultTeacherName}` : '';
-                return `<option value="${r.id}">${escapeHtml(`${r.name} (${r.capacity} chỗ) — ${statusTxt}${teacherTxt}`)}</option>`;
+                  ? `Đang mở ${distinctClassCount} lớp`
+                  : 'Phòng trống';
+                const locTxt = r.location ? ` • ${r.location}` : '';
+                return `<option value="${r.id}">${escapeHtml(`${r.name} (${r.capacity} chỗ)${locTxt} — ${statusTxt}`)}</option>`;
               }).join('');
             if (prevRoom && classroomsList.some(r => String(r.id) === prevRoom)) {
               roomSelect.value = prevRoom;
@@ -1544,7 +1950,57 @@
         if (pendingAutoOpenCreate) {
           pendingAutoOpenCreate = false;
           openCreateMode();
+
+          const roomEl = document.getElementById('cls-classroom-id');
+          const slotEl = document.getElementById('cls-timeslot-id');
+          const startVal = document.getElementById('cls-start-date')?.value || '';
+          const endVal = document.getElementById('cls-end-date')?.value || '';
+          const maxStudents = parseInt(document.getElementById('cls-max-students')?.value, 10) || 20;
+
+          const matchedSlot = pendingCreateTimeSlotId
+            ? timeSlotsList.find(ts => String(ts.id) === String(pendingCreateTimeSlotId)) || null
+            : null;
+
+          let initialDays = [];
+          if (pendingCreateDay >= 1 && pendingCreateDay <= 7) {
+            initialDays = [pendingCreateDay];
+          } else if (pendingCreateScheduleDays && ['t246', 't357', 'all'].includes(pendingCreateScheduleDays)) {
+            initialDays = getSchedulePatternDays(pendingCreateScheduleDays);
+          }
+
+          if (matchedSlot && slotEl) {
+            slotEl.value = String(matchedSlot.id);
+          }
+
+          if (pendingCreateClassroomId && roomEl && classroomsList.some(r => String(r.id) === String(pendingCreateClassroomId))) {
+            roomEl.value = String(pendingCreateClassroomId);
+          } else if (matchedSlot && roomEl && !roomEl.value) {
+            const autoRoom = findBestAvailableRoomForSlotAndDays(
+              matchedSlot,
+              initialDays.length > 0 ? initialDays : [1],
+              startVal,
+              endVal,
+              0,
+              maxStudents
+            );
+            if (autoRoom) {
+              roomEl.value = String(autoRoom.id);
+            }
+          }
+
+          if (roomEl && roomEl.value && matchedSlot && initialDays.length > 0) {
+            selectedDaysSet = new Set(initialDays);
+          }
+
+          pendingCreateClassroomId = '';
+          pendingCreateTimeSlotId = '';
+          pendingCreateDay = 0;
+          pendingCreateScheduleDays = '';
+          syncClassStatusByStartDate();
+          updateRoomStatusPreview();
+          syncUrlFilters();
           openModal('modal-create-class');
+          focusFirstField('modal-create-class', 'cls-code');
         }
       }
 
@@ -1552,7 +2008,11 @@
         return !!activeCourseFilter ||
           !!activeTeacherFilter ||
           !!document.getElementById('classes-search-input').value.trim() ||
-          document.getElementById('classes-status-filter').value !== 'all';
+          document.getElementById('classes-status-filter').value !== 'all' ||
+          !!document.getElementById('classes-start-from').value ||
+          !!document.getElementById('classes-start-to').value ||
+          !!document.getElementById('classes-min-price').value.trim() ||
+          !!document.getElementById('classes-max-price').value.trim();
       }
 
       function renderClasses(items) {
@@ -1632,12 +2092,20 @@
 
         const search = document.getElementById('classes-search-input').value.trim();
         const status = document.getElementById('classes-status-filter').value;
+        const startDateFrom = document.getElementById('classes-start-from').value;
+        const startDateTo = document.getElementById('classes-start-to').value;
+        const minPrice = document.getElementById('classes-min-price').value.trim();
+        const maxPrice = document.getElementById('classes-max-price').value.trim();
 
         const params = new URLSearchParams();
         if (activeCourseFilter && activeCourseFilter !== '0') params.set('courseId', activeCourseFilter);
         if (activeTeacherFilter && activeTeacherFilter !== '0') params.set('teacherId', activeTeacherFilter);
         if (status && status !== 'all') params.set('status', status);
         if (search) params.set('search', search);
+        if (startDateFrom) params.set('startDateFrom', startDateFrom);
+        if (startDateTo) params.set('startDateTo', startDateTo);
+        if (minPrice !== '') params.set('minPrice', minPrice);
+        if (maxPrice !== '') params.set('maxPrice', maxPrice);
         if (dropdownsLoaded) params.set('lookups', 'false');
 
         try {
@@ -1756,6 +2224,24 @@
           return;
         }
 
+        const slotVal = document.getElementById('cls-timeslot-id')?.value || '';
+        const parsedTimeSlotId = slotVal ? parseInt(slotVal, 10) : null;
+        const selectedDaysArr = Array.from(selectedDaysSet).filter(d => d >= 1 && d <= 7).sort((a, b) => a - b);
+
+        if (parsedClassroomId) {
+          const conflictMsg = getCurrentSelectionConflictMessage();
+          if (conflictMsg) {
+            showFormError(conflictMsg);
+            return;
+          }
+          if (!parsedTimeSlotId || selectedDaysArr.length === 0) {
+            showFormError('Khi đã chọn phòng học, vui lòng chọn Ca học và ít nhất một Thứ trong tuần trên bảng Thời khóa biểu (hoặc bấm "Xếp lịch sau" để bỏ chọn phòng).');
+            return;
+          }
+        }
+
+        const derivedScheduleDays = parsedClassroomId ? deriveLegacyScheduleDays(selectedDaysArr) : null;
+
         const submitBtn = document.getElementById('cls-submit-btn');
         setBusy(submitBtn, true);
         setModalBusy('modal-create-class', true);
@@ -1763,31 +2249,24 @@
         try {
           let data;
           if (isEdit) {
-            const schedDaysVal = document.getElementById('cls-schedule-days')?.value || null;
-            const slotVal = document.getElementById('cls-timeslot-id')?.value;
             const updatePayload = {
               ...common,
               classroomId: parsedClassroomId ?? 0,
-              scheduleDays: schedDaysVal,
-              timeSlotId: slotVal ? parseInt(slotVal, 10) : null,
+              clearSchedule: !parsedClassroomId,
+              scheduleDays: derivedScheduleDays,
+              selectedDays: parsedClassroomId ? selectedDaysArr : [],
+              timeSlotId: parsedClassroomId ? parsedTimeSlotId : null,
               priceOverride: parsedPrice,
               mainTeacherId: parsedTeacherId
             };
             data = await postJson(`/Admin/api/Classes/Update/${encodeURIComponent(editId)}`, updatePayload, 'PUT');
           } else {
-            const schedDaysVal = document.getElementById('cls-schedule-days')?.value || null;
-            const slotVal = document.getElementById('cls-timeslot-id')?.value;
-            if (parsedClassroomId && (!schedDaysVal || !slotVal)) {
-              setModalBusy('modal-create-class', false);
-              setBusy(submitBtn, false);
-              showFormError('Khi chọn phòng học cho lớp, vui lòng chọn đầy đủ Lịch ngày học và Ca học để hiển thị trên Thời khóa biểu.');
-              return;
-            }
             const createPayload = {
               ...common,
               teacherId: parsedTeacherId,
-              scheduleDays: schedDaysVal,
-              timeSlotId: slotVal ? parseInt(slotVal, 10) : null,
+              scheduleDays: derivedScheduleDays,
+              selectedDays: parsedClassroomId ? selectedDaysArr : [],
+              timeSlotId: parsedClassroomId ? parsedTimeSlotId : null,
               price: parsedPrice
             };
             data = await postJson('/Admin/api/Classes/Create', createPayload, 'POST');
@@ -1823,10 +2302,33 @@
           document.getElementById('classes-course-filter').value = '0';
           document.getElementById('classes-teacher-filter').value = '0';
           document.getElementById('classes-status-filter').value = 'all';
+          document.getElementById('classes-start-from').value = '';
+          document.getElementById('classes-start-to').value = '';
+          document.getElementById('classes-min-price').value = '';
+          document.getElementById('classes-max-price').value = '';
           syncCourseFilterBanner();
           syncUrlFilters();
           loadClasses();
         };
+
+        document.getElementById('btn-toggle-classes-adv-filter').addEventListener('click', (e) => {
+          const tray = document.getElementById('classes-adv-filter-tray');
+          const isOpen = tray.style.display !== 'none';
+          tray.style.display = isOpen ? 'none' : 'block';
+          e.currentTarget.classList.toggle('btn-primary', !isOpen);
+          e.currentTarget.classList.toggle('btn-secondary', isOpen);
+        });
+
+        document.getElementById('classes-start-from').addEventListener('change', () => {
+          debouncedLoad.cancel();
+          loadClasses();
+        });
+        document.getElementById('classes-start-to').addEventListener('change', () => {
+          debouncedLoad.cancel();
+          loadClasses();
+        });
+        document.getElementById('classes-min-price').addEventListener('input', debouncedLoad);
+        document.getElementById('classes-max-price').addEventListener('input', debouncedLoad);
 
         document.getElementById('btn-reset-classes-filter').addEventListener('click', resetAllFilters);
         document.getElementById('classes-course-filter').addEventListener('change', (e) => {
@@ -1916,89 +2418,156 @@
         document.getElementById('cls-code').addEventListener('input', () => {
           renderRoomSlotPicker();
         });
+
         document.getElementById('cls-classroom-id').addEventListener('change', (e) => {
           const rid = Number(e.target.value) || 0;
-          roomPreviewTab = rid > 0 ? rid : 'all';
+          if (!rid) {
+            const slotEl = document.getElementById('cls-timeslot-id');
+            if (slotEl) slotEl.value = '';
+            selectedDaysSet = new Set();
+          }
           syncClassStatusByStartDate();
-          updateRoomStatusPreview(true);
+          updateRoomStatusPreview();
         });
+
+        document.getElementById('btn-clear-room-schedule').addEventListener('click', () => {
+          const roomEl = document.getElementById('cls-classroom-id');
+          const slotEl = document.getElementById('cls-timeslot-id');
+          if (roomEl) roomEl.value = '';
+          if (slotEl) slotEl.value = '';
+          selectedDaysSet = new Set();
+          syncClassStatusByStartDate();
+          updateRoomStatusPreview();
+        });
+
+        document.getElementById('cls-room-cards-grid').addEventListener('click', (e) => {
+          const cardBtn = e.target.closest('[data-select-room]');
+          if (!cardBtn) return;
+          const rid = Number(cardBtn.getAttribute('data-select-room')) || 0;
+          if (!rid) return;
+          const roomEl = document.getElementById('cls-classroom-id');
+          if (roomEl) roomEl.value = String(rid);
+          syncClassStatusByStartDate();
+          updateRoomStatusPreview();
+        });
+
         document.getElementById('cls-teacher-id').addEventListener('change', () => {
           syncClassStatusByStartDate();
+          updateRoomStatusPreview();
         });
+
         document.getElementById('cls-start-date').addEventListener('change', () => {
           syncClassStatusByStartDate();
-          updateRoomStatusPreview(false);
+          updateRoomStatusPreview();
         });
         document.getElementById('cls-start-date').addEventListener('input', () => {
           syncClassStatusByStartDate();
-          updateRoomStatusPreview(false);
+          updateRoomStatusPreview();
         });
-        ['cls-schedule-days', 'cls-timeslot-id', 'cls-end-date', 'cls-max-students', 'cls-status'].forEach(elId => {
-          document.getElementById(elId).addEventListener('change', () => updateRoomStatusPreview(false));
+
+        document.getElementById('cls-timeslot-id').addEventListener('change', (e) => {
+          if (!e.target.value) {
+            selectedDaysSet = new Set();
+          }
+          updateRoomStatusPreview();
+        });
+
+        ['cls-end-date', 'cls-max-students', 'cls-status'].forEach(elId => {
+          document.getElementById(elId).addEventListener('change', () => updateRoomStatusPreview());
         });
         ['cls-end-date', 'cls-max-students'].forEach(elId => {
-          document.getElementById(elId).addEventListener('input', () => updateRoomStatusPreview(false));
+          document.getElementById(elId).addEventListener('input', () => updateRoomStatusPreview());
         });
 
-        document.getElementById('btn-toggle-room-picker').addEventListener('click', () => {
-          roomPickerCollapsed = !roomPickerCollapsed;
-          const body = document.getElementById('cls-room-picker-body');
-          if (body) body.style.display = roomPickerCollapsed ? 'none' : 'block';
-        });
-
-        document.getElementById('cls-room-preview-tabs').addEventListener('click', (e) => {
-          const tabBtn = e.target.closest('[data-room-tab]');
-          if (!tabBtn) return;
-          const raw = tabBtn.getAttribute('data-room-tab');
-          if (raw === 'all') {
-            roomPreviewTab = 'all';
-            renderRoomSlotPicker();
+        document.getElementById('cls-day-presets').addEventListener('click', (e) => {
+          const presetBtn = e.target.closest('[data-preset-days]');
+          if (!presetBtn) return;
+          const raw = presetBtn.getAttribute('data-preset-days') || '';
+          if (raw === 'clear') {
+            selectedDaysSet = new Set();
+            updateRoomStatusPreview();
             return;
           }
-          const pickedRoomId = Number(raw);
-          if (!pickedRoomId) return;
-          roomPreviewTab = pickedRoomId;
-          const roomEl = document.getElementById('cls-classroom-id');
-          if (roomEl) roomEl.value = String(pickedRoomId);
-          syncClassStatusByStartDate();
-          updateRoomStatusPreview(true);
+
+          const targetDays = raw.split(',').map(Number).filter(d => d >= 1 && d <= 7);
+          if (targetDays.length === 0) return;
+
+          const roomId = Number(document.getElementById('cls-classroom-id')?.value) || 0;
+          const room = roomId ? classroomsList.find(r => r.id === roomId) : null;
+          if (!room) return;
+
+          if (!Array.isArray(timeSlotsList) || timeSlotsList.length === 0) {
+            showToast('Chưa có ca học hoạt động. Hãy bấm "+ Quản lý ca" để tạo ca học trước.', 'warning');
+            return;
+          }
+
+          const slotEl = document.getElementById('cls-timeslot-id');
+          const startVal = document.getElementById('cls-start-date')?.value || '';
+          const endVal = document.getElementById('cls-end-date')?.value || '';
+          const editId = Number(document.getElementById('cls-edit-id')?.value) || 0;
+          const teacherId = Number(document.getElementById('cls-teacher-id')?.value) || 0;
+          const roomOverlapping = getRoomOverlappingClasses(room, startVal, endVal, editId);
+          const teacherOverlapping = teacherId > 0
+            ? getTeacherOverlappingBusySchedules(teacherId, startVal, endVal, editId)
+            : [];
+
+          let currentSlotId = Number(slotEl?.value) || 0;
+          let activeSlot = currentSlotId ? timeSlotsList.find(ts => ts.id === currentSlotId) : null;
+
+          if (!activeSlot) {
+            activeSlot = timeSlotsList.find(ts =>
+              targetDays.every(d => !getRoomCellConflict(roomOverlapping, ts, d) && !getTeacherCellConflict(teacherOverlapping, ts, d))
+            ) || timeSlotsList.find(ts =>
+              targetDays.some(d => !getRoomCellConflict(roomOverlapping, ts, d) && !getTeacherCellConflict(teacherOverlapping, ts, d))
+            ) || timeSlotsList[0];
+            if (activeSlot && slotEl) {
+              slotEl.value = String(activeSlot.id);
+            }
+          }
+
+          if (!activeSlot) return;
+
+          const freeDays = targetDays.filter(d =>
+            !getRoomCellConflict(roomOverlapping, activeSlot, d) &&
+            !getTeacherCellConflict(teacherOverlapping, activeSlot, d)
+          );
+
+          if (freeDays.length === 0) {
+            showToast(`${activeSlot.name} đã kín lịch vào tổ hợp thứ vừa chọn. Vui lòng chọn ca học khác.`, 'warning');
+            return;
+          }
+
+          selectedDaysSet = new Set(freeDays);
+          if (freeDays.length < targetDays.length) {
+            const skipped = targetDays.filter(d => !freeDays.includes(d)).map(formatDayShortLabel).join(', ');
+            showToast(`Đã bỏ qua ${skipped} ở ${activeSlot.name} do phòng hoặc giảng viên đã có lịch.`, 'info', 3000);
+          }
+          updateRoomStatusPreview();
         });
 
         document.getElementById('cls-room-tkb-tbody').addEventListener('click', (e) => {
-          const needRoomCell = e.target.closest('[data-need-room="true"]');
-          if (needRoomCell) {
-            showToast('Vui lòng chọn một phòng học ở thanh phía trên trước khi bấm chọn ca trên bảng.', 'info', 2500);
-            return;
-          }
           const cell = e.target.closest('[data-pick-slot][data-pick-day]');
           if (!cell) return;
-          const pickedSlotId = cell.getAttribute('data-pick-slot');
-          const pickedDay = Number(cell.getAttribute('data-pick-day')) || 1;
-          const roomEl = document.getElementById('cls-classroom-id');
-          const slotEl = document.getElementById('cls-timeslot-id');
-          const schedDaysEl = document.getElementById('cls-schedule-days');
+          const pickedSlotId = Number(cell.getAttribute('data-pick-slot')) || 0;
+          const pickedDay = Number(cell.getAttribute('data-pick-day')) || 0;
+          if (!pickedSlotId || pickedDay < 1 || pickedDay > 7) return;
 
-          if (roomPreviewTab !== 'all' && roomEl) {
-            roomEl.value = String(roomPreviewTab);
-          }
-          if (slotEl) {
-            slotEl.value = String(pickedSlotId);
-          }
-          if (schedDaysEl) {
-            if (pickedDay === 2 || pickedDay === 4 || pickedDay === 6) {
-              if (!schedDaysEl.value || schedDaysEl.value === 't246') {
-                schedDaysEl.value = 't357';
-              }
-            } else if (pickedDay === 1 || pickedDay === 3 || pickedDay === 5) {
-              if (!schedDaysEl.value || schedDaysEl.value === 't357') {
-                schedDaysEl.value = 't246';
-              }
-            } else if (!schedDaysEl.value) {
-              schedDaysEl.value = 't246';
+          const slotEl = document.getElementById('cls-timeslot-id');
+          const currentSlotId = Number(slotEl?.value) || 0;
+
+          if (currentSlotId !== pickedSlotId) {
+            if (slotEl) slotEl.value = String(pickedSlotId);
+            selectedDaysSet = new Set([pickedDay]);
+          } else {
+            if (selectedDaysSet.has(pickedDay)) {
+              selectedDaysSet.delete(pickedDay);
+            } else {
+              selectedDaysSet.add(pickedDay);
             }
           }
+
           syncClassStatusByStartDate();
-          updateRoomStatusPreview(false);
+          updateRoomStatusPreview();
         });
 
         document.getElementById('btn-open-create-class').addEventListener('click', () => {
@@ -2162,15 +2731,16 @@
           const slotSelect = document.getElementById('cls-timeslot-id');
           if (slotSelect) {
             const prevSlot = slotSelect.value;
-            slotSelect.innerHTML = '<option value="">-- Chưa xếp ca --</option>' +
+            slotSelect.innerHTML = '<option value="">-- Chọn ca học --</option>' +
               timeSlotsList.map(ts => `<option value="${ts.id}">${escapeHtml(ts.name)} (${escapeHtml(ts.timeRange)})</option>`).join('');
             if (prevSlot && timeSlotsList.some(ts => String(ts.id) === prevSlot)) {
               slotSelect.value = prevSlot;
-            } else if (!prevSlot && timeSlotsList.length > 0 && document.getElementById('cls-classroom-id')?.value) {
-              slotSelect.value = String(timeSlotsList[0].id);
+            } else {
+              slotSelect.value = '';
+              selectedDaysSet = new Set();
             }
           }
-          updateRoomStatusPreview(false);
+          updateRoomStatusPreview();
         }
 
         async function loadTimeSlotsAdmin() {

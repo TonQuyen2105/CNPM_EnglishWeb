@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Báo cáo & Thống kê - EnglishAdmin</title>
-  
+  <title>Báo cáo &amp; Thống kê - EnglishAdmin</title>
+
   <!-- CSS Design System -->
   <link rel="stylesheet" href="../../../wwwroot/css/tokens.css?v=20261124c">
   <link rel="stylesheet" href="../../../wwwroot/css/base.css?v=20261124c">
@@ -12,8 +12,10 @@
   <link rel="stylesheet" href="../../../wwwroot/css/components.css?v=20261124c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261130b">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
 
   <style>
     .user-profile-trigger {
@@ -24,6 +26,625 @@
     .user-profile-trigger:hover {
       background-color: var(--neutral-100); border-color: var(--border-color);
     }
+
+    .rep-section-card {
+      padding: 0;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .rep-section-header {
+      padding: 1.1rem 1.35rem;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      background: #FFFFFF;
+    }
+    .rep-section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .rep-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1D4ED8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+    .rep-section-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .rep-split-52-48 {
+      display: grid;
+      grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+      gap: 0;
+    }
+    .rep-split-60-40 {
+      display: grid;
+      grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+      gap: 0;
+    }
+    .rep-split-56-44 {
+      display: grid;
+      grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+      gap: 0;
+    }
+    .rep-split-62-38 {
+      display: grid;
+      grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+      gap: 0;
+    }
+    .rep-pane-left {
+      border-right: 1px solid #E2E8F0;
+      min-width: 0;
+    }
+    .rep-pane-right {
+      padding: 1.15rem 1.25rem;
+      background: #FAFBFD;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (max-width: 1080px) {
+      .rep-split-52-48,
+      .rep-split-60-40,
+      .rep-split-56-44,
+      .rep-split-62-38 {
+        grid-template-columns: 1fr;
+      }
+      .rep-pane-left {
+        border-right: none;
+        border-bottom: 1px solid #E2E8F0;
+      }
+    }
+
+    .rep-matrix-scroll {
+      max-height: 410px;
+      overflow: auto;
+    }
+    .rep-matrix-table th,
+    .rep-matrix-table td {
+      font-variant-numeric: tabular-nums;
+      padding: 0.65rem 0.85rem;
+      vertical-align: middle;
+    }
+    .rep-matrix-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #F8FAFC;
+    }
+    .rep-col-active-q {
+      background: #EFF6FF !important;
+      color: #1D4ED8 !important;
+    }
+    .rep-cell-active-q {
+      background: rgba(239, 246, 255, 0.55);
+    }
+    .rep-tfoot-row {
+      background: #F8FAFC;
+      border-top: 2px solid #CBD5E1;
+      font-weight: 700;
+    }
+
+    /* Tương tác Hover xem chi tiết tức thì */
+    .rep-hoverable {
+      cursor: pointer;
+      position: relative;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    td.rep-hoverable:hover {
+      background-color: #EFF6FF !important;
+    }
+    .rep-hover-num {
+      display: inline-block;
+      border-bottom: 1px dashed rgba(37, 99, 235, 0.55);
+      padding-bottom: 1px;
+    }
+    td.rep-hoverable:hover .rep-hover-num {
+      color: #1D4ED8;
+      border-bottom-color: #1D4ED8;
+    }
+
+    /* Legend & Biểu đồ */
+    .rep-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+    .rep-chart-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .rep-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: #475569;
+    }
+    .rep-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+    .rep-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Biểu đồ cột ghép Khối 1 & Quý Khối 2 */
+    .rep-vbar-stage {
+      height: 215px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 0.75rem;
+      padding: 18px 8px 0 8px;
+      border-bottom: 1px solid #CBD5E1;
+    }
+    .rep-vbar-group {
+      flex: 1;
+      min-width: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .rep-vbar-triplet {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      height: 175px;
+      width: 100%;
+    }
+    .rep-vbar-col {
+      flex: 1;
+      max-width: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+    .rep-vbar-val {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rep-vbar-rect {
+      width: 100%;
+      border-radius: 5px 5px 0 0;
+      min-height: 4px;
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+    .rep-vbar-col.rep-hoverable:hover .rep-vbar-rect {
+      opacity: 0.86;
+      transform: translateY(-2px);
+    }
+    .rep-vbar-label {
+      margin-top: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1E293B;
+    }
+
+    /* Biểu đồ thanh ngang (Top 10 / GV / HV) */
+    .rep-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .rep-hbar-item {
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+    }
+    .rep-hbar-item.rep-hoverable:hover {
+      border-color: #93C5FD;
+      background: #EFF6FF;
+    }
+    .rep-hbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+    .rep-hbar-name {
+      font-weight: 600;
+      color: #0F172A;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rep-hbar-amt {
+      font-weight: 700;
+      color: #1D4ED8;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rep-hbar-track {
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .rep-hbar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: #2563EB;
+      transition: width 220ms ease;
+    }
+
+    /* Khối Radio Top 10 chuẩn bảng phấn */
+    .rep-subpanel-divider {
+      border-top: 1px solid #E2E8F0;
+      padding: 0.95rem 1.35rem;
+      background: #F8FAFC;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .rep-radio-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #FFFFFF;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid #CBD5E1;
+      flex-wrap: wrap;
+    }
+    .rep-radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .rep-radio-option input[type="radio"] {
+      accent-color: #2563EB;
+      margin: 0;
+      cursor: pointer;
+    }
+    .rep-radio-option:has(input:checked) {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    /* Khối 3 Subheader */
+    .rep-subblock-bar {
+      padding: 0.8rem 1.35rem;
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .rep-subblock-bar.is-first {
+      border-top: none;
+    }
+
+    /* Popover nổi hiển thị Bảng UI Chi tiết tức thì khi Hover */
+    .rep-hover-popover {
+      position: fixed;
+      z-index: 1200;
+      width: 545px;
+      max-width: calc(100vw - 24px);
+      max-height: 320px;
+      display: none;
+      flex-direction: column;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16), 0 3px 10px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .rep-hover-popover.is-open {
+      display: flex;
+    }
+    .rep-hover-popover-header {
+      padding: 0.65rem 0.9rem;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .rep-hover-popover-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .rep-hover-popover-sub {
+      font-size: 0.72rem;
+      color: #64748B;
+      margin-top: 1px;
+    }
+    .rep-hover-popover-body {
+      overflow: auto;
+      max-height: 258px;
+      background: #FFFFFF;
+    }
+    .rep-hover-popover-body .table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #F8FAFC;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.71rem;
+    }
+    .rep-hover-popover-body .table td {
+      padding: 0.45rem 0.65rem;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Input kèm nút 3 chấm [...] trong Modal Khoản chi */
+    .rep-lookup-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rep-lookup-group .form-control {
+      flex: 1;
+      background-color: #F8FAFC;
+      cursor: pointer;
+    }
+    .rep-dots-btn {
+      height: 38px;
+      min-width: 40px;
+      padding: 0 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+    .rep-clear-ref-btn {
+      height: 38px;
+      min-width: 34px;
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+    .exp-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 0.9rem;
+    }
+    @media (max-width: 680px) {
+      .exp-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Thanh chuyển phần Chính / Phụ & Sub-tab Doanh thu */
+    .rep-main-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+      padding: 0.35rem;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      width: fit-content;
+      max-width: 100%;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .rep-main-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.05rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+    .rep-main-tab:hover {
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+    .rep-main-tab.is-active {
+      background: #2563EB;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .rep-tab-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+    .rep-tab-pill.is-secondary {
+      background: #F1F5F9;
+      color: #475569;
+    }
+    .rep-main-tab.is-active .rep-tab-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .rep-tab-pane {
+      display: none;
+    }
+    .rep-tab-pane.is-active {
+      display: block;
+    }
+
+    .rep-subtabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.75rem 1.35rem;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      overflow-x: auto;
+    }
+    .rep-subtab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .rep-subtab:hover {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-color: #E2E8F0;
+    }
+    .rep-subtab.is-active {
+      background: #FFFFFF;
+      color: #1D4ED8;
+      border-color: #BFDBFE;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .rep-subtab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: #475569;
+    }
+    .rep-subtab.is-active .rep-subtab-count {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+    .rep-subpane {
+      display: none;
+    }
+    .rep-subpane.is-active {
+      display: block;
+    }
+
+    /* Thanh phân trang chân bảng */
+    .rep-pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.1rem;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      flex-wrap: wrap;
+    }
+    .rep-pagination-info {
+      font-size: 0.78rem;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+    .rep-pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .rep-page-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 9px;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .rep-page-btn:hover:not(:disabled):not(.is-active) {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+    .rep-page-btn.is-active {
+      background: #2563EB;
+      border-color: #2563EB;
+      color: #FFFFFF;
+    }
+    .rep-page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .rep-page-ellipsis {
+      padding: 0 4px;
+      color: #94A3B8;
+      font-size: 0.78rem;
+      user-select: none;
+    }
   </style>
 </head>
 <body>
@@ -31,7 +652,7 @@
     <!-- Mobile Backdrop -->
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <!-- Sidebar Trắng Hiện Đại -->
+    <!-- Sidebar -->
     <aside class="app-sidebar" id="app-sidebar" style="background-color: #FFFFFF;">
       <div class="sidebar-header">
         <a href="/Admin/dashboard.html" class="brand-logo" style="text-decoration: none;">
@@ -94,7 +715,7 @@
           <div class="nav-group-items">
           <a href="/Admin/enrollments.html" class="nav-item">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg></span>
-            <span>Học viên</span>
+            <span>Hóa đơn &amp; HV</span>
           </a>
           <a href="/Admin/teachers.html" class="nav-item">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></span>
@@ -153,18 +774,17 @@
           <div class="breadcrumb" style="font-size: 0.875rem;">
             <span>Quản trị hệ thống</span>
             <span style="color: var(--text-muted); margin: 0 6px;">/</span>
-            <span style="font-weight: 600; color: var(--text-primary);">Báo cáo & Thống kê</span>
+            <span style="font-weight: 600; color: var(--text-primary);">Báo cáo &amp; Thống kê</span>
           </div>
         </div>
 
         <div class="topbar-actions" style="display: flex; align-items: center; gap: 12px;">
-          <!-- Avatar & Profile Dropdown -->
           <div class="dropdown">
             <div class="user-profile-trigger" id="avatar-dropdown-btn" role="button" tabindex="0">
               <div class="avatar avatar-sm" data-admin-avatar>AD</div>
               <div style="text-align: left; line-height: 1.25;" class="d-none d-md-block">
                 <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);" data-admin-name>Quản trị viên</div>
-                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email></div>
               </div>
               <span style="color: var(--text-muted); margin-left: 2px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -176,7 +796,7 @@
             <div class="dropdown-menu" id="avatar-dropdown-menu" style="min-width: 210px; right: 0;">
               <div style="padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--border-color);">
                 <div style="font-weight: 600; font-size: 0.84rem; color: var(--text-primary);" data-admin-dropdown-name>Quản trị viên</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email></div>
                 <span class="badge badge-primary" style="margin-top: 6px;">Super Admin</span>
               </div>
               <a href="/Admin/users.html" class="dropdown-item">
@@ -193,166 +813,594 @@
 
       <!-- Vùng Nội Dung Chính -->
       <main class="page-container" id="app-main-content">
-        
-  <div class="page-header">
-    <div>
-      <h1 class="page-header-title">Báo cáo & Thống kê vận hành</h1>
-    </div>
-    <div class="page-header-actions" style="display: flex; gap: 0.625rem; flex-wrap: wrap; align-items: center;">
-      <select id="report-quarter-filter" class="form-control" style="width: auto; min-width: 145px;">
-        <option value="0">Cả năm</option>
-        <option value="1">Quý 1 (T1 - T3)</option>
-        <option value="2">Quý 2 (T4 - T6)</option>
-        <option value="3">Quý 3 (T7 - T9)</option>
-        <option value="4">Quý 4 (T10 - T12)</option>
-      </select>
-      <select id="report-year-filter" class="form-control" style="width: auto; min-width: 110px;"></select>
-      <button type="button" class="btn btn-primary" id="btn-print-report-pdf">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: -2px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-        In / Xuất báo cáo PDF
-      </button>
-      <div class="admin-tools-dropdown">
-        <button type="button" class="btn btn-secondary" data-admin-tools-toggle>Công cụ ▾</button>
-        <div class="admin-tools-menu">
-          <button type="button" class="btn btn-secondary" id="btn-refresh-reports">Làm mới dữ liệu</button>
-          <button type="button" class="btn btn-secondary" id="btn-export-reports">Xuất báo cáo Excel</button>
-          <button type="button" class="btn btn-secondary" id="btn-print-report-pdf-menu">In / Xuất báo cáo PDF</button>
+
+        <div class="page-header" style="flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h1 class="page-header-title">Thống kê Doanh thu &amp; Tài chính đào tạo</h1>
+          </div>
+          <div class="page-header-actions" style="display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center;">
+            <select id="report-year-filter" class="form-control" style="width: auto; min-width: 145px;" title="Chọn năm thống kê"></select>
+            <select id="report-quarter-filter" class="form-control" style="width: auto; min-width: 140px;" title="Chọn quý thống kê">
+              <option value="0">Cả năm</option>
+              <option value="1">Quý 1 (T1 - T3)</option>
+              <option value="2">Quý 2 (T4 - T6)</option>
+              <option value="3">Quý 3 (T7 - T9)</option>
+              <option value="4">Quý 4 (T10 - T12)</option>
+            </select>
+            <button type="button" class="btn btn-secondary" id="btn-header-manage-expenses">Quản lý Khoản chi</button>
+            <button type="button" class="btn btn-secondary" id="btn-export-reports">Xuất Excel (.xlsx)</button>
+            <button type="button" class="btn btn-primary" id="btn-print-report-pdf">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: -2px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              In / Xuất báo cáo PDF
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <div class="grid grid-cols-3 gap-6" style="margin-bottom: 1.5rem;">
-    <div class="card" style="padding: 1.5rem;">
-      <div style="font-size: 0.8125rem; color: var(--text-muted);" id="rep-revenue-label">Tổng doanh thu ước tính</div>
-      <div style="font-size: 1.75rem; font-weight: 800; color: var(--primary-600); margin: 0.25rem 0;" id="rep-revenue">--</div>
-      <span class="text-muted" style="font-size: 0.75rem;" id="rep-revenue-sub">Đang tải dữ liệu...</span>
-    </div>
-    <div class="card" style="padding: 1.5rem;">
-      <div style="font-size: 0.8125rem; color: var(--text-muted);">Tỷ lệ học viên hoàn thành môn</div>
-      <div style="font-size: 1.75rem; font-weight: 800; color: #059669; margin: 0.25rem 0;" id="rep-completion-rate">--</div>
-      <span class="text-muted" style="font-size: 0.75rem;" id="rep-completion-sub">Đang tải dữ liệu...</span>
-    </div>
-    <div class="card" style="padding: 1.5rem;">
-      <div style="font-size: 0.8125rem; color: var(--text-muted);">Học viên tái đăng ký môn mới</div>
-      <div style="font-size: 1.75rem; font-weight: 800; color: #7C3AED; margin: 0.25rem 0;" id="rep-retention-rate">--</div>
-      <span class="text-muted" style="font-size: 0.75rem;" id="rep-retention-sub">Đang tải dữ liệu...</span>
-    </div>
-  </div>
-
-  <!-- Biểu đồ doanh thu & ghi danh theo tháng -->
-  <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 1rem; flex-wrap: wrap;">
-      <div>
-        <h3 class="card-title">Xu hướng doanh thu & lượt ghi danh</h3>
-        <div class="card-subtitle" id="rep-trend-subtitle">Biểu đồ theo từng tháng trong kỳ báo cáo</div>
-      </div>
-      <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <span class="badge badge-primary" id="rep-students-badge">-- học viên hoạt động</span>
-        <span class="badge badge-primary" id="rep-rating-badge">★ -- / 5.0</span>
-      </div>
-    </div>
-    <div id="rep-monthly-chart" style="height: 210px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-bottom: 24px; border-bottom: 1px solid var(--border-color);">
-      <div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Đang tải biểu đồ...</div>
-    </div>
-  </div>
-
-  <!-- Bảng phân tích doanh thu theo Môn học / Khóa học / Giảng viên -->
-  <div class="card" style="padding: 0; overflow: hidden;">
-    <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
-      <div>
-        <h3 class="card-title" style="margin: 0;" id="rep-table-title">Hiệu quả tuyển sinh &amp; doanh thu theo môn học</h3>
-        <div class="card-subtitle" id="rep-table-subtitle">Tổng hợp theo các lượt ghi danh hợp lệ (active / completed)</div>
-      </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <input type="text" id="report-table-search" class="form-control" placeholder="Tìm nhanh môn học, khóa học, giảng viên..." style="width: 245px; height: 34px; font-size: 0.8125rem;">
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-sm btn-primary" data-rep-tab="courses">Theo Môn học</button>
-          <button type="button" class="btn btn-sm btn-secondary" data-rep-tab="subjects">Theo Khóa học</button>
-          <button type="button" class="btn btn-sm btn-secondary" data-rep-tab="teachers">Theo Giảng viên</button>
+        <!-- 4 Thẻ KPI Tổng quan Kỳ đang chọn -->
+        <div class="grid grid-cols-4 gap-6" style="margin-bottom: 1.5rem;">
+          <div class="stat-card" id="kpi-card-revenue">
+            <div class="stat-info">
+              <span class="stat-label" id="rep-revenue-label">Tổng thu học phí</span>
+              <span class="stat-value" id="rep-revenue" style="color: #2563EB;">--</span>
+              <span class="stat-sub text-muted" id="rep-revenue-sub">Đang tải dữ liệu...</span>
+            </div>
+          </div>
+          <div class="stat-card" id="kpi-card-expense">
+            <div class="stat-info">
+              <span class="stat-label" id="rep-expense-label">Tổng chi trong kỳ</span>
+              <span class="stat-value" id="rep-expense" style="color: #D97706;">--</span>
+              <span class="stat-sub text-muted" id="rep-expense-sub">Lương hợp đồng GV &amp; vận hành</span>
+            </div>
+          </div>
+          <div class="stat-card" id="kpi-card-net">
+            <div class="stat-info">
+              <span class="stat-label" id="rep-net-label">Chênh lệch (Thu - Chi)</span>
+              <span class="stat-value" id="rep-net-balance">--</span>
+              <span class="stat-sub text-muted" id="rep-net-sub">Đối soát thực thu trừ thực chi</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info">
+              <span class="stat-label">Hoàn thành &amp; Tái đăng ký</span>
+              <span class="stat-value" id="rep-completion-rate" style="color: #0F172A;">--</span>
+              <span class="stat-sub text-muted" id="rep-retention-sub">Đang tải...</span>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Tab 1: Môn học -->
-    <div id="rep-panel-courses" class="table-container">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Môn học</th>
-            <th>Khóa học</th>
-            <th>Số lớp</th>
-            <th>Ghi danh</th>
-            <th>Hoàn thành</th>
-            <th>Đánh giá TB</th>
-            <th class="text-right">Doanh thu ước tính</th>
-          </tr>
-        </thead>
-        <tbody id="rep-courses-tbody">
-          <tr>
-            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải dữ liệu báo cáo...</td>
-          </tr>
-        </tbody>
-        <tfoot id="rep-courses-tfoot"></tfoot>
-      </table>
-    </div>
+        <!-- Thanh chuyển Tổng doanh thu & Tổng thu / Tổng chi -->
+        <div class="rep-main-tabs" id="report-main-tabs" role="tablist" aria-label="Phân nhóm báo cáo tài chính">
+          <button type="button" class="rep-main-tab is-active" data-report-tab="revenue" role="tab" aria-selected="true">
+            <span>Tổng doanh thu</span>
+          </button>
+          <button type="button" class="rep-main-tab" data-report-tab="cashflow" role="tab" aria-selected="false">
+            <span>Tổng thu &amp; Tổng chi</span>
+          </button>
+        </div>
 
-    <!-- Tab 2: Khóa học -->
-    <div id="rep-panel-subjects" class="table-container" style="display: none;">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Khóa học</th>
-            <th>Số môn / Lớp</th>
-            <th>Ghi danh</th>
-            <th>Hoàn thành</th>
-            <th>Tỷ trọng doanh thu</th>
-            <th class="text-right">Doanh thu ước tính</th>
-          </tr>
-        </thead>
-        <tbody id="rep-subjects-tbody">
-          <tr>
-            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải...</td>
-          </tr>
-        </tbody>
-        <tfoot id="rep-subjects-tfoot"></tfoot>
-      </table>
-    </div>
+        <!-- ========================================================================= -->
+        <!-- TỔNG DOANH THU                                                            -->
+        <!-- ========================================================================= -->
+        <div id="report-pane-revenue" class="rep-tab-pane is-active" role="tabpanel">
+          <section class="card rep-section-card" aria-labelledby="sec-rev-main-title">
+            <div class="rep-section-header">
+              <div class="rep-section-title-wrap">
+                <div>
+                  <h2 class="card-title" id="sec-rev-main-title" style="margin: 0;">Tổng hợp Doanh thu Học phí</h2>
+                </div>
+              </div>
+              <div class="rep-section-controls">
+                <span class="badge badge-primary" id="rev-active-period-badge">Đang tải kỳ...</span>
+              </div>
+            </div>
 
-    <!-- Tab 3: Giảng viên -->
-    <div id="rep-panel-teachers" style="display: none;">
-      <div style="padding: 0.75rem 1.5rem; background: #EFF6FF; border-bottom: 1px solid #BFDBFE; font-size: 0.8rem; color: #1E3A8A;">
-        <strong>Logic phân bổ doanh thu:</strong> Doanh thu và lượt học viên từng lớp học được ghi nhận cho giảng viên chính đứng lớp (chia đều nếu lớp có nhiều giảng viên chính; chỉ tính trợ giảng nếu lớp không có GV chính). Lớp chưa phân công giảng viên được tách dòng riêng để đối soát 100% với tổng doanh thu kỳ.
-      </div>
-      <div class="table-container">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Giảng viên</th>
-              <th>Lớp đứng chính / Tổng</th>
-              <th>Ghi danh</th>
-              <th>Hoàn thành</th>
-              <th>Tỷ trọng doanh thu</th>
-              <th class="text-right">Doanh thu phân bổ</th>
-            </tr>
-          </thead>
-          <tbody id="rep-teachers-tbody">
-            <tr>
-              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải...</td>
-            </tr>
-          </tbody>
-          <tfoot id="rep-teachers-tfoot"></tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
+            <!-- Thanh Sub-tab -->
+            <div class="rep-subtabs" id="revenue-subtabs" role="tablist" aria-label="Chi tiết Tổng doanh thu">
+              <button type="button" class="rep-subtab is-active" data-rev-subtab="courses" role="tab" aria-selected="true">
+                <span>Môn học theo Quý</span>
+                <span class="rep-subtab-count" id="subtab-count-courses">0</span>
+              </button>
+              <button type="button" class="rep-subtab" data-rev-subtab="top10" role="tab" aria-selected="false">
+                <span>Top 10 Môn học</span>
+                <span class="rep-subtab-count" id="subtab-count-top10">0</span>
+              </button>
+              <button type="button" class="rep-subtab" data-rev-subtab="teachers" role="tab" aria-selected="false">
+                <span>Theo Giảng viên</span>
+                <span class="rep-subtab-count" id="subtab-count-teachers">0</span>
+              </button>
+              <button type="button" class="rep-subtab" data-rev-subtab="students" role="tab" aria-selected="false">
+                <span>Theo Học viên</span>
+                <span class="rep-subtab-count" id="subtab-count-students">0</span>
+              </button>
+            </div>
+
+            <!-- Subpane 1: Ma trận Môn học theo Quý -->
+            <div id="rev-subpane-courses" class="rep-subpane is-active" role="tabpanel">
+              <div class="rep-subblock-bar is-first">
+                <div>
+                  <strong style="font-size: 0.86rem; color: #0F172A;">Ma trận doanh thu từng Môn học theo Quý</strong>
+                </div>
+                <div class="rep-section-controls">
+                  <input type="text" id="course-matrix-search" class="form-control" placeholder="Tìm môn học, khóa học..." style="width: 210px; height: 35px; font-size: 0.8125rem;">
+                  <select id="course-matrix-year-select" class="form-control" style="width: auto; min-width: 150px; height: 35px; font-size: 0.8125rem;"></select>
+                </div>
+              </div>
+
+              <div class="rep-split-60-40">
+                <div class="rep-pane-left" style="display: flex; flex-direction: column; justify-content: space-between;">
+                  <div class="table-container" style="overflow-x: auto;">
+                    <table class="table rep-matrix-table">
+                      <thead>
+                        <tr>
+                          <th id="course-matrix-period-th">Năm 2026</th>
+                          <th class="text-right" id="course-th-q1">Q1</th>
+                          <th class="text-right" id="course-th-q2">Q2</th>
+                          <th class="text-right" id="course-th-q3">Q3</th>
+                          <th class="text-right" id="course-th-q4">Q4</th>
+                          <th class="text-right">TC</th>
+                        </tr>
+                      </thead>
+                      <tbody id="quarterly-courses-tbody">
+                        <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải ma trận doanh thu theo quý...</td></tr>
+                      </tbody>
+                      <tfoot id="quarterly-courses-tfoot"></tfoot>
+                    </table>
+                  </div>
+                  <div id="quarterly-courses-pagination" class="rep-pagination-bar"></div>
+                </div>
+
+                <div class="rep-pane-right">
+                  <div class="rep-chart-head">
+                    <span class="rep-chart-title" id="quarterly-chart-title">Tỷ trọng doanh thu 4 Quý</span>
+                    <span class="badge badge-neutral" id="quarterly-chart-total-badge">TC: 0 ₫</span>
+                  </div>
+                  <div id="quarterly-courses-chart" class="rep-vbar-stage">
+                    <div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Đang tải biểu đồ quý...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subpane 2: TOP 10 Môn học tiêu biểu -->
+            <div id="rev-subpane-top10" class="rep-subpane" role="tabpanel">
+              <div class="rep-subblock-bar is-first">
+                <div>
+                  <strong style="font-size: 0.86rem; color: #0F172A;">TOP 10 Môn học doanh thu cao nhất</strong>
+                </div>
+                <div class="rep-section-controls">
+                  <div class="rep-radio-group" id="top10-months-radio-group" role="radiogroup" aria-label="Chu kỳ Top 10">
+                    <label class="rep-radio-option">
+                      <input type="radio" name="top10-months" value="3">
+                      <span>3 tháng</span>
+                    </label>
+                    <label class="rep-radio-option">
+                      <input type="radio" name="top10-months" value="6">
+                      <span>6 tháng</span>
+                    </label>
+                    <label class="rep-radio-option">
+                      <input type="radio" name="top10-months" value="9">
+                      <span>9 tháng</span>
+                    </label>
+                    <label class="rep-radio-option">
+                      <input type="radio" name="top10-months" value="0" checked>
+                      <span>All</span>
+                    </label>
+                  </div>
+                  <select id="top10-scope-select" class="form-control" style="width: auto; min-width: 165px; height: 35px; font-size: 0.8rem;">
+                    <option value="year">Trong năm đang chọn</option>
+                    <option value="all">Tất cả các năm</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="rep-split-56-44">
+                <div class="rep-pane-left table-container" style="overflow-x: auto;">
+                  <table class="table rep-matrix-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 56px;">Hạng</th>
+                        <th>Môn học</th>
+                        <th>Khóa học</th>
+                        <th class="text-right">Ghi danh</th>
+                        <th class="text-right">Doanh thu</th>
+                      </tr>
+                    </thead>
+                    <tbody id="top10-courses-tbody">
+                      <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải Top 10...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="rep-pane-right">
+                  <div class="rep-chart-head">
+                    <span class="rep-chart-title">Biểu đồ xếp hạng Top 10 Môn học</span>
+                  </div>
+                  <div id="top10-courses-chart" class="rep-hbar-list">
+                    <div style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subpane 3: Doanh thu theo Giảng viên -->
+            <div id="rev-subpane-teachers" class="rep-subpane" role="tabpanel">
+              <div class="rep-subblock-bar is-first">
+                <div>
+                  <strong style="font-size: 0.86rem; color: #0F172A;">Tổng tiền thu học phí theo Giảng viên phụ trách lớp</strong>
+                </div>
+                <div class="rep-section-controls">
+                  <input type="text" id="block3-search-input" class="form-control" placeholder="Tìm giảng viên, trình độ..." style="width: 205px; height: 35px; font-size: 0.8125rem;">
+                  <select id="block3-year-select" class="form-control" style="width: auto; min-width: 140px; height: 35px; font-size: 0.8125rem;"></select>
+                  <select id="block3-quarter-select" class="form-control" style="width: auto; min-width: 125px; height: 35px; font-size: 0.8125rem;">
+                    <option value="0">Cả năm</option>
+                    <option value="1">Quý 1 (Q1)</option>
+                    <option value="2">Quý 2 (Q2)</option>
+                    <option value="3">Quý 3 (Q3)</option>
+                    <option value="4">Quý 4 (Q4)</option>
+                  </select>
+                  <span class="badge badge-primary" id="by-teacher-summary-badge">0 GV</span>
+                </div>
+              </div>
+
+              <div class="rep-split-62-38">
+                <div class="rep-pane-left" style="display: flex; flex-direction: column; justify-content: space-between;">
+                  <div class="table-container" style="overflow-x: auto;">
+                    <table class="table rep-matrix-table">
+                      <thead>
+                        <tr>
+                          <th>Giảng viên</th>
+                          <th class="text-right">Số lớp</th>
+                          <th class="text-right" id="tch-th-q1">Q1</th>
+                          <th class="text-right" id="tch-th-q2">Q2</th>
+                          <th class="text-right" id="tch-th-q3">Q3</th>
+                          <th class="text-right" id="tch-th-q4">Q4</th>
+                          <th class="text-right">Tổng cộng</th>
+                        </tr>
+                      </thead>
+                      <tbody id="by-teacher-tbody">
+                        <tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải dữ liệu giảng viên...</td></tr>
+                      </tbody>
+                      <tfoot id="by-teacher-tfoot"></tfoot>
+                    </table>
+                  </div>
+                  <div id="by-teacher-pagination" class="rep-pagination-bar"></div>
+                </div>
+                <div class="rep-pane-right">
+                  <div class="rep-chart-head">
+                    <span class="rep-chart-title" id="by-teacher-chart-title">Biểu đồ học phí theo Giảng viên</span>
+                  </div>
+                  <div id="by-teacher-chart" class="rep-hbar-list">
+                    <div style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subpane 4: Doanh thu theo Học viên -->
+            <div id="rev-subpane-students" class="rep-subpane" role="tabpanel">
+              <div class="rep-subblock-bar is-first">
+                <div>
+                  <strong style="font-size: 0.86rem; color: #0F172A;">Tổng tiền thu học phí theo Học viên</strong>
+                </div>
+                <div class="rep-section-controls">
+                  <input type="text" id="block3-student-search" class="form-control" placeholder="Tìm học viên, email..." style="width: 220px; height: 35px; font-size: 0.8125rem;">
+                  <span class="badge badge-primary" id="by-student-summary-badge">0 HV</span>
+                </div>
+              </div>
+
+              <div class="rep-split-62-38">
+                <div class="rep-pane-left" style="display: flex; flex-direction: column; justify-content: space-between;">
+                  <div class="table-container" style="overflow-x: auto;">
+                    <table class="table rep-matrix-table">
+                      <thead>
+                        <tr>
+                          <th>Học viên</th>
+                          <th class="text-right">Số lớp</th>
+                          <th class="text-right" id="stu-th-q1">Q1</th>
+                          <th class="text-right" id="stu-th-q2">Q2</th>
+                          <th class="text-right" id="stu-th-q3">Q3</th>
+                          <th class="text-right" id="stu-th-q4">Q4</th>
+                          <th class="text-right">Tổng cộng</th>
+                        </tr>
+                      </thead>
+                      <tbody id="by-student-tbody">
+                        <tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải dữ liệu học viên...</td></tr>
+                      </tbody>
+                      <tfoot id="by-student-tfoot"></tfoot>
+                    </table>
+                  </div>
+                  <div id="by-student-pagination" class="rep-pagination-bar"></div>
+                </div>
+                <div class="rep-pane-right">
+                  <div class="rep-chart-head">
+                    <span class="rep-chart-title" id="by-student-chart-title">Biểu đồ học phí theo Học viên</span>
+                  </div>
+                  <div id="by-student-chart" class="rep-hbar-list">
+                    <div style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- TỔNG THU & TỔNG CHI                                                       -->
+        <!-- ========================================================================= -->
+        <div id="report-pane-cashflow" class="rep-tab-pane" role="tabpanel">
+          <!-- Đối chiếu Tổng Thu - Tổng Chi - Thu trừ Chi theo các năm -->
+          <section class="card rep-section-card" aria-labelledby="sec1-title">
+            <div class="rep-section-header">
+              <div class="rep-section-title-wrap">
+                <div>
+                  <h2 class="card-title" id="sec1-title" style="margin: 0;">Tổng Thu – Tổng Chi – Thu trừ Chi theo các năm</h2>
+                </div>
+              </div>
+              <div class="rep-section-controls">
+                <button type="button" class="btn btn-sm btn-primary" id="btn-card1-manage-expenses">Quản lý Khoản chi</button>
+              </div>
+            </div>
+
+            <div class="rep-split-52-48">
+              <div class="rep-pane-left table-container">
+                <table class="table rep-matrix-table">
+                  <thead id="yearly-overview-thead">
+                    <tr>
+                      <th>Chỉ tiêu</th>
+                      <th class="text-right">2024</th>
+                      <th class="text-right">2025</th>
+                      <th class="text-right">2026</th>
+                      <th class="text-right">Tổng</th>
+                    </tr>
+                  </thead>
+                  <tbody id="yearly-overview-tbody">
+                    <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải bảng đối chiếu Thu - Chi...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="rep-pane-right">
+                <div class="rep-chart-head">
+                  <span class="rep-chart-title">Biểu đồ đối chiếu Thu – Chi – Chênh lệch</span>
+                  <div class="rep-legend">
+                    <span class="rep-legend-item"><span class="rep-legend-dot" style="background: #2563EB;"></span>Tổng thu</span>
+                    <span class="rep-legend-item"><span class="rep-legend-dot" style="background: #F59E0B;"></span>Tổng chi</span>
+                    <span class="rep-legend-item"><span class="rep-legend-dot" style="background: #10B981;"></span>Thu - chi (+)</span>
+                  </div>
+                </div>
+                <div id="yearly-overview-chart" class="rep-vbar-stage">
+                  <div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Đang tải biểu đồ...</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Bảng kê chi tiết Khoản chi trung tâm có phân trang -->
+          <section class="card rep-section-card" aria-labelledby="sec-cashflow-exp-title">
+            <div class="rep-section-header">
+              <div class="rep-section-title-wrap">
+                <div>
+                  <h2 class="card-title" id="sec-cashflow-exp-title" style="margin: 0;">Bảng kê chi tiết Khoản chi trung tâm</h2>
+                  <div class="card-subtitle">
+                    Tổng hợp <strong id="cashflow-exp-count">0</strong> phiếu chi • Tổng giá trị: <strong id="cashflow-exp-total" style="color: #D97706;">0 ₫</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="rep-section-controls">
+                <input type="text" id="cashflow-exp-search" class="form-control" placeholder="Tìm mã phiếu, nội dung, GV..." style="width: 215px; height: 35px; font-size: 0.8125rem;">
+                <select id="cashflow-exp-year-filter" class="form-control" style="width: auto; min-width: 145px; height: 35px; font-size: 0.8125rem;">
+                  <option value="0">Tất cả các năm</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-cashflow-template-excel">Tải mẫu Excel</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-cashflow-import-excel">Nhập Excel</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-cashflow-add-expense">+ Thêm khoản chi</button>
+              </div>
+            </div>
+
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Mã phiếu</th>
+                    <th>Ngày chi</th>
+                    <th>Nhóm chi</th>
+                    <th>Nội dung &amp; Đối tượng</th>
+                    <th class="text-right">Số tiền</th>
+                    <th class="text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="cashflow-expenses-tbody">
+                  <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải danh sách khoản chi...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="cashflow-expenses-pagination" class="rep-pagination-bar"></div>
+          </section>
+        </div>
 
       </main>
     </div>
   </div>
 
+  <!-- POPOVER NỔI DÙNG CHUNG HIỆN BẢNG CHI TIẾT TỨC THÌ KHI HOVER -->
+  <div id="report-hover-popover" class="rep-hover-popover" role="region" aria-label="Bảng chi tiết số liệu">
+    <div class="rep-hover-popover-header">
+      <div style="min-width: 0;">
+        <div class="rep-hover-popover-title" id="hover-popover-title">Chi tiết giao dịch</div>
+        <div class="rep-hover-popover-sub" id="hover-popover-sub">0 dòng</div>
+      </div>
+      <span class="badge badge-primary" id="hover-popover-total" style="flex-shrink: 0;">0 ₫</span>
+    </div>
+    <div class="rep-hover-popover-body" id="hover-popover-body"></div>
+  </div>
+
+  <!-- MODAL QUẢN LÝ KHOẢN CHI (LƯƠNG HỢP ĐỒNG GV / PHÒNG HỌC / THIẾT BỊ) -->
+  <div class="modal-backdrop" id="modal-manage-expenses">
+    <div class="modal-dialog" style="max-width: 920px; width: 96%;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" style="margin: 0;">Quản lý Khoản chi trung tâm &amp; Hợp đồng Giảng viên</h3>
+        </div>
+        <button type="button" class="modal-close" data-dismiss="modal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 82vh; overflow-y: auto;">
+        <form id="form-create-expense" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1rem; margin-bottom: 1.15rem;">
+          <div style="font-weight: 700; font-size: 0.86rem; color: #0F172A; margin-bottom: 0.75rem;">Thêm khoản chi mới</div>
+          <div id="exp-form-error" style="display: none; padding: 0.6rem 0.8rem; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 0.8rem; margin-bottom: 0.75rem;"></div>
+
+          <div class="exp-form-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="exp-category">Nhóm khoản chi *</label>
+              <select id="exp-category" class="form-control">
+                <option value="teacher_salary">Lương hợp đồng giảng viên</option>
+                <option value="facility">Chi phí vận hành phòng học</option>
+                <option value="equipment">Trang thiết bị giảng dạy</option>
+                <option value="other">Chi phí vận hành khác</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="exp-date">Ngày chi *</label>
+              <input type="date" id="exp-date" class="form-control" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="exp-title">Nội dung khoản chi *</label>
+              <input type="text" id="exp-title" class="form-control" maxlength="200" placeholder="VD: Thanh toán hợp đồng giảng dạy Quý 4/2026" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="exp-amount">Số tiền chi (VNĐ) *</label>
+              <input type="number" id="exp-amount" class="form-control" min="1000" step="1000" placeholder="VD: 8500000" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="exp-teacher-display">Giảng viên nhận</label>
+              <input type="hidden" id="exp-teacher-id" value="">
+              <div class="rep-lookup-group">
+                <input type="text" id="exp-teacher-display" class="form-control" readonly placeholder="-- Chọn giảng viên (nếu có) --">
+                <button type="button" class="btn btn-secondary rep-dots-btn" id="btn-lookup-exp-teacher" title="Tìm &amp; chọn Giảng viên">...</button>
+                <button type="button" class="btn btn-secondary rep-clear-ref-btn" id="btn-clear-exp-teacher" title="Bỏ chọn giảng viên" style="display: none;">&times;</button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="exp-classroom-display">Phòng học liên quan</label>
+              <input type="hidden" id="exp-classroom-id" value="">
+              <div class="rep-lookup-group">
+                <input type="text" id="exp-classroom-display" class="form-control" readonly placeholder="-- Chọn phòng học (nếu có) --">
+                <button type="button" class="btn btn-secondary rep-dots-btn" id="btn-lookup-exp-classroom" title="Tìm &amp; chọn Phòng học">...</button>
+                <button type="button" class="btn btn-secondary rep-clear-ref-btn" id="btn-clear-exp-classroom" title="Bỏ chọn phòng học" style="display: none;">&times;</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; align-items: flex-end; margin-top: 0.75rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 220px;">
+              <label class="form-label" for="exp-note">Ghi chú chứng từ</label>
+              <input type="text" id="exp-note" class="form-control" maxlength="500" placeholder="Số hợp đồng, đợt nghiệm thu hoặc ghi chú thanh toán...">
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-submit-expense" style="height: 38px;">+ Lưu khoản chi</button>
+          </div>
+        </form>
+
+        <!-- Bảng danh sách khoản chi -->
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem;">
+          <div style="font-weight: 700; font-size: 0.88rem; color: #0F172A;">
+            Danh sách phiếu chi (<span id="exp-list-count">0</span> khoản • Tổng: <span id="exp-list-total" style="color: #D97706;">0 ₫</span>)
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <input type="file" id="expense-excel-input" accept=".xlsx" style="display: none;">
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-download-expense-template">Tải mẫu Excel (.xlsx)</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-import-expense-excel">Nhập từ Excel (.xlsx)</button>
+            <select id="exp-filter-year" class="form-control" style="width: auto; min-width: 145px; height: 34px; font-size: 0.8rem;">
+              <option value="0">Tất cả các năm</option>
+              <option value="2026">Năm 2026</option>
+              <option value="2025">Năm 2025</option>
+              <option value="2024">Năm 2024</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container" style="max-height: 300px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Mã phiếu</th>
+                <th>Ngày chi</th>
+                <th>Nhóm</th>
+                <th>Nội dung &amp; Đối tượng</th>
+                <th class="text-right">Số tiền</th>
+                <th class="text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-list-tbody">
+              <tr><td colspan="6" style="text-align: center; padding: 1.25rem; color: var(--text-muted);">Đang tải danh sách khoản chi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CON [1]: TRA CỨU GIẢNG VIÊN CHO NÚT [...] -->
+  <div class="modal-backdrop" id="modal-lookup-exp-teacher" style="z-index: 1120;">
+    <div class="modal-dialog" style="max-width: 640px; width: 94%;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="margin: 0;">Chọn Giảng viên nhận hợp đồng / thù lao</h3>
+        <button type="button" class="modal-close" data-close-submodal="modal-lookup-exp-teacher" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="lookup-exp-teacher-search" class="form-control" placeholder="Tìm theo họ tên, email hoặc trình độ giảng viên..." style="margin-bottom: 0.75rem;">
+        <div class="table-container" style="max-height: 320px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Giảng viên</th>
+                <th>Trình độ</th>
+                <th class="text-right">Chọn</th>
+              </tr>
+            </thead>
+            <tbody id="lookup-exp-teacher-tbody">
+              <tr><td colspan="3" style="text-align: center; padding: 1rem; color: var(--text-muted);">Đang tải...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CON [2]: TRA CỨU PHÒNG HỌC CHO NÚT [...] -->
+  <div class="modal-backdrop" id="modal-lookup-exp-classroom" style="z-index: 1120;">
+    <div class="modal-dialog" style="max-width: 600px; width: 94%;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="margin: 0;">Chọn Phòng học liên quan khoản chi</h3>
+        <button type="button" class="modal-close" data-close-submodal="modal-lookup-exp-classroom" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="lookup-exp-classroom-search" class="form-control" placeholder="Tìm theo tên phòng hoặc vị trí..." style="margin-bottom: 0.75rem;">
+        <div class="table-container" style="max-height: 320px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 8px;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Phòng học</th>
+                <th>Vị trí / Sức chứa</th>
+                <th class="text-right">Chọn</th>
+              </tr>
+            </thead>
+            <tbody id="lookup-exp-classroom-tbody">
+              <tr><td colspan="3" style="text-align: center; padding: 1rem; color: var(--text-muted);">Đang tải...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261130a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
   <script src="../../../wwwroot/js/admin-pdf-report.js?v=20261201a"></script>
   <script>
     (function () {
@@ -386,15 +1434,28 @@
       }
 
       function formatCurrency(val) {
-        return new Intl.NumberFormat('vi-VN').format(Number(val) || 0) + ' ₫';
+        const num = Number(val) || 0;
+        const sign = num < 0 ? '-' : '';
+        return sign + new Intl.NumberFormat('vi-VN').format(Math.abs(num)) + ' ₫';
       }
 
       function formatCompactCurrency(val) {
         const num = Number(val) || 0;
-        if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(1)} tỷ`;
-        if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)} tr`;
-        if (num >= 1_000) return `${Math.round(num / 1_000)} k`;
-        return String(num);
+        const abs = Math.abs(num);
+        const sign = num < 0 ? '-' : '';
+        if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1)} tỷ`;
+        if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1)} tr`;
+        if (abs >= 1_000) return `${sign}${Math.round(abs / 1_000)} k`;
+        return `${num}`;
+      }
+
+      function formatDateVi(isoStr) {
+        if (!isoStr) return '--';
+        const m = String(isoStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr);
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
       }
 
       function showToast(message, type = 'success', duration) {
@@ -420,457 +1481,1876 @@
         };
         toast.querySelector('.toast-close').addEventListener('click', remove);
         container.appendChild(toast);
-        setTimeout(remove, duration || (type === 'error' ? 4500 : 3500));
+        setTimeout(remove, duration || (type === 'error' ? 4500 : 3200));
       }
 
-      function skeletonRows(cols, rows = 5) {
-        const cell = '<td><div class="skeleton skeleton-text"></div></td>';
-        return Array.from({ length: rows }, () => `<tr>${cell.repeat(cols)}</tr>`).join('');
+      function openModalById(id) {
+        hideHoverPopoverImmediate();
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
       }
 
-      function stateRow(cols, title, text, tone = 'muted') {
-        const color = tone === 'danger' ? 'var(--danger-text)' : 'var(--text-primary)';
-        return `<tr><td colspan="${cols}"><div class="empty-state" style="padding: 2rem 1rem;">` +
-          `<div class="empty-state-title" style="color: ${color};">${escapeHtml(title)}</div>` +
-          `<div class="empty-state-text" style="margin-bottom: 0;">${escapeHtml(text)}</div>` +
-          '</div></td></tr>';
+      function closeModalById(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open', 'show');
       }
 
-      function errorRowWithRetry(cols, message) {
-        return `<tr><td colspan="${cols}"><div class="empty-state" style="padding: 2rem 1rem;">` +
-          '<div class="empty-state-title" style="color: var(--danger-text);">Không thể tải dữ liệu</div>' +
-          `<div class="empty-state-text">${escapeHtml(message)}</div>` +
-          '<button type="button" class="btn btn-sm btn-secondary" data-retry-load>Thử lại</button>' +
-          '</div></td></tr>';
+      // =========================================================================
+      // CƠ CHẾ HOVER HIỆN BẢNG UI CHI TIẾT TỨC THÌ (#report-hover-popover)
+      // =========================================================================
+      const hoverDetailsMap = new Map();
+      let hoverSeq = 0;
+      let hidePopoverTimer = null;
+      let activeHoverKey = null;
+
+      function resetHoverRegistry() {
+        hoverDetailsMap.clear();
+        hoverSeq = 0;
+        hideHoverPopoverImmediate();
       }
 
-      const COLS = 7;
-      let loadController = null;
-      let hasInitializedFilters = false;
-      let activeReportTab = 'courses';
-      let cachedCourseBreakdown = [];
-      let cachedSubjectBreakdown = [];
-      let cachedTeacherBreakdown = [];
-      let cachedPeriodRevenue = 0;
-      let lastReportData = null;
+      function registerHoverEntry(prefix, config) {
+        if (!config || !Array.isArray(config.rows) || config.rows.length === 0) return '';
+        hoverSeq += 1;
+        const key = `${prefix}-${hoverSeq}`;
+        hoverDetailsMap.set(key, config);
+        return key;
+      }
 
-      function populateYearFilter(years, selectedYear) {
-        const yearSel = document.getElementById('report-year-filter');
-        const list = Array.isArray(years) && years.length > 0 ? years : [selectedYear || new Date().getFullYear()];
-        yearSel.innerHTML = list.map(y => `<option value="${y}">Năm ${y}</option>`).join('');
-        if (selectedYear && list.includes(Number(selectedYear))) {
-          yearSel.value = String(selectedYear);
+      function buildPopoverTableHtml(entry) {
+        const cols = entry.columns || [];
+        const rows = entry.rows || [];
+        const thead = '<thead><tr>' + cols.map(c =>
+          `<th class="${c.align === 'right' ? 'text-right' : ''}">${escapeHtml(c.label)}</th>`
+        ).join('') + '</tr></thead>';
+
+        const tbody = '<tbody>' + rows.map(r => {
+          return '<tr>' + cols.map(c => {
+            const raw = r[c.field];
+            if (c.type === 'currency') {
+              const val = Number(raw) || 0;
+              const color = c.signedColor
+                ? (val >= 0 ? '#059669' : '#DC2626')
+                : '#0F172A';
+              return `<td class="text-right" style="font-weight: 600; color: ${color}; white-space: nowrap;">${formatCurrency(val)}</td>`;
+            }
+            if (c.type === 'date') {
+              return `<td style="white-space: nowrap; color: #64748B;">${escapeHtml(formatDateVi(raw))}</td>`;
+            }
+            if (c.type === 'badge') {
+              return `<td><span class="badge badge-neutral" style="font-size: 0.68rem;">${escapeHtml(raw || '--')}</span></td>`;
+            }
+            return `<td>${escapeHtml(raw ?? '--')}</td>`;
+          }).join('') + '</tr>';
+        }).join('') + '</tbody>';
+
+        return `<table class="table">${thead}${tbody}</table>`;
+      }
+
+      function positionPopoverNearAnchor(anchorEl) {
+        const pop = document.getElementById('report-hover-popover');
+        if (!pop || !anchorEl) return;
+        const rect = anchorEl.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const popW = pop.offsetWidth || 520;
+        const popH = pop.offsetHeight || 260;
+
+        let left = rect.left;
+        if (left + popW > vw - 14) {
+          left = Math.max(12, vw - popW - 14);
         }
-        hasInitializedFilters = true;
+        if (left < 12) left = 12;
+
+        let top = rect.bottom + 8;
+        if (top + popH > vh - 14 && rect.top - popH - 8 >= 12) {
+          top = rect.top - popH - 8;
+        } else if (top + popH > vh - 14) {
+          top = Math.max(12, vh - popH - 14);
+        }
+
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
       }
 
-      function renderKpi(data) {
+      function showHoverPopover(key, anchorEl) {
+        const entry = hoverDetailsMap.get(key);
+        if (!entry || !Array.isArray(entry.rows) || entry.rows.length === 0) return;
+
+        if (hidePopoverTimer) {
+          clearTimeout(hidePopoverTimer);
+          hidePopoverTimer = null;
+        }
+
+        const pop = document.getElementById('report-hover-popover');
+        if (activeHoverKey !== key || !pop.classList.contains('is-open')) {
+          activeHoverKey = key;
+          document.getElementById('hover-popover-title').textContent = entry.title || 'Chi tiết giao dịch';
+          document.getElementById('hover-popover-sub').textContent = entry.subtitle || `${entry.rows.length} dòng dữ liệu cấu thành`;
+          document.getElementById('hover-popover-total').textContent = formatCurrency(entry.totalAmount ?? 0);
+          document.getElementById('hover-popover-body').innerHTML = buildPopoverTableHtml(entry);
+          pop.classList.add('is-open');
+        }
+        positionPopoverNearAnchor(anchorEl);
+      }
+
+      function scheduleHideHoverPopover(delayMs = 160) {
+        if (hidePopoverTimer) clearTimeout(hidePopoverTimer);
+        hidePopoverTimer = setTimeout(() => {
+          hideHoverPopoverImmediate();
+        }, delayMs);
+      }
+
+      function hideHoverPopoverImmediate() {
+        if (hidePopoverTimer) {
+          clearTimeout(hidePopoverTimer);
+          hidePopoverTimer = null;
+        }
+        activeHoverKey = null;
+        const pop = document.getElementById('report-hover-popover');
+        if (pop) pop.classList.remove('is-open');
+      }
+
+      function bindHoverPopoverEvents() {
+        const pop = document.getElementById('report-hover-popover');
+        document.addEventListener('mouseover', (e) => {
+          const target = e.target && e.target.closest ? e.target.closest('[data-hover-key]') : null;
+          if (!target) return;
+          const key = target.getAttribute('data-hover-key');
+          if (key) showHoverPopover(key, target);
+        });
+
+        document.addEventListener('mouseout', (e) => {
+          const target = e.target && e.target.closest ? e.target.closest('[data-hover-key]') : null;
+          if (!target) return;
+          const related = e.relatedTarget;
+          if (related && (target.contains(related) || (pop && pop.contains(related)))) {
+            return;
+          }
+          scheduleHideHoverPopover(160);
+        });
+
+        pop.addEventListener('mouseenter', () => {
+          if (hidePopoverTimer) {
+            clearTimeout(hidePopoverTimer);
+            hidePopoverTimer = null;
+          }
+        });
+
+        pop.addEventListener('mouseleave', () => {
+          scheduleHideHoverPopover(140);
+        });
+
+        window.addEventListener('scroll', () => {
+          if (activeHoverKey) scheduleHideHoverPopover(120);
+        }, { passive: true });
+      }
+
+      // =========================================================================
+      // TRẠNG THÁI BÁO CÁO, CHUYỂN TAB & PHÂN TRANG
+      // =========================================================================
+      let loadController = null;
+      let hasInitializedOnce = false;
+      let reportCache = null;
+
+      let stateYear = null;     // null = mặc định server lần đầu; 0 = tất cả các năm; YYYY = năm cụ thể
+      let stateQuarter = 0;     // 0 = cả năm, 1..4 = Quý
+      let stateTopMonths = 0;   // 0 = All, 3 / 6 / 9
+      let stateTopScope = 'year';
+
+      const PAGE_SIZE = 8;
+      let activeMainTab = 'revenue';
+      let activeRevenueSubtab = 'courses';
+      const pageState = {
+        courses: 1,
+        teachers: 1,
+        students: 1,
+        expenses: 1
+      };
+      let cachedExpensesData = { items: [], totalAmount: 0 };
+      let cashflowExpensesLoaded = false;
+
+      function switchMainTab(tabName) {
+        hideHoverPopoverImmediate();
+        activeMainTab = tabName === 'cashflow' ? 'cashflow' : 'revenue';
+
+        document.querySelectorAll('#report-main-tabs [data-report-tab]').forEach(btn => {
+          const active = btn.getAttribute('data-report-tab') === activeMainTab;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        document.getElementById('report-pane-revenue')?.classList.toggle('is-active', activeMainTab === 'revenue');
+        document.getElementById('report-pane-cashflow')?.classList.toggle('is-active', activeMainTab === 'cashflow');
+
+        if (activeMainTab === 'cashflow' && !cashflowExpensesLoaded) {
+          loadCashflowExpenses();
+        }
+      }
+
+      function switchRevenueSubtab(subName) {
+        hideHoverPopoverImmediate();
+        const valid = ['courses', 'top10', 'teachers', 'students'];
+        activeRevenueSubtab = valid.includes(subName) ? subName : 'courses';
+
+        document.querySelectorAll('#revenue-subtabs [data-rev-subtab]').forEach(btn => {
+          const active = btn.getAttribute('data-rev-subtab') === activeRevenueSubtab;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        valid.forEach(name => {
+          document.getElementById(`rev-subpane-${name}`)?.classList.toggle('is-active', name === activeRevenueSubtab);
+        });
+      }
+
+      function renderPaginationBar(containerId, totalItems, currentPage, pageSize, onPageChange) {
+        const container = document.getElementById(containerId);
+        const total = Number(totalItems) || 0;
+        const size = Math.max(1, Number(pageSize) || PAGE_SIZE);
+        const totalPages = Math.max(1, Math.ceil(total / size));
+        const safePage = Math.min(Math.max(1, Number(currentPage) || 1), totalPages);
+
+        if (!container) return safePage;
+
+        if (total === 0) {
+          container.innerHTML =
+            '<div class="rep-pagination-info">Hiển thị 0 dòng</div>' +
+            '<div class="rep-pagination-controls"></div>';
+          return 1;
+        }
+
+        const startIdx = (safePage - 1) * size + 1;
+        const endIdx = Math.min(total, safePage * size);
+
+        const pageTokens = [];
+        if (totalPages <= 7) {
+          for (let p = 1; p <= totalPages; p++) pageTokens.push(p);
+        } else {
+          pageTokens.push(1);
+          if (safePage > 3) pageTokens.push('...');
+          const winStart = Math.max(2, safePage - 1);
+          const winEnd = Math.min(totalPages - 1, safePage + 1);
+          for (let p = winStart; p <= winEnd; p++) pageTokens.push(p);
+          if (safePage < totalPages - 2) pageTokens.push('...');
+          pageTokens.push(totalPages);
+        }
+
+        const buttonsHtml = [
+          `<button type="button" class="rep-page-btn" data-page="${safePage - 1}" ${safePage <= 1 ? 'disabled' : ''}>« Trước</button>`,
+          ...pageTokens.map(tok => tok === '...'
+            ? '<span class="rep-page-ellipsis">…</span>'
+            : `<button type="button" class="rep-page-btn${tok === safePage ? ' is-active' : ''}" data-page="${tok}">${tok}</button>`
+          ),
+          `<button type="button" class="rep-page-btn" data-page="${safePage + 1}" ${safePage >= totalPages ? 'disabled' : ''}>Sau »</button>`
+        ].join('');
+
+        container.innerHTML = `
+          <div class="rep-pagination-info">Hiển thị <strong>${startIdx}–${endIdx}</strong> / <strong>${total}</strong> dòng (Trang ${safePage}/${totalPages})</div>
+          <div class="rep-pagination-controls">${buttonsHtml}</div>
+        `;
+
+        container.querySelectorAll('[data-page]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            const nextPage = Number(btn.getAttribute('data-page'));
+            if (Number.isFinite(nextPage) && nextPage >= 1 && nextPage <= totalPages && nextPage !== safePage) {
+              hideHoverPopoverImmediate();
+              onPageChange(nextPage);
+            }
+          });
+        });
+
+        return safePage;
+      }
+
+      const REVENUE_COLUMNS = [
+        { field: 'code', label: 'Mã HĐ / GD' },
+        { field: 'studentName', label: 'Học viên' },
+        { field: 'courseTitle', label: 'Môn học' },
+        { field: 'classCode', label: 'Lớp', type: 'badge' },
+        { field: 'date', label: 'Ngày', type: 'date' },
+        { field: 'amount', label: 'Số tiền', align: 'right', type: 'currency' }
+      ];
+
+      const EXPENSE_COLUMNS = [
+        { field: 'code', label: 'Mã PC' },
+        { field: 'categoryLabel', label: 'Nhóm chi', type: 'badge' },
+        { field: 'title', label: 'Nội dung & Đối tượng' },
+        { field: 'date', label: 'Ngày chi', type: 'date' },
+        { field: 'amount', label: 'Số tiền', align: 'right', type: 'currency' }
+      ];
+
+      const NET_COLUMNS = [
+        { field: 'typeLabel', label: 'Loại', type: 'badge' },
+        { field: 'code', label: 'Mã CT' },
+        { field: 'description', label: 'Diễn giải' },
+        { field: 'date', label: 'Ngày', type: 'date' },
+        { field: 'signedAmount', label: 'Thu (+) / Chi (-)', align: 'right', type: 'currency', signedColor: true }
+      ];
+
+      const COURSE_TX_COLUMNS = [
+        { field: 'code', label: 'Mã HĐ / GD' },
+        { field: 'studentName', label: 'Học viên' },
+        { field: 'classCode', label: 'Lớp', type: 'badge' },
+        { field: 'quarter', label: 'Kỳ' },
+        { field: 'date', label: 'Ngày', type: 'date' },
+        { field: 'amount', label: 'Số tiền', align: 'right', type: 'currency' }
+      ];
+
+      const TEACHER_TX_COLUMNS = [
+        { field: 'code', label: 'Mã HĐ / GD' },
+        { field: 'studentName', label: 'Học viên' },
+        { field: 'courseTitle', label: 'Môn học' },
+        { field: 'classCode', label: 'Lớp', type: 'badge' },
+        { field: 'date', label: 'Ngày', type: 'date' },
+        { field: 'amount', label: 'Phân bổ', align: 'right', type: 'currency' }
+      ];
+
+      const STUDENT_TX_COLUMNS = [
+        { field: 'code', label: 'Mã HĐ / GD' },
+        { field: 'courseTitle', label: 'Môn học' },
+        { field: 'classCode', label: 'Lớp', type: 'badge' },
+        { field: 'quarter', label: 'Kỳ' },
+        { field: 'date', label: 'Ngày', type: 'date' },
+        { field: 'amount', label: 'Học phí', align: 'right', type: 'currency' }
+      ];
+
+      function syncAllFilterControls(data) {
+        const years = Array.isArray(data.availableYears) && data.availableYears.length > 0
+          ? data.availableYears
+          : [2026, 2025, 2024];
+
+        const selYear = Number(data.selectedYear ?? 2026);
+        const selQuarter = Number(data.selectedQuarter ?? 0);
+        stateYear = selYear;
+        stateQuarter = selQuarter;
+
+        const yearOptionsHtml =
+          '<option value="0">Tất cả các năm</option>' +
+          years.map(y => `<option value="${y}">Năm ${y}</option>`).join('');
+
+        ['report-year-filter', 'course-matrix-year-select', 'block3-year-select'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.innerHTML = yearOptionsHtml;
+            el.value = String(selYear);
+          }
+        });
+
+        const expYearSel = document.getElementById('exp-filter-year');
+        if (expYearSel) {
+          const prevExpYear = expYearSel.value;
+          expYearSel.innerHTML = yearOptionsHtml;
+          expYearSel.value = years.includes(Number(prevExpYear)) || prevExpYear === '0'
+            ? prevExpYear
+            : (selYear > 0 ? String(selYear) : '0');
+        }
+
+        const cashflowExpYearSel = document.getElementById('cashflow-exp-year-filter');
+        if (cashflowExpYearSel) {
+          const prevCfYear = cashflowExpYearSel.value;
+          const hadOptions = cashflowExpYearSel.options.length > 1;
+          cashflowExpYearSel.innerHTML = yearOptionsHtml;
+          cashflowExpYearSel.value = hadOptions && (years.includes(Number(prevCfYear)) || prevCfYear === '0')
+            ? prevCfYear
+            : (selYear > 0 ? String(selYear) : '0');
+        }
+
+        const periodBadge = document.getElementById('rev-active-period-badge');
+        if (periodBadge) {
+          const pText = selYear === 0
+            ? (selQuarter > 0 ? `Quý ${selQuarter} • Tất cả năm` : 'Tất cả các năm')
+            : (selQuarter > 0 ? `Quý ${selQuarter} / ${selYear}` : `Năm ${selYear}`);
+          periodBadge.textContent = `Kỳ đang lọc: ${pText}`;
+        }
+
+        ['report-quarter-filter', 'block3-quarter-select'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = String(selQuarter);
+        });
+
+        const scopeEl = document.getElementById('top10-scope-select');
+        if (scopeEl) {
+          if (selYear === 0) {
+            scopeEl.value = 'all';
+            scopeEl.disabled = true;
+          } else {
+            scopeEl.disabled = false;
+            scopeEl.value = data.selectedTopScope === 'all' ? 'all' : 'year';
+          }
+          stateTopScope = scopeEl.value;
+        }
+      }
+
+      // =========================================================================
+      // RENDER KPI ĐẦU TRANG & KHỐI ① (THU - CHI - THU TRỪ CHI THEO NĂM)
+      // =========================================================================
+      function renderKpiAndYearlyOverview(data) {
         const kpi = data.kpi || {};
-        cachedPeriodRevenue = Number(kpi.periodRevenue) || 0;
-        const periodText = data.selectedQuarter > 0
-          ? `Quý ${data.selectedQuarter} / ${data.selectedYear}`
-          : `Năm ${data.selectedYear}`;
+        const yearly = Array.isArray(data.yearlyOverview) ? data.yearlyOverview : [];
+        const totals = data.yearlyTotals || { totalRevenue: 0, totalExpense: 0, netBalance: 0 };
+        const selYear = Number(data.selectedYear ?? 0);
+        const selQuarter = Number(data.selectedQuarter ?? 0);
 
-        document.getElementById('rep-revenue-label').textContent = `Tổng doanh thu (${periodText})`;
-        document.getElementById('rep-revenue').textContent = formatCurrency(kpi.periodRevenue);
+        const periodLabel = selYear === 0
+          ? (selQuarter > 0 ? `Quý ${selQuarter} • Tất cả năm` : 'Tất cả các năm')
+          : (selQuarter > 0 ? `Quý ${selQuarter} / ${selYear}` : `Năm ${selYear}`);
 
-        const growthEl = document.getElementById('rep-revenue-sub');
+        document.getElementById('rep-revenue-label').textContent = `Tổng thu (${periodLabel})`;
+        document.getElementById('rep-revenue').textContent = formatCurrency(kpi.periodRevenue ?? 0);
+        document.getElementById('rep-expense-label').textContent = `Tổng chi (${periodLabel})`;
+        document.getElementById('rep-expense').textContent = formatCurrency(kpi.periodExpenses ?? 0);
+        document.getElementById('rep-net-label').textContent = `Thu - Chi (${periodLabel})`;
+
+        const netVal = Number(kpi.periodNetBalance ?? ((Number(kpi.periodRevenue) || 0) - (Number(kpi.periodExpenses) || 0)));
+        const netEl = document.getElementById('rep-net-balance');
+        netEl.textContent = formatCurrency(netVal);
+        netEl.style.color = netVal >= 0 ? '#059669' : '#DC2626';
+
+        const revSub = document.getElementById('rep-revenue-sub');
         if (kpi.revenueGrowthPercent !== null && kpi.revenueGrowthPercent !== undefined) {
           const sign = kpi.revenueGrowthPercent >= 0 ? '+' : '';
-          growthEl.className = kpi.revenueGrowthPercent >= 0 ? 'text-success' : 'text-danger';
-          growthEl.textContent = `${kpi.revenueGrowthPercent >= 0 ? '↗' : '↘'} ${sign}${kpi.revenueGrowthPercent}% so với kỳ trước (${kpi.validEnrollmentCount ?? 0} lượt ghi danh)`;
+          revSub.className = `stat-sub ${kpi.revenueGrowthPercent >= 0 ? 'text-success' : 'text-danger'}`;
+          revSub.textContent = `${sign}${kpi.revenueGrowthPercent}% so với kỳ trước • ${kpi.validEnrollmentCount ?? 0} lượt ĐK`;
         } else {
-          growthEl.className = 'text-muted';
-          growthEl.textContent = `Từ ${kpi.validEnrollmentCount ?? 0} lượt ghi danh hợp lệ trong kỳ`;
+          revSub.className = 'stat-sub text-muted';
+          revSub.textContent = `Từ ${kpi.validEnrollmentCount ?? 0} lượt ghi danh hợp lệ`;
         }
 
-        const compEl = document.getElementById('rep-completion-sub');
         document.getElementById('rep-completion-rate').textContent = `${kpi.completionRate ?? 0}%`;
-        compEl.className = (kpi.completionRate ?? 0) >= 50 ? 'text-success' : 'text-muted';
-        compEl.textContent = `${kpi.completedCount ?? 0} / ${kpi.validEnrollmentCount ?? 0} lượt ghi danh đã hoàn thành`;
+        document.getElementById('rep-retention-sub').textContent =
+          `Tái đăng ký: ${kpi.retentionRate ?? 0}% (${kpi.returningStudents ?? 0}/${kpi.totalEnrolledStudents ?? 0} HV)`;
 
-        const retEl = document.getElementById('rep-retention-sub');
-        document.getElementById('rep-retention-rate').textContent = `${kpi.retentionRate ?? 0}%`;
-        retEl.className = (kpi.retentionRate ?? 0) > 0 ? 'text-success' : 'text-muted';
-        retEl.textContent = `${kpi.returningStudents ?? 0} / ${kpi.totalEnrolledStudents ?? 0} học viên học từ 2 lớp trở lên`;
+        // Render Khối 1 Table Header
+        const thead = document.getElementById('yearly-overview-thead');
+        const tbody = document.getElementById('yearly-overview-tbody');
+        thead.innerHTML = '<tr>' +
+          '<th>Chỉ tiêu</th>' +
+          yearly.map(y => `<th class="text-right${selYear === y.year ? ' rep-col-active-q' : ''}">${y.year}</th>`).join('') +
+          '<th class="text-right">Tổng</th>' +
+          '</tr>';
 
-        document.getElementById('rep-students-badge').textContent = `${kpi.activeStudents ?? 0} học viên • ${kpi.openClasses ?? 0} lớp mở`;
-        document.getElementById('rep-rating-badge').textContent = `★ ${kpi.overallRating ?? 0} / 5.0 (${kpi.totalReviewCount ?? 0} đánh giá)`;
-        document.getElementById('rep-trend-subtitle').textContent = `Doanh thu & lượt ghi danh từng tháng (${periodText})`;
-      }
+        const allRevItems = [];
+        const allExpItems = [];
+        const revKeyByYear = {};
+        const expKeyByYear = {};
+        const netKeyByYear = {};
 
-      function renderMonthlyChart(items) {
-        const box = document.getElementById('rep-monthly-chart');
-        const list = Array.isArray(items) ? items : [];
-        if (list.length === 0) {
-          box.innerHTML = '<div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Chưa có dữ liệu biểu đồ.</div>';
-          return;
+        yearly.forEach(y => {
+          const rItems = Array.isArray(y.revenueItems) ? y.revenueItems : [];
+          const eItems = (Array.isArray(y.expenseItems) ? y.expenseItems : []).map(e => ({
+            ...e,
+            title: e.targetName ? `${e.title} (${e.targetName})` : e.title
+          }));
+          allRevItems.push(...rItems);
+          allExpItems.push(...eItems);
+
+          if (rItems.length > 0) {
+            revKeyByYear[y.year] = registerHoverEntry(`yr-rev-${y.year}`, {
+              title: `Chi tiết Tổng thu năm ${y.year}`,
+              subtitle: `${rItems.length} giao dịch thu học phí`,
+              totalAmount: y.totalRevenue,
+              columns: REVENUE_COLUMNS,
+              rows: rItems
+            });
+          }
+          if (eItems.length > 0) {
+            expKeyByYear[y.year] = registerHoverEntry(`yr-exp-${y.year}`, {
+              title: `Chi tiết Khoản chi năm ${y.year}`,
+              subtitle: `${eItems.length} phiếu chi vận hành & hợp đồng GV`,
+              totalAmount: y.totalExpense,
+              columns: EXPENSE_COLUMNS,
+              rows: eItems
+            });
+          }
+          if (rItems.length > 0 || eItems.length > 0) {
+            const combined = [
+              ...rItems.map(r => ({
+                typeLabel: 'Thu (+)',
+                code: r.code,
+                description: `${r.studentName} • ${r.classCode}`,
+                date: r.date,
+                signedAmount: Number(r.amount) || 0
+              })),
+              ...eItems.map(e => ({
+                typeLabel: 'Chi (-)',
+                code: e.code,
+                description: e.title,
+                date: e.date,
+                signedAmount: -(Number(e.amount) || 0)
+              }))
+            ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+            netKeyByYear[y.year] = registerHoverEntry(`yr-net-${y.year}`, {
+              title: `Đối soát Thu - Chi năm ${y.year}`,
+              subtitle: `${rItems.length} khoản thu & ${eItems.length} khoản chi`,
+              totalAmount: y.netBalance,
+              columns: NET_COLUMNS,
+              rows: combined
+            });
+          }
+        });
+
+        const totalRevKey = allRevItems.length > 0
+          ? registerHoverEntry('yr-rev-all', {
+              title: 'Tổng hợp toàn bộ giao dịch Thu các năm',
+              subtitle: `${allRevItems.length} giao dịch thu học phí`,
+              totalAmount: totals.totalRevenue,
+              columns: REVENUE_COLUMNS,
+              rows: allRevItems
+            })
+          : '';
+
+        const totalExpKey = allExpItems.length > 0
+          ? registerHoverEntry('yr-exp-all', {
+              title: 'Tổng hợp toàn bộ Khoản chi các năm',
+              subtitle: `${allExpItems.length} phiếu chi trung tâm`,
+              totalAmount: totals.totalExpense,
+              columns: EXPENSE_COLUMNS,
+              rows: allExpItems
+            })
+          : '';
+
+        const allCombinedNet = (allRevItems.length > 0 || allExpItems.length > 0)
+          ? [
+              ...allRevItems.map(r => ({
+                typeLabel: 'Thu (+)',
+                code: r.code,
+                description: `${r.studentName} • ${r.classCode}`,
+                date: r.date,
+                signedAmount: Number(r.amount) || 0
+              })),
+              ...allExpItems.map(e => ({
+                typeLabel: 'Chi (-)',
+                code: e.code,
+                description: e.title,
+                date: e.date,
+                signedAmount: -(Number(e.amount) || 0)
+              }))
+            ].sort((a, b) => String(b.date).localeCompare(String(a.date)))
+          : [];
+
+        const totalNetKey = allCombinedNet.length > 0
+          ? registerHoverEntry('yr-net-all', {
+              title: 'Đối soát Tổng Thu - Tổng Chi tất cả các năm',
+              subtitle: `${allRevItems.length} khoản thu & ${allExpItems.length} khoản chi`,
+              totalAmount: totals.netBalance,
+              columns: NET_COLUMNS,
+              rows: allCombinedNet
+            })
+          : '';
+
+        // Gắn hover cho 3 thẻ KPI đầu trang nếu có dữ liệu
+        const kpiRevCard = document.getElementById('kpi-card-revenue');
+        const kpiExpCard = document.getElementById('kpi-card-expense');
+        const kpiNetCard = document.getElementById('kpi-card-net');
+        const activeRevHover = selYear > 0 ? revKeyByYear[selYear] : totalRevKey;
+        const activeExpHover = selYear > 0 ? expKeyByYear[selYear] : totalExpKey;
+        const activeNetHover = selYear > 0 ? netKeyByYear[selYear] : totalNetKey;
+
+        [
+          [kpiRevCard, activeRevHover],
+          [kpiExpCard, activeExpHover],
+          [kpiNetCard, activeNetHover]
+        ].forEach(([el, k]) => {
+          if (!el) return;
+          if (k) {
+            el.setAttribute('data-hover-key', k);
+            el.classList.add('rep-hoverable');
+          } else {
+            el.removeAttribute('data-hover-key');
+            el.classList.remove('rep-hoverable');
+          }
+        });
+
+        function renderMoneyCell(amount, hoverKey, extraStyle = '') {
+          const val = Number(amount) || 0;
+          if (hoverKey) {
+            return `<td class="text-right rep-hoverable" data-hover-key="${hoverKey}" style="${extraStyle}"><span class="rep-hover-num">${formatCurrency(val)}</span></td>`;
+          }
+          return `<td class="text-right" style="${extraStyle}">${formatCurrency(val)}</td>`;
         }
 
-        const maxRev = Math.max(0, ...list.map(x => Number(x.revenue) || 0));
-        const maxCnt = Math.max(0, ...list.map(x => Number(x.enrollments) || 0));
-        const useCountScale = maxRev === 0 && maxCnt > 0;
-        box.innerHTML = list.map(m => {
-          const rev = Number(m.revenue) || 0;
-          const cnt = Number(m.enrollments) || 0;
-          const barHeight = useCountScale
-            ? (cnt > 0 ? Math.max(18, Math.round((cnt / maxCnt) * 145)) : 4)
-            : (rev > 0 ? Math.max(18, Math.round((rev / Math.max(1, maxRev)) * 145)) : 4);
-          const hasValue = useCountScale ? cnt > 0 : rev > 0;
-          const isPeak = useCountScale
-            ? (cnt > 0 && cnt === maxCnt)
-            : (rev > 0 && rev === maxRev);
-          const bg = !hasValue ? 'var(--neutral-200)' : (isPeak ? 'var(--primary-600)' : 'var(--primary-500)');
-          const topLabel = useCountScale
-            ? (cnt > 0 ? `${cnt} lượt` : '0')
-            : (rev > 0 ? formatCompactCurrency(rev) : '0');
+        const rowThuHtml = '<tr>' +
+          '<td style="font-weight: 600; color: #1E293B;">Tổng thu</td>' +
+          yearly.map(y => renderMoneyCell(y.totalRevenue, revKeyByYear[y.year], 'color: #1D4ED8; font-weight: 600;')).join('') +
+          renderMoneyCell(totals.totalRevenue, totalRevKey, 'color: #1D4ED8; font-weight: 700; background: #F8FAFC;') +
+          '</tr>';
+
+        const rowChiHtml = '<tr>' +
+          '<td style="font-weight: 600; color: #1E293B;">Tổng chi</td>' +
+          yearly.map(y => renderMoneyCell(y.totalExpense, expKeyByYear[y.year], 'color: #B45309; font-weight: 600;')).join('') +
+          renderMoneyCell(totals.totalExpense, totalExpKey, 'color: #B45309; font-weight: 700; background: #F8FAFC;') +
+          '</tr>';
+
+        const rowNetHtml = '<tr class="rep-tfoot-row">' +
+          '<td style="font-weight: 700; color: #0F172A;">Thu - chi</td>' +
+          yearly.map(y => {
+            const c = (Number(y.netBalance) || 0) >= 0 ? '#059669' : '#DC2626';
+            return renderMoneyCell(y.netBalance, netKeyByYear[y.year], `color: ${c}; font-weight: 700;`);
+          }).join('') +
+          renderMoneyCell(
+            totals.netBalance,
+            totalNetKey,
+            `color: ${(Number(totals.netBalance) || 0) >= 0 ? '#059669' : '#DC2626'}; font-weight: 800;`
+          ) +
+          '</tr>';
+
+        tbody.innerHTML = rowThuHtml + rowChiHtml + rowNetHtml;
+
+        // Render Biểu đồ cột ghép Khối 1
+        const chartBox = document.getElementById('yearly-overview-chart');
+        const maxVal = Math.max(
+          1,
+          ...yearly.flatMap(y => [
+            Math.abs(Number(y.totalRevenue) || 0),
+            Math.abs(Number(y.totalExpense) || 0),
+            Math.abs(Number(y.netBalance) || 0)
+          ])
+        );
+
+        chartBox.innerHTML = yearly.map(y => {
+          const rev = Number(y.totalRevenue) || 0;
+          const exp = Number(y.totalExpense) || 0;
+          const net = Number(y.netBalance) || 0;
+
+          const hRev = rev > 0 ? Math.max(12, Math.round((rev / maxVal) * 140)) : 4;
+          const hExp = exp > 0 ? Math.max(12, Math.round((exp / maxVal) * 140)) : 4;
+          const hNet = Math.abs(net) > 0 ? Math.max(12, Math.round((Math.abs(net) / maxVal) * 140)) : 4;
+          const netColor = net >= 0 ? '#10B981' : '#EF4444';
+
+          const rAttr = revKeyByYear[y.year] ? ` class="rep-vbar-col rep-hoverable" data-hover-key="${revKeyByYear[y.year]}"` : ' class="rep-vbar-col"';
+          const eAttr = expKeyByYear[y.year] ? ` class="rep-vbar-col rep-hoverable" data-hover-key="${expKeyByYear[y.year]}"` : ' class="rep-vbar-col"';
+          const nAttr = netKeyByYear[y.year] ? ` class="rep-vbar-col rep-hoverable" data-hover-key="${netKeyByYear[y.year]}"` : ' class="rep-vbar-col"';
+
           return `
-            <div style="flex: 1; text-align: center; min-width: 32px;" title="${escapeHtml(m.label)}: ${formatCurrency(rev)} (${cnt} lượt)">
-              <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">${escapeHtml(topLabel)}</div>
-              <div style="height: ${barHeight}px; width: 65%; max-width: 38px; background: ${bg}; border-radius: 4px 4px 0 0; margin: 0 auto; transition: height 0.3s ease;"></div>
-              <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-primary); margin-top: 6px; display: block;">${escapeHtml(m.label)}</span>
-              <span style="font-size: 0.68rem; color: var(--text-muted);">${cnt} lượt</span>
+            <div class="rep-vbar-group">
+              <div class="rep-vbar-triplet">
+                <div${rAttr}>
+                  <span class="rep-vbar-val">${rev > 0 ? escapeHtml(formatCompactCurrency(rev)) : '0'}</span>
+                  <div class="rep-vbar-rect" style="height: ${hRev}px; background: #2563EB;"></div>
+                </div>
+                <div${eAttr}>
+                  <span class="rep-vbar-val">${exp > 0 ? escapeHtml(formatCompactCurrency(exp)) : '0'}</span>
+                  <div class="rep-vbar-rect" style="height: ${hExp}px; background: #F59E0B;"></div>
+                </div>
+                <div${nAttr}>
+                  <span class="rep-vbar-val" style="color: ${net >= 0 ? '#047857' : '#B91C1C'};">${escapeHtml(formatCompactCurrency(net))}</span>
+                  <div class="rep-vbar-rect" style="height: ${hNet}px; background: ${netColor};"></div>
+                </div>
+              </div>
+              <div class="rep-vbar-label">Năm ${y.year}</div>
             </div>
           `;
         }).join('');
       }
 
-      function renderBreakdown(items, isFiltered = false) {
-        const tbody = document.getElementById('rep-courses-tbody');
-        const tfoot = document.getElementById('rep-courses-tfoot');
-        const list = Array.isArray(items) ? items : [];
-        if (list.length === 0) {
-          tbody.innerHTML = stateRow(
-            COLS,
-            isFiltered ? 'Không tìm thấy môn học phù hợp' : 'Chưa có môn học nào',
-            isFiltered ? 'Hãy thử đổi từ khóa tìm kiếm.' : 'Dữ liệu phân tích theo môn học sẽ hiển thị tại đây.'
-          );
-          if (tfoot) tfoot.innerHTML = '';
-          return;
-        }
+      // =========================================================================
+      // RENDER KHỐI ②: MA TRẬN MÔN HỌC THEO QUÝ (Q1..Q4, TC) & TOP 10
+      // =========================================================================
+      function renderQuarterlyCoursesSection(data) {
+        const qc = data.quarterlyByCourse || { items: [], totals: { q1: 0, q2: 0, q3: 0, q4: 0, total: 0 } };
+        const rawItems = Array.isArray(qc.items) ? qc.items : [];
+        const selYear = Number(data.selectedYear ?? 0);
+        const selQuarter = Number(data.selectedQuarter ?? 0);
+        const keyword = (document.getElementById('course-matrix-search')?.value || '').trim().toLowerCase();
 
-        tbody.innerHTML = list.map(c => {
-          const ratingHtml = c.averageRating !== null && c.averageRating !== undefined
-            ? `<span style="color: #D97706; font-weight: 600;">★ ${c.averageRating}</span>`
-            : '<span class="text-muted">--</span>';
+        const yearTitle = selYear === 0 ? 'Tất cả các năm' : `Năm ${selYear}`;
+        document.getElementById('course-matrix-period-th').textContent = yearTitle;
 
-          return `
-            <tr>
-              <td>
-                <a href="/Admin/course-detail.html?id=${encodeURIComponent(c.courseId)}" style="font-weight: 600; color: var(--primary-600); text-decoration: none;">
-                  ${escapeHtml(c.courseTitle)}
-                </a>
-              </td>
-              <td><span class="badge badge-neutral">${escapeHtml(c.subjectName)}</span></td>
-              <td>${c.classCount ?? 0} lớp</td>
-              <td><strong>${c.enrollmentCount ?? 0}</strong> lượt</td>
-              <td>${c.completedCount ?? 0} (${c.completionRate ?? 0}%)</td>
-              <td>${ratingHtml}</td>
-              <td class="text-right"><strong>${formatCurrency(c.revenue)}</strong></td>
-            </tr>
-          `;
-        }).join('');
-
-        if (tfoot) {
-          const totalClasses = list.reduce((sum, x) => sum + (Number(x.classCount) || 0), 0);
-          const totalEnrollments = list.reduce((sum, x) => sum + (Number(x.enrollmentCount) || 0), 0);
-          const totalCompleted = list.reduce((sum, x) => sum + (Number(x.completedCount) || 0), 0);
-          const totalRevenue = list.reduce((sum, x) => sum + (Number(x.revenue) || 0), 0);
-          const totalRate = totalEnrollments > 0 ? Math.round((totalCompleted * 1000) / totalEnrollments) / 10 : 0;
-          tfoot.innerHTML = `
-            <tr style="background: var(--neutral-50, #F8FAFC); border-top: 2px solid var(--border-color); font-weight: 700;">
-              <td colspan="2">Tổng cộng đối soát (${list.length} môn học)</td>
-              <td>${totalClasses} lớp</td>
-              <td>${totalEnrollments} lượt</td>
-              <td>${totalCompleted} (${totalRate}%)</td>
-              <td>--</td>
-              <td class="text-right" style="color: var(--primary-600);">${formatCurrency(totalRevenue)}</td>
-            </tr>
-          `;
-        }
-      }
-
-      function renderSubjectBreakdown(items, isFiltered = false) {
-        const tbody = document.getElementById('rep-subjects-tbody');
-        const tfoot = document.getElementById('rep-subjects-tfoot');
-        const list = Array.isArray(items) ? items : [];
-        if (list.length === 0) {
-          tbody.innerHTML = stateRow(
-            6,
-            isFiltered ? 'Không tìm thấy khóa học phù hợp' : 'Chưa có dữ liệu khóa học',
-            isFiltered ? 'Hãy thử đổi từ khóa tìm kiếm.' : 'Dữ liệu doanh thu theo khóa học sẽ hiển thị tại đây.'
-          );
-          if (tfoot) tfoot.innerHTML = '';
-          return;
-        }
-
-        tbody.innerHTML = list.map(s => {
-          const share = Math.max(0, Math.min(100, Number(s.revenueSharePercent) || 0));
-          return `
-            <tr>
-              <td>
-                <a href="/Admin/courses.html?subjectId=${encodeURIComponent(s.subjectId)}" style="font-weight: 600; color: var(--primary-600); text-decoration: none;">
-                  ${escapeHtml(s.subjectName)}
-                </a>
-                ${s.isActive ? '' : ' <span class="badge badge-neutral">Tạm ẩn</span>'}
-              </td>
-              <td>${s.courseCount ?? 0} môn &bull; ${s.classCount ?? 0} lớp</td>
-              <td><strong>${s.enrollmentCount ?? 0}</strong> lượt</td>
-              <td>${s.completedCount ?? 0} (${s.completionRate ?? 0}%)</td>
-              <td style="min-width: 140px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="flex: 1; height: 8px; background: var(--neutral-200); border-radius: 99px; overflow: hidden;">
-                    <div style="width: ${share}%; height: 100%; background: var(--primary-600);"></div>
-                  </div>
-                  <span style="font-size: 0.78rem; font-weight: 600; min-width: 42px;">${share}%</span>
-                </div>
-              </td>
-              <td class="text-right"><strong>${formatCurrency(s.revenue)}</strong></td>
-            </tr>
-          `;
-        }).join('');
-
-        if (tfoot) {
-          const totalCourses = list.reduce((sum, x) => sum + (Number(x.courseCount) || 0), 0);
-          const totalClasses = list.reduce((sum, x) => sum + (Number(x.classCount) || 0), 0);
-          const totalEnrollments = list.reduce((sum, x) => sum + (Number(x.enrollmentCount) || 0), 0);
-          const totalCompleted = list.reduce((sum, x) => sum + (Number(x.completedCount) || 0), 0);
-          const totalRevenue = list.reduce((sum, x) => sum + (Number(x.revenue) || 0), 0);
-          const totalRate = totalEnrollments > 0 ? Math.round((totalCompleted * 1000) / totalEnrollments) / 10 : 0;
-          const totalShare = cachedPeriodRevenue > 0 ? Math.min(100, Math.round((totalRevenue / cachedPeriodRevenue) * 1000) / 10) : 0;
-          tfoot.innerHTML = `
-            <tr style="background: var(--neutral-50, #F8FAFC); border-top: 2px solid var(--border-color); font-weight: 700;">
-              <td>Tổng cộng đối soát (${list.length} khóa học)</td>
-              <td>${totalCourses} môn &bull; ${totalClasses} lớp</td>
-              <td>${totalEnrollments} lượt</td>
-              <td>${totalCompleted} (${totalRate}%)</td>
-              <td>${totalShare}%</td>
-              <td class="text-right" style="color: var(--primary-600);">${formatCurrency(totalRevenue)}</td>
-            </tr>
-          `;
-        }
-      }
-
-      function renderTeacherBreakdown(items, isFiltered = false) {
-        const tbody = document.getElementById('rep-teachers-tbody');
-        const tfoot = document.getElementById('rep-teachers-tfoot');
-        const list = Array.isArray(items) ? items : [];
-        if (list.length === 0) {
-          tbody.innerHTML = stateRow(
-            6,
-            isFiltered ? 'Không tìm thấy giảng viên phù hợp' : 'Chưa có dữ liệu giảng viên',
-            isFiltered ? 'Hãy thử đổi từ khóa tìm kiếm.' : 'Dữ liệu doanh thu phân bổ theo giảng viên sẽ hiển thị tại đây.'
-          );
-          if (tfoot) tfoot.innerHTML = '';
-          return;
-        }
-
-        tbody.innerHTML = list.map(t => {
-          const share = Math.max(0, Math.min(100, Number(t.revenueSharePercent) || 0));
-          const isUnassigned = !t.teacherId || t.teacherId <= 0;
-          const nameCell = isUnassigned
-            ? `<span style="color: var(--text-muted); font-style: italic;">${escapeHtml(t.teacherName)}</span>`
-            : `<a href="/Admin/schedules.html?teacherId=${encodeURIComponent(t.teacherId)}" style="font-weight: 600; color: var(--primary-600); text-decoration: none;">${escapeHtml(t.teacherName)}</a>
-               <div style="font-size: 0.75rem; color: var(--text-muted);">${t.qualification ? escapeHtml(t.qualification) : 'Chưa cập nhật bằng cấp'} ${t.isVerified ? '• Đã xác minh' : ''}</div>`;
-
-          return `
-            <tr>
-              <td>${nameCell}</td>
-              <td>${isUnassigned ? `${t.assignedClassCount ?? 0} lớp` : `<strong>${t.mainClassCount ?? 0}</strong> / ${t.assignedClassCount ?? 0} lớp`}</td>
-              <td><strong>${t.enrollmentCount ?? 0}</strong> lượt</td>
-              <td>${t.completedCount ?? 0} (${t.completionRate ?? 0}%)</td>
-              <td style="min-width: 140px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="flex: 1; height: 8px; background: var(--neutral-200); border-radius: 99px; overflow: hidden;">
-                    <div style="width: ${share}%; height: 100%; background: #059669;"></div>
-                  </div>
-                  <span style="font-size: 0.78rem; font-weight: 600; min-width: 42px;">${share}%</span>
-                </div>
-              </td>
-              <td class="text-right"><strong>${formatCurrency(t.revenue)}</strong></td>
-            </tr>
-          `;
-        }).join('');
-
-        if (tfoot) {
-          const totalMain = list.reduce((sum, x) => sum + (Number(x.mainClassCount) || 0), 0);
-          const totalAssigned = list.reduce((sum, x) => sum + (Number(x.assignedClassCount) || 0), 0);
-          const totalEnrollments = list.reduce((sum, x) => sum + (Number(x.enrollmentCount) || 0), 0);
-          const totalCompleted = list.reduce((sum, x) => sum + (Number(x.completedCount) || 0), 0);
-          const totalRevenue = list.reduce((sum, x) => sum + (Number(x.revenue) || 0), 0);
-          const totalRate = totalEnrollments > 0 ? Math.round((totalCompleted * 1000) / totalEnrollments) / 10 : 0;
-          const totalShare = cachedPeriodRevenue > 0 ? Math.min(100, Math.round((totalRevenue / cachedPeriodRevenue) * 1000) / 10) : 0;
-          tfoot.innerHTML = `
-            <tr style="background: var(--neutral-50, #F8FAFC); border-top: 2px solid var(--border-color); font-weight: 700;">
-              <td>Tổng cộng đối soát (${list.length} dòng)</td>
-              <td>${totalMain} / ${totalAssigned} lớp</td>
-              <td>${totalEnrollments} lượt</td>
-              <td>${totalCompleted} (${totalRate}%)</td>
-              <td>${totalShare}%</td>
-              <td class="text-right" style="color: var(--primary-600);">${formatCurrency(totalRevenue)}</td>
-            </tr>
-          `;
-        }
-      }
-
-      function applyReportTableFilter() {
-        const searchEl = document.getElementById('report-table-search');
-        const keyword = (searchEl ? searchEl.value : '').trim().toLowerCase();
-        const isFiltered = keyword.length > 0;
-
-        if (activeReportTab === 'courses') {
-          const filtered = isFiltered
-            ? cachedCourseBreakdown.filter(c =>
-                (c.courseTitle || '').toLowerCase().includes(keyword) ||
-                (c.subjectName || '').toLowerCase().includes(keyword))
-            : cachedCourseBreakdown;
-          renderBreakdown(filtered, isFiltered);
-        } else if (activeReportTab === 'subjects') {
-          const filtered = isFiltered
-            ? cachedSubjectBreakdown.filter(s => (s.subjectName || '').toLowerCase().includes(keyword))
-            : cachedSubjectBreakdown;
-          renderSubjectBreakdown(filtered, isFiltered);
-        } else if (activeReportTab === 'teachers') {
-          const filtered = isFiltered
-            ? cachedTeacherBreakdown.filter(t =>
-                (t.teacherName || '').toLowerCase().includes(keyword) ||
-                (t.qualification || '').toLowerCase().includes(keyword))
-            : cachedTeacherBreakdown;
-          renderTeacherBreakdown(filtered, isFiltered);
-        }
-      }
-
-      function switchReportTab(tab) {
-        activeReportTab = ['courses', 'subjects', 'teachers'].includes(tab) ? tab : 'courses';
-        const titles = {
-          courses: 'Hiệu quả tuyển sinh & doanh thu theo môn học',
-          subjects: 'Thống kê doanh thu theo Khóa học',
-          teachers: 'Thống kê doanh thu phân bổ theo Giảng viên'
-        };
-        const placeholders = {
-          courses: 'Tìm nhanh theo tên môn học, khóa học...',
-          subjects: 'Tìm nhanh theo tên khóa học...',
-          teachers: 'Tìm nhanh theo tên giảng viên, trình độ...'
-        };
-        document.getElementById('rep-table-title').textContent = titles[activeReportTab] || titles.courses;
-        const searchEl = document.getElementById('report-table-search');
-        if (searchEl) searchEl.placeholder = placeholders[activeReportTab] || placeholders.courses;
-        ['courses', 'subjects', 'teachers'].forEach(key => {
-          document.getElementById(`rep-panel-${key}`).style.display = key === activeReportTab ? 'block' : 'none';
+        [1, 2, 3, 4].forEach(q => {
+          const th = document.getElementById(`course-th-q${q}`);
+          if (th) th.classList.toggle('rep-col-active-q', selQuarter === q);
         });
-        document.querySelectorAll('[data-rep-tab]').forEach(btn => {
-          btn.className = btn.getAttribute('data-rep-tab') === activeReportTab ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
-        });
-        applyReportTableFilter();
+
+        const items = keyword
+          ? rawItems.filter(c =>
+              (c.courseTitle || '').toLowerCase().includes(keyword) ||
+              (c.subjectName || '').toLowerCase().includes(keyword))
+          : rawItems;
+
+        const countBadge = document.getElementById('subtab-count-courses');
+        if (countBadge) countBadge.textContent = String(items.length);
+
+        const tbody = document.getElementById('quarterly-courses-tbody');
+        const tfoot = document.getElementById('quarterly-courses-tfoot');
+
+        const aggDetails = { q1: [], q2: [], q3: [], q4: [], total: [] };
+
+        if (items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 1.75rem; color: var(--text-muted);">Không tìm thấy môn học phù hợp bộ lọc.</td></tr>';
+          tfoot.innerHTML = '';
+          renderPaginationBar('quarterly-courses-pagination', 0, 1, PAGE_SIZE, () => {});
+          document.getElementById('quarterly-chart-title').textContent = `Biểu đồ Quý (${yearTitle})`;
+          document.getElementById('quarterly-chart-total-badge').textContent = 'TC: 0 ₫';
+          document.getElementById('quarterly-courses-chart').innerHTML =
+            '<div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Không có dữ liệu môn học khớp bộ lọc.</div>';
+        } else {
+          items.forEach(c => {
+            const qd = c.qDetails || {};
+            ['q1', 'q2', 'q3', 'q4', 'total'].forEach(k => {
+              if (Array.isArray(qd[k])) {
+                aggDetails[k].push(...qd[k].map(item => ({
+                  ...item,
+                  studentName: `${item.studentName} (${c.courseTitle})`
+                })));
+              }
+            });
+          });
+
+          pageState.courses = renderPaginationBar(
+            'quarterly-courses-pagination',
+            items.length,
+            pageState.courses,
+            PAGE_SIZE,
+            (nextPage) => {
+              pageState.courses = nextPage;
+              if (reportCache) renderAllSections(reportCache);
+            }
+          );
+
+          const startIdx = (pageState.courses - 1) * PAGE_SIZE;
+          const pageItems = items.slice(startIdx, startIdx + PAGE_SIZE);
+
+          tbody.innerHTML = pageItems.map((c, idx) => {
+            const qd = c.qDetails || {};
+
+            function buildCourseQCell(qNum, val, list) {
+              const num = Number(val) || 0;
+              const activeCls = selQuarter === qNum ? ' rep-cell-active-q' : '';
+              if (num > 0 && Array.isArray(list) && list.length > 0) {
+                const key = registerHoverEntry(`crs-${c.courseId}-q${qNum}`, {
+                  title: `${c.courseTitle} — Quý ${qNum} (${yearTitle})`,
+                  subtitle: `${list.length} giao dịch thu học phí`,
+                  totalAmount: num,
+                  columns: COURSE_TX_COLUMNS,
+                  rows: list
+                });
+                return `<td class="text-right rep-hoverable${activeCls}" data-hover-key="${key}"><span class="rep-hover-num">${formatCurrency(num)}</span></td>`;
+              }
+              return `<td class="text-right text-muted${activeCls}">0 ₫</td>`;
+            }
+
+            const totalNum = Number(c.total) || 0;
+            const totalList = Array.isArray(qd.total) ? qd.total : [];
+            const totalKey = (totalNum > 0 && totalList.length > 0)
+              ? registerHoverEntry(`crs-${c.courseId}-tc`, {
+                  title: `${c.courseTitle} — Tổng cộng (${yearTitle})`,
+                  subtitle: `${totalList.length} giao dịch thu học phí`,
+                  totalAmount: totalNum,
+                  columns: COURSE_TX_COLUMNS,
+                  rows: totalList
+                })
+              : '';
+
+            const tcCell = totalKey
+              ? `<td class="text-right rep-hoverable" data-hover-key="${totalKey}" style="font-weight: 700; color: #1D4ED8;"><span class="rep-hover-num">${formatCurrency(totalNum)}</span></td>`
+              : `<td class="text-right text-muted" style="font-weight: 600;">0 ₫</td>`;
+
+            return `
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 7px;">
+                    <span class="badge badge-neutral" style="font-size: 0.68rem; min-width: 36px; text-align: center;">SP${startIdx + idx + 1}</span>
+                    <div>
+                      <a href="/Admin/course-detail.html?id=${encodeURIComponent(c.courseId)}" style="font-weight: 600; color: #0F172A; text-decoration: none;">${escapeHtml(c.courseTitle)}</a>
+                      <div style="font-size: 0.72rem; color: #64748B;">${escapeHtml(c.subjectName)}</div>
+                    </div>
+                  </div>
+                </td>
+                ${buildCourseQCell(1, c.q1, qd.q1)}
+                ${buildCourseQCell(2, c.q2, qd.q2)}
+                ${buildCourseQCell(3, c.q3, qd.q3)}
+                ${buildCourseQCell(4, c.q4, qd.q4)}
+                ${tcCell}
+              </tr>
+            `;
+          }).join('');
+
+          const sumQ1 = items.reduce((s, x) => s + (Number(x.q1) || 0), 0);
+          const sumQ2 = items.reduce((s, x) => s + (Number(x.q2) || 0), 0);
+          const sumQ3 = items.reduce((s, x) => s + (Number(x.q3) || 0), 0);
+          const sumQ4 = items.reduce((s, x) => s + (Number(x.q4) || 0), 0);
+          const sumTC = sumQ1 + sumQ2 + sumQ3 + sumQ4;
+
+          const qSumKeys = {};
+          [
+            ['q1', 'Quý 1', sumQ1],
+            ['q2', 'Quý 2', sumQ2],
+            ['q3', 'Quý 3', sumQ3],
+            ['q4', 'Quý 4', sumQ4],
+            ['total', 'Cả kỳ (TC)', sumTC]
+          ].forEach(([k, label, amt]) => {
+            if (amt > 0 && aggDetails[k].length > 0) {
+              qSumKeys[k] = registerHoverEntry(`crs-sum-${k}`, {
+                title: `Tổng doanh thu các môn — ${label} (${yearTitle})`,
+                subtitle: `${aggDetails[k].length} giao dịch thu học phí`,
+                totalAmount: amt,
+                columns: COURSE_TX_COLUMNS,
+                rows: aggDetails[k]
+              });
+            }
+          });
+
+          const renderFootCell = (val, key, extra = '') => key
+            ? `<td class="text-right rep-hoverable" data-hover-key="${key}" style="${extra}"><span class="rep-hover-num">${formatCurrency(val)}</span></td>`
+            : `<td class="text-right" style="${extra}">${formatCurrency(val)}</td>`;
+
+          tfoot.innerHTML = `
+            <tr class="rep-tfoot-row">
+              <td>Tổng cộng (${items.length} môn học)</td>
+              ${renderFootCell(sumQ1, qSumKeys.q1)}
+              ${renderFootCell(sumQ2, qSumKeys.q2)}
+              ${renderFootCell(sumQ3, qSumKeys.q3)}
+              ${renderFootCell(sumQ4, qSumKeys.q4)}
+              ${renderFootCell(sumTC, qSumKeys.total, 'color: #1D4ED8; font-weight: 800;')}
+            </tr>
+          `;
+
+          // Render Biểu đồ Quý bên phải
+          document.getElementById('quarterly-chart-title').textContent = `Biểu đồ Quý (${yearTitle})`;
+          document.getElementById('quarterly-chart-total-badge').textContent = `TC: ${formatCurrency(sumTC)}`;
+
+          const qBars = [
+            { q: 1, label: 'Quý 1', val: sumQ1, key: qSumKeys.q1 },
+            { q: 2, label: 'Quý 2', val: sumQ2, key: qSumKeys.q2 },
+            { q: 3, label: 'Quý 3', val: sumQ3, key: qSumKeys.q3 },
+            { q: 4, label: 'Quý 4', val: sumQ4, key: qSumKeys.q4 }
+          ];
+          const maxQ = Math.max(1, ...qBars.map(b => b.val));
+          document.getElementById('quarterly-courses-chart').innerHTML = qBars.map(b => {
+            const h = b.val > 0 ? Math.max(14, Math.round((b.val / maxQ) * 145)) : 4;
+            const share = sumTC > 0 ? Math.round((b.val / sumTC) * 100) : 0;
+            const isSelectedQ = selQuarter === b.q;
+            const color = isSelectedQ ? '#1D4ED8' : (b.val > 0 ? '#3B82F6' : '#CBD5E1');
+            const attr = b.key ? ` class="rep-vbar-col rep-hoverable" data-hover-key="${b.key}" style="max-width: 44px;"` : ' class="rep-vbar-col" style="max-width: 44px;"';
+            return `
+              <div class="rep-vbar-group">
+                <div class="rep-vbar-triplet">
+                  <div${attr}>
+                    <span class="rep-vbar-val">${b.val > 0 ? escapeHtml(formatCompactCurrency(b.val)) : '0'}</span>
+                    <div class="rep-vbar-rect" style="height: ${h}px; background: ${color};"></div>
+                  </div>
+                </div>
+                <div class="rep-vbar-label">${b.label}</div>
+                <span style="font-size: 0.7rem; color: #64748B;">${share}%</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Render TOP 10 Môn học
+        renderTop10Courses(data);
       }
 
+      function renderTop10Courses(data) {
+        const topList = Array.isArray(data.top10Courses) ? data.top10Courses : [];
+        const topBadge = document.getElementById('subtab-count-top10');
+        if (topBadge) topBadge.textContent = String(topList.length);
+
+        const selMonths = Number(data.selectedTopMonths ?? 0);
+        const selScope = data.selectedTopScope === 'all' || Number(data.selectedYear) === 0 ? 'Tất cả các năm' : `Năm ${data.selectedYear}`;
+        const monthText = selMonths > 0 ? `${selMonths} tháng gần nhất` : 'Toàn bộ chu kỳ (All)';
+
+        const tbody = document.getElementById('top10-courses-tbody');
+        const chart = document.getElementById('top10-courses-chart');
+
+        if (topList.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có dữ liệu môn học.</td></tr>';
+          chart.innerHTML = '<div style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có dữ liệu biểu đồ.</div>';
+          return;
+        }
+
+        const maxTopRev = Math.max(1, ...topList.map(x => Number(x.revenue) || 0));
+        const hoverKeys = {};
+
+        tbody.innerHTML = topList.map(item => {
+          const rev = Number(item.revenue) || 0;
+          const details = Array.isArray(item.details) ? item.details : [];
+          if (rev > 0 && details.length > 0) {
+            hoverKeys[item.courseId] = registerHoverEntry(`top10-${item.courseId}`, {
+              title: `Top #${item.rank}: ${item.courseTitle}`,
+              subtitle: `${details.length} giao dịch (${monthText} • ${selScope})`,
+              totalAmount: rev,
+              columns: COURSE_TX_COLUMNS,
+              rows: details
+            });
+          }
+
+          const key = hoverKeys[item.courseId] || '';
+          const revCell = key
+            ? `<td class="text-right rep-hoverable" data-hover-key="${key}" style="font-weight: 700; color: #1D4ED8;"><span class="rep-hover-num">${formatCurrency(rev)}</span></td>`
+            : `<td class="text-right text-muted">${formatCurrency(rev)}</td>`;
+
+          const rankBadgeStyle = item.rank <= 3
+            ? 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;'
+            : '';
+
+          return `
+            <tr>
+              <td><span class="badge badge-neutral" style="${rankBadgeStyle}">#${item.rank}</span></td>
+              <td style="font-weight: 600; color: #0F172A;">${escapeHtml(item.courseTitle)}</td>
+              <td><span class="badge badge-neutral">${escapeHtml(item.subjectName)}</span></td>
+              <td class="text-right">${item.enrollmentCount ?? 0} lượt</td>
+              ${revCell}
+            </tr>
+          `;
+        }).join('');
+
+        chart.innerHTML = topList.map(item => {
+          const rev = Number(item.revenue) || 0;
+          const pct = rev > 0 ? Math.max(4, Math.round((rev / maxTopRev) * 100)) : 0;
+          const key = hoverKeys[item.courseId] || '';
+          const attr = key
+            ? `class="rep-hbar-item rep-hoverable" data-hover-key="${key}"`
+            : 'class="rep-hbar-item"';
+          return `
+            <div ${attr}>
+              <div class="rep-hbar-top">
+                <span class="rep-hbar-name">#${item.rank}. ${escapeHtml(item.courseTitle)}</span>
+                <span class="rep-hbar-amt">${formatCurrency(rev)}</span>
+              </div>
+              <div class="rep-hbar-track">
+                <div class="rep-hbar-fill" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // RENDER KHỐI ③: THEO GIẢNG VIÊN (NV) & THEO HỌC VIÊN (KH) CÓ PHÂN TRANG
+      // =========================================================================
+      function renderTeacherAndStudentSection(data) {
+        const selYear = Number(data.selectedYear ?? 0);
+        const selQuarter = Number(data.selectedQuarter ?? 0);
+        const teacherKeyword = (document.getElementById('block3-search-input')?.value || '').trim().toLowerCase();
+        const studentKeyword = (document.getElementById('block3-student-search')?.value || '').trim().toLowerCase();
+
+        [1, 2, 3, 4].forEach(q => {
+          document.getElementById(`tch-th-q${q}`)?.classList.toggle('rep-col-active-q', selQuarter === q);
+          document.getElementById(`stu-th-q${q}`)?.classList.toggle('rep-col-active-q', selQuarter === q);
+        });
+
+        // 3.1 Giảng viên
+        const rawTeachers = Array.isArray(data.byTeacher) ? data.byTeacher : [];
+        const teachers = teacherKeyword
+          ? rawTeachers.filter(t =>
+              (t.teacherName || '').toLowerCase().includes(teacherKeyword) ||
+              (t.qualification || '').toLowerCase().includes(teacherKeyword))
+          : rawTeachers;
+
+        document.getElementById('by-teacher-summary-badge').textContent = `${teachers.length} GV`;
+        const tchSubtabBadge = document.getElementById('subtab-count-teachers');
+        if (tchSubtabBadge) tchSubtabBadge.textContent = String(teachers.length);
+        document.getElementById('by-teacher-chart-title').textContent =
+          selQuarter > 0 ? `Học phí theo Giảng viên (Quý ${selQuarter})` : 'Học phí theo Giảng viên (Cả năm)';
+
+        const tchTbody = document.getElementById('by-teacher-tbody');
+        const tchTfoot = document.getElementById('by-teacher-tfoot');
+        const tchChart = document.getElementById('by-teacher-chart');
+        const tchBarKeys = {};
+
+        if (teachers.length === 0) {
+          tchTbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Không tìm thấy giảng viên phù hợp.</td></tr>';
+          tchTfoot.innerHTML = '';
+          tchChart.innerHTML = '<div style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có dữ liệu.</div>';
+          renderPaginationBar('by-teacher-pagination', 0, 1, PAGE_SIZE, () => {});
+        } else {
+          pageState.teachers = renderPaginationBar(
+            'by-teacher-pagination',
+            teachers.length,
+            pageState.teachers,
+            PAGE_SIZE,
+            (nextPage) => {
+              pageState.teachers = nextPage;
+              if (reportCache) renderAllSections(reportCache);
+            }
+          );
+
+          const tchStart = (pageState.teachers - 1) * PAGE_SIZE;
+          const pageTeachers = teachers.slice(tchStart, tchStart + PAGE_SIZE);
+
+          tchTbody.innerHTML = pageTeachers.map(t => {
+            const qd = t.qDetails || {};
+            function renderTchCell(qNum, val, list) {
+              const num = Number(val) || 0;
+              const activeCls = selQuarter === qNum ? ' rep-cell-active-q' : '';
+              if (num > 0 && Array.isArray(list) && list.length > 0) {
+                const k = registerHoverEntry(`tch-${t.teacherId}-q${qNum}`, {
+                  title: `GV ${t.teacherName} — Quý ${qNum}`,
+                  subtitle: `${list.length} khoản học phí lớp phụ trách`,
+                  totalAmount: num,
+                  columns: TEACHER_TX_COLUMNS,
+                  rows: list
+                });
+                if (selQuarter === qNum) tchBarKeys[t.teacherId] = k;
+                return `<td class="text-right rep-hoverable${activeCls}" data-hover-key="${k}"><span class="rep-hover-num">${formatCurrency(num)}</span></td>`;
+              }
+              return `<td class="text-right text-muted${activeCls}">0 ₫</td>`;
+            }
+
+            const totalNum = Number(t.total) || 0;
+            const totalList = Array.isArray(qd.total) ? qd.total : (Array.isArray(t.details) ? t.details : []);
+            const totalKey = (totalNum > 0 && totalList.length > 0)
+              ? registerHoverEntry(`tch-${t.teacherId}-tc`, {
+                  title: `GV ${t.teacherName} — Tổng cộng`,
+                  subtitle: `${totalList.length} khoản học phí lớp phụ trách`,
+                  totalAmount: totalNum,
+                  columns: TEACHER_TX_COLUMNS,
+                  rows: totalList
+                })
+              : '';
+            if (selQuarter === 0 && totalKey) tchBarKeys[t.teacherId] = totalKey;
+
+            const tcCell = totalKey
+              ? `<td class="text-right rep-hoverable" data-hover-key="${totalKey}" style="font-weight: 700; color: #059669;"><span class="rep-hover-num">${formatCurrency(totalNum)}</span></td>`
+              : `<td class="text-right text-muted" style="font-weight: 600;">0 ₫</td>`;
+
+            const nameHtml = t.teacherId > 0
+              ? `<a href="/Admin/schedules.html?teacherId=${encodeURIComponent(t.teacherId)}" style="font-weight: 600; color: #0F172A; text-decoration: none;">${escapeHtml(t.teacherName)}</a>
+                 <div style="font-size: 0.72rem; color: #64748B;">${escapeHtml(t.qualification || 'Giảng viên')}</div>`
+              : `<span style="font-style: italic; color: #64748B;">${escapeHtml(t.teacherName)}</span>`;
+
+            return `
+              <tr>
+                <td>${nameHtml}</td>
+                <td class="text-right">${t.classCount ?? 0}</td>
+                ${renderTchCell(1, t.q1, qd.q1)}
+                ${renderTchCell(2, t.q2, qd.q2)}
+                ${renderTchCell(3, t.q3, qd.q3)}
+                ${renderTchCell(4, t.q4, qd.q4)}
+                ${tcCell}
+              </tr>
+            `;
+          }).join('');
+
+          const tSumQ1 = teachers.reduce((s, x) => s + (Number(x.q1) || 0), 0);
+          const tSumQ2 = teachers.reduce((s, x) => s + (Number(x.q2) || 0), 0);
+          const tSumQ3 = teachers.reduce((s, x) => s + (Number(x.q3) || 0), 0);
+          const tSumQ4 = teachers.reduce((s, x) => s + (Number(x.q4) || 0), 0);
+          const tSumTC = tSumQ1 + tSumQ2 + tSumQ3 + tSumQ4;
+          const tSumCls = teachers.reduce((s, x) => s + (Number(x.classCount) || 0), 0);
+
+          tchTfoot.innerHTML = `
+            <tr class="rep-tfoot-row">
+              <td>Tổng đối soát GV (${teachers.length})</td>
+              <td class="text-right">${tSumCls}</td>
+              <td class="text-right">${formatCurrency(tSumQ1)}</td>
+              <td class="text-right">${formatCurrency(tSumQ2)}</td>
+              <td class="text-right">${formatCurrency(tSumQ3)}</td>
+              <td class="text-right">${formatCurrency(tSumQ4)}</td>
+              <td class="text-right" style="color: #059669; font-weight: 800;">${formatCurrency(tSumTC)}</td>
+            </tr>
+          `;
+
+          const getTchMetric = (t) => selQuarter === 1 ? Number(t.q1) || 0
+            : selQuarter === 2 ? Number(t.q2) || 0
+            : selQuarter === 3 ? Number(t.q3) || 0
+            : selQuarter === 4 ? Number(t.q4) || 0
+            : Number(t.total) || 0;
+
+          const topTeachers = teachers.slice(0, 10);
+          const maxTch = Math.max(1, ...teachers.map(getTchMetric));
+          tchChart.innerHTML = topTeachers.map(t => {
+            const val = getTchMetric(t);
+            const pct = val > 0 ? Math.max(4, Math.round((val / maxTch) * 100)) : 0;
+            let k = tchBarKeys[t.teacherId] || '';
+            if (!k && val > 0) {
+              const qd = t.qDetails || {};
+              const rows = selQuarter > 0
+                ? (qd[`q${selQuarter}`] || [])
+                : (Array.isArray(qd.total) ? qd.total : (Array.isArray(t.details) ? t.details : []));
+              if (Array.isArray(rows) && rows.length > 0) {
+                k = registerHoverEntry(`tch-bar-${t.teacherId}-q${selQuarter}`, {
+                  title: selQuarter > 0 ? `GV ${t.teacherName} — Quý ${selQuarter}` : `GV ${t.teacherName} — Tổng cộng`,
+                  subtitle: `${rows.length} khoản học phí lớp phụ trách`,
+                  totalAmount: val,
+                  columns: TEACHER_TX_COLUMNS,
+                  rows
+                });
+              }
+            }
+            const attr = k ? `class="rep-hbar-item rep-hoverable" data-hover-key="${k}"` : 'class="rep-hbar-item"';
+            return `
+              <div ${attr}>
+                <div class="rep-hbar-top">
+                  <span class="rep-hbar-name">${escapeHtml(t.teacherName)}</span>
+                  <span class="rep-hbar-amt" style="color: #059669;">${formatCurrency(val)}</span>
+                </div>
+                <div class="rep-hbar-track">
+                  <div class="rep-hbar-fill" style="width: ${pct}%; background: #10B981;"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 3.2 Học viên
+        const rawStudents = Array.isArray(data.byStudent) ? data.byStudent : [];
+        const students = studentKeyword
+          ? rawStudents.filter(s =>
+              (s.studentName || '').toLowerCase().includes(studentKeyword) ||
+              (s.studentEmail || '').toLowerCase().includes(studentKeyword))
+          : rawStudents;
+
+        document.getElementById('by-student-summary-badge').textContent = `${students.length} HV`;
+        const stuSubtabBadge = document.getElementById('subtab-count-students');
+        if (stuSubtabBadge) stuSubtabBadge.textContent = String(students.length);
+        document.getElementById('by-student-chart-title').textContent =
+          selQuarter > 0 ? `Top Học viên đóng phí (Quý ${selQuarter})` : 'Top Học viên đóng phí (Cả năm)';
+
+        const stuTbody = document.getElementById('by-student-tbody');
+        const stuTfoot = document.getElementById('by-student-tfoot');
+        const stuChart = document.getElementById('by-student-chart');
+        const stuBarKeys = {};
+
+        if (students.length === 0) {
+          stuTbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có học viên đóng học phí trong kỳ đang chọn.</td></tr>';
+          stuTfoot.innerHTML = '';
+          stuChart.innerHTML = '<div style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có dữ liệu học viên.</div>';
+          renderPaginationBar('by-student-pagination', 0, 1, PAGE_SIZE, () => {});
+        } else {
+          pageState.students = renderPaginationBar(
+            'by-student-pagination',
+            students.length,
+            pageState.students,
+            PAGE_SIZE,
+            (nextPage) => {
+              pageState.students = nextPage;
+              if (reportCache) renderAllSections(reportCache);
+            }
+          );
+
+          const stuStart = (pageState.students - 1) * PAGE_SIZE;
+          const pageStudents = students.slice(stuStart, stuStart + PAGE_SIZE);
+
+          stuTbody.innerHTML = pageStudents.map(s => {
+            const qd = s.qDetails || {};
+            function renderStuCell(qNum, val, list) {
+              const num = Number(val) || 0;
+              const activeCls = selQuarter === qNum ? ' rep-cell-active-q' : '';
+              if (num > 0 && Array.isArray(list) && list.length > 0) {
+                const k = registerHoverEntry(`stu-${s.studentId}-q${qNum}`, {
+                  title: `HV ${s.studentName} — Quý ${qNum}`,
+                  subtitle: `${list.length} hóa đơn / lớp đã đăng ký`,
+                  totalAmount: num,
+                  columns: STUDENT_TX_COLUMNS,
+                  rows: list
+                });
+                if (selQuarter === qNum) stuBarKeys[s.studentId] = k;
+                return `<td class="text-right rep-hoverable${activeCls}" data-hover-key="${k}"><span class="rep-hover-num">${formatCurrency(num)}</span></td>`;
+              }
+              return `<td class="text-right text-muted${activeCls}">0 ₫</td>`;
+            }
+
+            const totalNum = Number(s.total) || 0;
+            const totalList = Array.isArray(qd.total) ? qd.total : (Array.isArray(s.details) ? s.details : []);
+            const totalKey = (totalNum > 0 && totalList.length > 0)
+              ? registerHoverEntry(`stu-${s.studentId}-tc`, {
+                  title: `HV ${s.studentName} — Tổng học phí`,
+                  subtitle: `${totalList.length} hóa đơn / lớp đã đăng ký`,
+                  totalAmount: totalNum,
+                  columns: STUDENT_TX_COLUMNS,
+                  rows: totalList
+                })
+              : '';
+            if (selQuarter === 0 && totalKey) stuBarKeys[s.studentId] = totalKey;
+
+            const tcCell = totalKey
+              ? `<td class="text-right rep-hoverable" data-hover-key="${totalKey}" style="font-weight: 700; color: #1D4ED8;"><span class="rep-hover-num">${formatCurrency(totalNum)}</span></td>`
+              : `<td class="text-right text-muted" style="font-weight: 600;">0 ₫</td>`;
+
+            return `
+              <tr>
+                <td>
+                  <div style="font-weight: 600; color: #0F172A;">${escapeHtml(s.studentName)}</div>
+                  <div style="font-size: 0.72rem; color: #64748B;">${escapeHtml(s.studentEmail)}</div>
+                </td>
+                <td class="text-right">${s.classCount ?? 0}</td>
+                ${renderStuCell(1, s.q1, qd.q1)}
+                ${renderStuCell(2, s.q2, qd.q2)}
+                ${renderStuCell(3, s.q3, qd.q3)}
+                ${renderStuCell(4, s.q4, qd.q4)}
+                ${tcCell}
+              </tr>
+            `;
+          }).join('');
+
+          const sSumQ1 = students.reduce((sum, x) => sum + (Number(x.q1) || 0), 0);
+          const sSumQ2 = students.reduce((sum, x) => sum + (Number(x.q2) || 0), 0);
+          const sSumQ3 = students.reduce((sum, x) => sum + (Number(x.q3) || 0), 0);
+          const sSumQ4 = students.reduce((sum, x) => sum + (Number(x.q4) || 0), 0);
+          const sSumTC = sSumQ1 + sSumQ2 + sSumQ3 + sSumQ4;
+          const sSumCls = students.reduce((sum, x) => sum + (Number(x.classCount) || 0), 0);
+
+          stuTfoot.innerHTML = `
+            <tr class="rep-tfoot-row">
+              <td>Tổng cộng (${students.length} học viên)</td>
+              <td class="text-right">${sSumCls}</td>
+              <td class="text-right">${formatCurrency(sSumQ1)}</td>
+              <td class="text-right">${formatCurrency(sSumQ2)}</td>
+              <td class="text-right">${formatCurrency(sSumQ3)}</td>
+              <td class="text-right">${formatCurrency(sSumQ4)}</td>
+              <td class="text-right" style="color: #1D4ED8; font-weight: 800;">${formatCurrency(sSumTC)}</td>
+            </tr>
+          `;
+
+          const getStuMetric = (s) => selQuarter === 1 ? Number(s.q1) || 0
+            : selQuarter === 2 ? Number(s.q2) || 0
+            : selQuarter === 3 ? Number(s.q3) || 0
+            : selQuarter === 4 ? Number(s.q4) || 0
+            : Number(s.total) || 0;
+
+          const topStudents = students.slice(0, 10);
+          const maxStu = Math.max(1, ...students.map(getStuMetric));
+          stuChart.innerHTML = topStudents.map(s => {
+            const val = getStuMetric(s);
+            const pct = val > 0 ? Math.max(4, Math.round((val / maxStu) * 100)) : 0;
+            let k = stuBarKeys[s.studentId] || '';
+            if (!k && val > 0) {
+              const qd = s.qDetails || {};
+              const rows = selQuarter > 0
+                ? (qd[`q${selQuarter}`] || [])
+                : (Array.isArray(qd.total) ? qd.total : (Array.isArray(s.details) ? s.details : []));
+              if (Array.isArray(rows) && rows.length > 0) {
+                k = registerHoverEntry(`stu-bar-${s.studentId}-q${selQuarter}`, {
+                  title: selQuarter > 0 ? `HV ${s.studentName} — Quý ${selQuarter}` : `HV ${s.studentName} — Tổng học phí`,
+                  subtitle: `${rows.length} hóa đơn / lớp đã đăng ký`,
+                  totalAmount: val,
+                  columns: STUDENT_TX_COLUMNS,
+                  rows
+                });
+              }
+            }
+            const attr = k ? `class="rep-hbar-item rep-hoverable" data-hover-key="${k}"` : 'class="rep-hbar-item"';
+            return `
+              <div ${attr}>
+                <div class="rep-hbar-top">
+                  <span class="rep-hbar-name">${escapeHtml(s.studentName)}</span>
+                  <span class="rep-hbar-amt">${formatCurrency(val)}</span>
+                </div>
+                <div class="rep-hbar-track">
+                  <div class="rep-hbar-fill" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderAllSections(data) {
+        resetHoverRegistry();
+        renderKpiAndYearlyOverview(data);
+        renderQuarterlyCoursesSection(data);
+        renderTeacherAndStudentSection(data);
+      }
+
+      // =========================================================================
+      // TẢI DỮ LIỆU TỔNG HỢP TỪ API
+      // =========================================================================
       async function loadReports(forceRefresh = false) {
-        const isManualRefresh = forceRefresh === true;
         if (loadController) loadController.abort();
         const controller = new AbortController();
         loadController = controller;
 
-        const refreshBtn = document.getElementById('btn-refresh-reports');
-        if (refreshBtn) refreshBtn.disabled = true;
-
-        document.getElementById('rep-monthly-chart').innerHTML =
-          '<div class="skeleton skeleton-rect" style="height: 100%;"></div>';
-        document.getElementById('rep-courses-tbody').innerHTML = skeletonRows(COLS, 5);
-        document.getElementById('rep-subjects-tbody').innerHTML = skeletonRows(6, 4);
-        document.getElementById('rep-teachers-tbody').innerHTML = skeletonRows(6, 4);
-        ['rep-courses-tfoot', 'rep-subjects-tfoot', 'rep-teachers-tfoot'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = '';
-        });
+        let url;
+        if (!hasInitializedOnce && !forceRefresh && stateYear === null && stateQuarter === 0 && stateTopMonths === 0) {
+          url = '/Admin/api/Reports/Summary?quarter=0';
+        } else {
+          const qs = new URLSearchParams();
+          if (stateYear !== null) qs.set('year', String(stateYear));
+          qs.set('quarter', String(stateQuarter || 0));
+          if (stateTopMonths > 0) qs.set('topMonths', String(stateTopMonths));
+          if (stateTopScope) qs.set('topScope', stateTopScope);
+          if (forceRefresh) qs.set('refresh', 'true');
+          url = `/Admin/api/Reports/Summary?${qs.toString()}`;
+        }
 
         try {
-          const params = new URLSearchParams();
-          const yearVal = document.getElementById('report-year-filter').value;
-          const quarterVal = document.getElementById('report-quarter-filter').value;
-          if (hasInitializedFilters && yearVal) params.set('year', yearVal);
-          if (quarterVal) params.set('quarter', quarterVal);
-          if (isManualRefresh) params.set('refresh', 'true');
-
-          const data = await fetchJson(`/Admin/api/Reports/Summary?${params.toString()}`, { signal: controller.signal });
-          lastReportData = data;
-          cachedCourseBreakdown = Array.isArray(data.courseBreakdown) ? data.courseBreakdown : [];
-          cachedSubjectBreakdown = Array.isArray(data.subjectBreakdown) ? data.subjectBreakdown : [];
-          cachedTeacherBreakdown = Array.isArray(data.teacherBreakdown) ? data.teacherBreakdown : [];
-          populateYearFilter(data.availableYears, data.selectedYear);
-          renderKpi(data);
-          renderMonthlyChart(data.monthlyTrend);
-          renderBreakdown(cachedCourseBreakdown, false);
-          renderSubjectBreakdown(cachedSubjectBreakdown, false);
-          renderTeacherBreakdown(cachedTeacherBreakdown, false);
-          applyReportTableFilter();
+          const data = await fetchJson(url, { signal: controller.signal });
+          hasInitializedOnce = true;
+          reportCache = data;
+          syncAllFilterControls(data);
+          renderAllSections(data);
+          if (forceRefresh) {
+            showToast('Đã làm mới số liệu thống kê.');
+          }
         } catch (err) {
           if (isAbortError(err)) return;
           console.error('Lỗi tải báo cáo:', err);
-          cachedCourseBreakdown = [];
-          cachedSubjectBreakdown = [];
-          cachedTeacherBreakdown = [];
-          cachedPeriodRevenue = 0;
-          document.getElementById('rep-revenue').textContent = '--';
-          document.getElementById('rep-revenue-sub').textContent = 'Không thể tải dữ liệu';
-          document.getElementById('rep-completion-rate').textContent = '--';
-          document.getElementById('rep-completion-sub').textContent = 'Không thể tải dữ liệu';
-          document.getElementById('rep-retention-rate').textContent = '--';
-          document.getElementById('rep-retention-sub').textContent = 'Không thể tải dữ liệu';
-          document.getElementById('rep-monthly-chart').innerHTML = '';
-          document.getElementById('rep-courses-tbody').innerHTML = errorRowWithRetry(COLS, err.message);
-          document.getElementById('rep-subjects-tbody').innerHTML = errorRowWithRetry(6, err.message);
-          document.getElementById('rep-teachers-tbody').innerHTML = errorRowWithRetry(6, err.message);
-          ['rep-courses-tfoot', 'rep-subjects-tfoot', 'rep-teachers-tfoot'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.innerHTML = '';
-          });
           showToast(err.message, 'error');
         } finally {
           if (loadController === controller) {
             loadController = null;
-            if (refreshBtn) refreshBtn.disabled = false;
           }
         }
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        loadReports();
+      // =========================================================================
+      // QUẢN LÝ KHOẢN CHI & NÚT 3 CHẤM [...]
+      // =========================================================================
+      let expenseRefsLoaded = false;
+      let cachedTeachersRef = [];
+      let cachedClassroomsRef = [];
 
-        document.querySelectorAll('[data-rep-tab]').forEach(btn => {
-          btn.addEventListener('click', () => switchReportTab(btn.getAttribute('data-rep-tab')));
+      function showExpenseFormError(msg) {
+        const box = document.getElementById('exp-form-error');
+        if (!box) return;
+        if (msg) {
+          box.textContent = msg;
+          box.style.display = 'block';
+        } else {
+          box.textContent = '';
+          box.style.display = 'none';
+        }
+      }
+
+      function initDefaultExpenseDate() {
+        const dateEl = document.getElementById('exp-date');
+        if (dateEl && !dateEl.value) {
+          const now = new Date();
+          dateEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+      }
+
+      async function ensureExpenseRefsLoaded() {
+        if (expenseRefsLoaded) return;
+        const data = await fetchJson('/Admin/api/Reports/LookupExpenseRefs');
+        cachedTeachersRef = Array.isArray(data.teachers) ? data.teachers : [];
+        cachedClassroomsRef = Array.isArray(data.classrooms) ? data.classrooms : [];
+        expenseRefsLoaded = true;
+      }
+
+      function renderTeacherLookupList(keyword = '') {
+        const tbody = document.getElementById('lookup-exp-teacher-tbody');
+        const kw = keyword.trim().toLowerCase();
+        const filtered = kw
+          ? cachedTeachersRef.filter(t =>
+              (t.fullName || '').toLowerCase().includes(kw) ||
+              (t.email || '').toLowerCase().includes(kw) ||
+              (t.qualification || '').toLowerCase().includes(kw))
+          : cachedTeachersRef;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 1.25rem; color: var(--text-muted);">Không tìm thấy giảng viên phù hợp.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(t => `
+          <tr>
+            <td>
+              <div style="font-weight: 600; color: #0F172A;">${escapeHtml(t.fullName)}</div>
+              <div style="font-size: 0.72rem; color: #64748B;">${escapeHtml(t.email)}</div>
+            </td>
+            <td><span class="badge badge-neutral">${escapeHtml(t.qualification || 'Giảng viên')}</span></td>
+            <td class="text-right">
+              <button type="button" class="btn btn-sm btn-primary" data-pick-exp-teacher="${t.id}" data-pick-exp-teacher-name="${escapeHtml(t.fullName)}">Chọn</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderClassroomLookupList(keyword = '') {
+        const tbody = document.getElementById('lookup-exp-classroom-tbody');
+        const kw = keyword.trim().toLowerCase();
+        const filtered = kw
+          ? cachedClassroomsRef.filter(r =>
+              (r.name || '').toLowerCase().includes(kw) ||
+              (r.location || '').toLowerCase().includes(kw))
+          : cachedClassroomsRef;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 1.25rem; color: var(--text-muted);">Không tìm thấy phòng học phù hợp.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(r => `
+          <tr>
+            <td style="font-weight: 600; color: #0F172A;">${escapeHtml(r.name)}</td>
+            <td style="font-size: 0.8rem; color: #475569;">${escapeHtml(r.location || 'Cơ sở chính')} • ${r.capacity ?? 0} chỗ</td>
+            <td class="text-right">
+              <button type="button" class="btn btn-sm btn-primary" data-pick-exp-room="${r.id}" data-pick-exp-room-name="${escapeHtml(r.name)}">Chọn</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderExpenseRowsHtml(items) {
+        return items.map(item => `
+          <tr>
+            <td style="white-space: nowrap;"><span class="badge badge-neutral">${escapeHtml(item.expenseCode)}</span></td>
+            <td style="white-space: nowrap; font-size: 0.8rem;">${escapeHtml(formatDateVi(item.expenseDate))}</td>
+            <td><span class="badge badge-primary" style="font-size: 0.7rem;">${escapeHtml(item.categoryLabel)}</span></td>
+            <td>
+              <div style="font-weight: 600; color: #0F172A;">${escapeHtml(item.title)}</div>
+              <div style="font-size: 0.73rem; color: #64748B;">${escapeHtml(item.targetName || 'Trung tâm chung')}${item.note ? ' • ' + escapeHtml(item.note) : ''}</div>
+            </td>
+            <td class="text-right" style="font-weight: 700; color: #B45309; white-space: nowrap;">${formatCurrency(item.amount)}</td>
+            <td class="text-right">
+              <button type="button" class="btn btn-sm btn-danger-soft" data-delete-expense="${item.id}" data-expense-code="${escapeHtml(item.expenseCode)}">Xóa</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderCashflowExpensesTable() {
+        const tbody = document.getElementById('cashflow-expenses-tbody');
+        if (!tbody) return;
+        const kw = (document.getElementById('cashflow-exp-search')?.value || '').trim().toLowerCase();
+        const rawItems = Array.isArray(cachedExpensesData.items) ? cachedExpensesData.items : [];
+        const filtered = kw
+          ? rawItems.filter(item =>
+              (item.expenseCode || '').toLowerCase().includes(kw) ||
+              (item.title || '').toLowerCase().includes(kw) ||
+              (item.categoryLabel || '').toLowerCase().includes(kw) ||
+              (item.targetName || '').toLowerCase().includes(kw) ||
+              (item.note || '').toLowerCase().includes(kw))
+          : rawItems;
+
+        const filteredTotal = filtered.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+        const countEl = document.getElementById('cashflow-exp-count');
+        const totalEl = document.getElementById('cashflow-exp-total');
+        if (countEl) countEl.textContent = String(filtered.length);
+        if (totalEl) totalEl.textContent = formatCurrency(filteredTotal);
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có khoản chi nào phù hợp bộ lọc.</td></tr>';
+          renderPaginationBar('cashflow-expenses-pagination', 0, 1, PAGE_SIZE, () => {});
+          return;
+        }
+
+        pageState.expenses = renderPaginationBar(
+          'cashflow-expenses-pagination',
+          filtered.length,
+          pageState.expenses,
+          PAGE_SIZE,
+          (nextPage) => {
+            pageState.expenses = nextPage;
+            renderCashflowExpensesTable();
+          }
+        );
+
+        const startIdx = (pageState.expenses - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+        tbody.innerHTML = renderExpenseRowsHtml(pageItems);
+      }
+
+      async function loadCashflowExpenses() {
+        const tbody = document.getElementById('cashflow-expenses-tbody');
+        const yearVal = document.getElementById('cashflow-exp-year-filter')?.value || '0';
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải danh sách khoản chi...</td></tr>';
+        }
+        try {
+          const data = await fetchJson(`/Admin/api/Reports/Expenses?year=${encodeURIComponent(yearVal)}`);
+          cachedExpensesData = {
+            items: Array.isArray(data.items) ? data.items : [],
+            totalAmount: Number(data.totalAmount ?? 0)
+          };
+          cashflowExpensesLoaded = true;
+          renderCashflowExpensesTable();
+        } catch (err) {
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: #DC2626;">${escapeHtml(err.message)}</td></tr>`;
+          }
+        }
+      }
+
+      async function loadExpensesModalList() {
+        const tbody = document.getElementById('expenses-list-tbody');
+        const yearVal = document.getElementById('exp-filter-year')?.value || '0';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 1.25rem; color: var(--text-muted);">Đang tải danh sách phiếu chi...</td></tr>';
+
+        try {
+          const data = await fetchJson(`/Admin/api/Reports/Expenses?year=${encodeURIComponent(yearVal)}`);
+          const items = Array.isArray(data.items) ? data.items : [];
+          document.getElementById('exp-list-count').textContent = String(items.length);
+          document.getElementById('exp-list-total').textContent = formatCurrency(data.totalAmount ?? 0);
+
+          if (items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có khoản chi nào trong năm đang lọc.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = renderExpenseRowsHtml(items);
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 1.25rem; color: #DC2626;">${escapeHtml(err.message)}</td></tr>`;
+        }
+      }
+
+      async function openExpensesModal() {
+        showExpenseFormError('');
+        initDefaultExpenseDate();
+        openModalById('modal-manage-expenses');
+        await loadExpensesModalList();
+      }
+
+      async function handleDeleteExpenseClick(delBtn) {
+        if (!delBtn) return;
+        const id = delBtn.getAttribute('data-delete-expense');
+        const code = delBtn.getAttribute('data-expense-code') || `#${id}`;
+        if (!confirm(`Xác nhận xóa phiếu chi ${code}? Số liệu Tổng chi ở phần Tổng thu & Tổng chi sẽ được cập nhật ngay.`)) {
+          return;
+        }
+        delBtn.disabled = true;
+        try {
+          const res = await fetchJson(`/Admin/api/Reports/Expenses/Delete/${encodeURIComponent(id)}`, {
+            method: 'POST'
+          });
+          showToast(res.message || 'Đã xóa khoản chi.');
+          const jobs = [loadReports(false), loadCashflowExpenses()];
+          if (document.getElementById('modal-manage-expenses')?.classList.contains('open')) {
+            jobs.push(loadExpensesModalList());
+          }
+          await Promise.all(jobs);
+        } catch (err) {
+          showToast(err.message, 'error');
+          delBtn.disabled = false;
+        }
+      }
+
+      // =========================================================================
+      // KHỞI TẠO SỰ KIỆN TRANG
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        bindHoverPopoverEvents();
+        initDefaultExpenseDate();
+        loadReports(false).then(() => {
+          if (hasInitializedOnce) loadCashflowExpenses();
         });
 
-        document.getElementById('report-table-search').addEventListener('input', applyReportTableFilter);
-        document.getElementById('report-year-filter').addEventListener('change', () => loadReports(false));
-        document.getElementById('report-quarter-filter').addEventListener('change', () => loadReports(false));
-        document.getElementById('btn-refresh-reports').addEventListener('click', () => loadReports(true));
+        document.getElementById('report-main-tabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-report-tab]');
+          if (!btn) return;
+          switchMainTab(btn.getAttribute('data-report-tab'));
+        });
+
+        document.getElementById('revenue-subtabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-rev-subtab]');
+          if (!btn) return;
+          switchRevenueSubtab(btn.getAttribute('data-rev-subtab'));
+        });
+
+        const handleYearChange = (newVal) => {
+          stateYear = Number(newVal);
+          if (stateYear === 0) {
+            stateTopScope = 'all';
+          }
+          pageState.courses = 1;
+          pageState.teachers = 1;
+          pageState.students = 1;
+          loadReports(false);
+        };
+
+        const handleQuarterChange = (newVal) => {
+          stateQuarter = Number(newVal) || 0;
+          pageState.courses = 1;
+          pageState.teachers = 1;
+          pageState.students = 1;
+          loadReports(false);
+        };
+
+        document.getElementById('report-year-filter').addEventListener('change', (e) => handleYearChange(e.target.value));
+        document.getElementById('course-matrix-year-select').addEventListener('change', (e) => handleYearChange(e.target.value));
+        document.getElementById('block3-year-select').addEventListener('change', (e) => handleYearChange(e.target.value));
+
+        document.getElementById('report-quarter-filter').addEventListener('change', (e) => handleQuarterChange(e.target.value));
+        document.getElementById('block3-quarter-select').addEventListener('change', (e) => handleQuarterChange(e.target.value));
+
+        document.getElementById('top10-months-radio-group').addEventListener('change', (e) => {
+          if (e.target && e.target.name === 'top10-months') {
+            stateTopMonths = Number(e.target.value) || 0;
+            loadReports(false);
+          }
+        });
+
+        document.getElementById('top10-scope-select').addEventListener('change', (e) => {
+          stateTopScope = e.target.value === 'all' ? 'all' : 'year';
+          loadReports(false);
+        });
+
+        document.getElementById('course-matrix-search').addEventListener('input', () => {
+          pageState.courses = 1;
+          if (reportCache) renderAllSections(reportCache);
+        });
+        document.getElementById('block3-search-input').addEventListener('input', () => {
+          pageState.teachers = 1;
+          if (reportCache) renderAllSections(reportCache);
+        });
+        document.getElementById('block3-student-search').addEventListener('input', () => {
+          pageState.students = 1;
+          if (reportCache) renderAllSections(reportCache);
+        });
+
+        document.getElementById('cashflow-exp-search').addEventListener('input', () => {
+          pageState.expenses = 1;
+          renderCashflowExpensesTable();
+        });
+        document.getElementById('cashflow-exp-year-filter').addEventListener('change', () => {
+          pageState.expenses = 1;
+          loadCashflowExpenses();
+        });
 
         document.getElementById('btn-export-reports').addEventListener('click', () => {
-          const params = new URLSearchParams();
-          const yearVal = document.getElementById('report-year-filter').value;
-          const quarterVal = document.getElementById('report-quarter-filter').value;
-          if (yearVal) params.set('year', yearVal);
-          if (quarterVal) params.set('quarter', quarterVal);
-          window.location.href = `/Admin/api/Reports/ExportCsv?${params.toString()}`;
-          showToast('Đang tải xuống tệp báo cáo Excel (.xlsx)...', 'info');
+          const qs = new URLSearchParams();
+          if (stateYear !== null) qs.set('year', String(stateYear));
+          qs.set('quarter', String(stateQuarter || 0));
+          if (stateTopMonths > 0) qs.set('topMonths', String(stateTopMonths));
+          if (stateTopScope) qs.set('topScope', stateTopScope);
+          window.location.href = `/Admin/api/Reports/ExportCsv?${qs.toString()}`;
         });
 
-        const handleOpenPdfReport = () => {
-          if (!lastReportData) {
+        document.getElementById('btn-print-report-pdf')?.addEventListener('click', () => {
+          if (!reportCache) {
             showToast('Dữ liệu báo cáo đang được tải, vui lòng đợi giây lát.', 'warning');
             return;
           }
           if (window.AdminPdfReport && typeof window.AdminPdfReport.openOperationalReport === 'function') {
-            window.AdminPdfReport.openOperationalReport(lastReportData);
+            window.AdminPdfReport.openOperationalReport(reportCache);
+          }
+        });
+
+        document.getElementById('btn-download-expense-template').addEventListener('click', () => {
+          window.location.href = '/Admin/api/Reports/Expenses/TemplateExcel';
+        });
+        document.getElementById('btn-cashflow-template-excel').addEventListener('click', () => {
+          window.location.href = '/Admin/api/Reports/Expenses/TemplateExcel';
+        });
+
+        const expExcelInput = document.getElementById('expense-excel-input');
+        const expImportBtn = document.getElementById('btn-import-expense-excel');
+        const triggerExpenseImport = () => {
+          expExcelInput.value = '';
+          expExcelInput.click();
+        };
+        expImportBtn.addEventListener('click', triggerExpenseImport);
+        document.getElementById('btn-cashflow-import-excel').addEventListener('click', triggerExpenseImport);
+
+        expExcelInput.addEventListener('change', async () => {
+          const file = expExcelInput.files && expExcelInput.files[0];
+          if (!file) return;
+          if (!file.name.toLowerCase().endsWith('.xlsx')) {
+            showToast('Vui lòng chọn tệp định dạng .xlsx.', 'error');
+            expExcelInput.value = '';
+            return;
+          }
+          const origLabel = expImportBtn.textContent;
+          expImportBtn.disabled = true;
+          expImportBtn.textContent = 'Đang nhập...';
+          try {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetchJson('/Admin/api/Reports/Expenses/ImportExcel', {
+              method: 'POST',
+              body: fd
+            });
+            showToast(res.message || `Đã nhập ${res.importedCount ?? 0} khoản chi.`);
+            if (Array.isArray(res.errors) && res.errors.length > 0) {
+              showExpenseFormError(res.errors.slice(0, 3).join(' | '));
+            } else {
+              showExpenseFormError('');
+            }
+            const jobs = [loadReports(false), loadCashflowExpenses()];
+            if (document.getElementById('modal-manage-expenses')?.classList.contains('open')) {
+              jobs.push(loadExpensesModalList());
+            }
+            await Promise.all(jobs);
+          } catch (err) {
+            showExpenseFormError(err.message);
+            showToast(err.message, 'error');
+          } finally {
+            expExcelInput.value = '';
+            expImportBtn.disabled = false;
+            expImportBtn.textContent = origLabel;
+          }
+        });
+
+        // Mở Modal Khoản chi
+        document.getElementById('btn-header-manage-expenses').addEventListener('click', openExpensesModal);
+        document.getElementById('btn-card1-manage-expenses').addEventListener('click', openExpensesModal);
+        document.getElementById('btn-cashflow-add-expense').addEventListener('click', openExpensesModal);
+
+        // Nút 3 chấm [...] chọn Giảng viên
+        const openTeacherPicker = async () => {
+          try {
+            await ensureExpenseRefsLoaded();
+            document.getElementById('lookup-exp-teacher-search').value = '';
+            renderTeacherLookupList('');
+            openModalById('modal-lookup-exp-teacher');
+          } catch (err) {
+            showToast(err.message, 'error');
           }
         };
-        document.getElementById('btn-print-report-pdf')?.addEventListener('click', handleOpenPdfReport);
-        document.getElementById('btn-print-report-pdf-menu')?.addEventListener('click', handleOpenPdfReport);
+        document.getElementById('btn-lookup-exp-teacher').addEventListener('click', openTeacherPicker);
+        document.getElementById('exp-teacher-display').addEventListener('click', openTeacherPicker);
 
-        ['rep-courses-tbody', 'rep-subjects-tbody', 'rep-teachers-tbody'].forEach(id => {
-          document.getElementById(id).addEventListener('click', (e) => {
-            if (e.target.closest('[data-retry-load]')) loadReports(true);
-          });
+        document.getElementById('lookup-exp-teacher-search').addEventListener('input', (e) => {
+          renderTeacherLookupList(e.target.value);
+        });
+
+        document.getElementById('lookup-exp-teacher-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-exp-teacher]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-pick-exp-teacher');
+          const name = btn.getAttribute('data-pick-exp-teacher-name') || '';
+          document.getElementById('exp-teacher-id').value = id;
+          document.getElementById('exp-teacher-display').value = name;
+          document.getElementById('btn-clear-exp-teacher').style.display = 'inline-flex';
+
+          const titleEl = document.getElementById('exp-title');
+          const catEl = document.getElementById('exp-category');
+          if (titleEl && !titleEl.value.trim() && catEl?.value === 'teacher_salary') {
+            titleEl.value = `Thanh toán lương hợp đồng giảng dạy - ${name}`;
+          }
+          closeModalById('modal-lookup-exp-teacher');
+        });
+
+        document.getElementById('btn-clear-exp-teacher').addEventListener('click', () => {
+          document.getElementById('exp-teacher-id').value = '';
+          document.getElementById('exp-teacher-display').value = '';
+          document.getElementById('btn-clear-exp-teacher').style.display = 'none';
+        });
+
+        // Nút 3 chấm [...] chọn Phòng học
+        const openClassroomPicker = async () => {
+          try {
+            await ensureExpenseRefsLoaded();
+            document.getElementById('lookup-exp-classroom-search').value = '';
+            renderClassroomLookupList('');
+            openModalById('modal-lookup-exp-classroom');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        };
+        document.getElementById('btn-lookup-exp-classroom').addEventListener('click', openClassroomPicker);
+        document.getElementById('exp-classroom-display').addEventListener('click', openClassroomPicker);
+
+        document.getElementById('lookup-exp-classroom-search').addEventListener('input', (e) => {
+          renderClassroomLookupList(e.target.value);
+        });
+
+        document.getElementById('lookup-exp-classroom-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-exp-room]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-pick-exp-room');
+          const name = btn.getAttribute('data-pick-exp-room-name') || '';
+          document.getElementById('exp-classroom-id').value = id;
+          document.getElementById('exp-classroom-display').value = name;
+          document.getElementById('btn-clear-exp-classroom').style.display = 'inline-flex';
+
+          const titleEl = document.getElementById('exp-title');
+          const catEl = document.getElementById('exp-category');
+          if (titleEl && !titleEl.value.trim() && (catEl?.value === 'facility' || catEl?.value === 'equipment')) {
+            titleEl.value = `Chi phí vận hành & thiết bị - ${name}`;
+          }
+          closeModalById('modal-lookup-exp-classroom');
+        });
+
+        document.getElementById('btn-clear-exp-classroom').addEventListener('click', () => {
+          document.getElementById('exp-classroom-id').value = '';
+          document.getElementById('exp-classroom-display').value = '';
+          document.getElementById('btn-clear-exp-classroom').style.display = 'none';
+        });
+
+        // Đóng submodal tra cứu
+        document.querySelectorAll('[data-close-submodal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModalById(btn.getAttribute('data-close-submodal')));
+        });
+        ['modal-lookup-exp-teacher', 'modal-lookup-exp-classroom'].forEach(mid => {
+          const m = document.getElementById(mid);
+          if (m) {
+            m.addEventListener('click', (e) => {
+              if (e.target === m) closeModalById(mid);
+            });
+          }
+        });
+
+        // Lọc năm trong Modal Khoản chi
+        document.getElementById('exp-filter-year').addEventListener('change', loadExpensesModalList);
+
+        // Submit tạo Khoản chi mới
+        document.getElementById('form-create-expense').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          showExpenseFormError('');
+
+          const title = document.getElementById('exp-title').value.trim();
+          const amount = parseFloat(document.getElementById('exp-amount').value);
+          const expenseDate = document.getElementById('exp-date').value;
+          const category = document.getElementById('exp-category').value;
+          const teacherIdVal = document.getElementById('exp-teacher-id').value;
+          const classroomIdVal = document.getElementById('exp-classroom-id').value;
+          const note = document.getElementById('exp-note').value.trim();
+
+          if (!title) {
+            showExpenseFormError('Vui lòng nhập nội dung khoản chi.');
+            return;
+          }
+          if (!amount || amount <= 0) {
+            showExpenseFormError('Số tiền chi phải lớn hơn 0.');
+            return;
+          }
+
+          const submitBtn = document.getElementById('btn-submit-expense');
+          submitBtn.disabled = true;
+          try {
+            const payload = {
+              category,
+              title,
+              amount,
+              expenseDate,
+              teacherId: teacherIdVal ? Number(teacherIdVal) : null,
+              classroomId: classroomIdVal ? Number(classroomIdVal) : null,
+              note
+            };
+            const res = await fetchJson('/Admin/api/Reports/Expenses/Create', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            showToast(res.message || 'Đã lưu khoản chi mới.');
+            document.getElementById('exp-title').value = '';
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('exp-note').value = '';
+            document.getElementById('exp-teacher-id').value = '';
+            document.getElementById('exp-teacher-display').value = '';
+            document.getElementById('btn-clear-exp-teacher').style.display = 'none';
+            document.getElementById('exp-classroom-id').value = '';
+            document.getElementById('exp-classroom-display').value = '';
+            document.getElementById('btn-clear-exp-classroom').style.display = 'none';
+
+            pageState.expenses = 1;
+            await Promise.all([loadExpensesModalList(), loadReports(false), loadCashflowExpenses()]);
+          } catch (err) {
+            showExpenseFormError(err.message);
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+
+        // Xóa Khoản chi (dùng chung cho bảng Modal và bảng Phần phụ)
+        document.getElementById('expenses-list-tbody').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-expense]');
+          if (delBtn) handleDeleteExpenseClick(delBtn);
+        });
+        document.getElementById('cashflow-expenses-tbody').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-expense]');
+          if (delBtn) handleDeleteExpenseClick(delBtn);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            hideHoverPopoverImmediate();
+            if (document.getElementById('modal-lookup-exp-teacher')?.classList.contains('open')) {
+              closeModalById('modal-lookup-exp-teacher');
+            } else if (document.getElementById('modal-lookup-exp-classroom')?.classList.contains('open')) {
+              closeModalById('modal-lookup-exp-classroom');
+            } else if (document.getElementById('modal-manage-expenses')?.classList.contains('open')) {
+              closeModalById('modal-manage-expenses');
+            }
+          }
         });
       });
     })();

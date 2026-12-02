@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Hosting;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace CNPM_EnglishLearning.Data
@@ -17,6 +19,7 @@ namespace CNPM_EnglishLearning.Data
         private readonly RequestDelegate _next;
         private readonly string _contentRoot;
         private readonly Dictionary<string, string> _viewMap = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<string, (DateTime LastWriteUtc, string ETag, byte[] Bytes)> _htmlCache = new(StringComparer.OrdinalIgnoreCase);
 
         public HtmlRouteMiddleware(RequestDelegate next, IWebHostEnvironment env)
         {
@@ -130,8 +133,42 @@ namespace CNPM_EnglishLearning.Data
             {
                 if (File.Exists(filePath))
                 {
+                    var lastWriteUtc = File.GetLastWriteTimeUtc(filePath);
+                    if (!_htmlCache.TryGetValue(filePath, out var cached) || cached.LastWriteUtc != lastWriteUtc)
+                    {
+                        var bytes = await File.ReadAllBytesAsync(filePath, context.RequestAborted);
+                        var etag = $"\"{lastWriteUtc.Ticks:x}-{bytes.Length:x}\"";
+                        cached = (lastWriteUtc, etag, bytes);
+                        _htmlCache[filePath] = cached;
+                    }
+
+                    var isNoStorePage =
+                        cleanPath.Equals("/login.html", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/login", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.StartsWith("/Account/", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/logout", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.StartsWith("/Teacher", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.StartsWith("/Areas/Teacher", StringComparison.OrdinalIgnoreCase)
+                        || filePath.EndsWith($"{Path.DirectorySeparatorChar}login.html", StringComparison.OrdinalIgnoreCase)
+                        || filePath.Contains($"{Path.DirectorySeparatorChar}Teacher{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase);
+
+                    if (!isNoStorePage)
+                    {
+                        context.Response.Headers.ETag = cached.ETag;
+                        var ifNoneMatch = context.Request.Headers.IfNoneMatch;
+                        if (ifNoneMatch.Count > 0 && ifNoneMatch.Any(tag =>
+                            tag is not null && (
+                                string.Equals(tag.Trim(), cached.ETag, StringComparison.Ordinal)
+                                || string.Equals(tag.Trim(), "W/" + cached.ETag, StringComparison.Ordinal))))
+                        {
+                            context.Response.StatusCode = StatusCodes.Status304NotModified;
+                            return;
+                        }
+                    }
+
                     context.Response.ContentType = "text/html; charset=utf-8";
-                    await context.Response.SendFileAsync(filePath);
+                    context.Response.ContentLength = cached.Bytes.Length;
+                    await context.Response.Body.WriteAsync(cached.Bytes, context.RequestAborted);
                     return;
                 }
             }

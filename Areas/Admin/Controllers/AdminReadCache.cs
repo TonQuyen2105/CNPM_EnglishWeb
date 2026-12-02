@@ -5,13 +5,13 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
     public sealed record CachedJsonResponse(byte[] Body, string ContentType);
 
     /// <summary>
-    /// Bộ nhớ đệm ngắn hạn (60 giây) tự động vô hiệu hóa tức thì qua bộ đếm phiên bản (_version)
+    /// Bộ nhớ đệm ngắn hạn (120 giây) tự động vô hiệu hóa tức thì qua bộ đếm phiên bản (_version)
     /// ngay khi có bất kỳ thao tác ghi dữ liệu thành công nào trên hệ thống.
     /// </summary>
     public static class AdminReadCache
     {
         private static long _version = 1;
-        public static readonly TimeSpan DefaultTtl = TimeSpan.FromSeconds(60);
+        public static readonly TimeSpan DefaultTtl = TimeSpan.FromSeconds(120);
 
         public static long CurrentVersion => Interlocked.Read(ref _version);
 

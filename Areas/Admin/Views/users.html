@@ -12,8 +12,10 @@
   <link rel="stylesheet" href="../../../wwwroot/css/components.css?v=20261124c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261130b">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
 
   <style>
     .user-profile-trigger {
@@ -94,7 +96,7 @@
           <div class="nav-group-items">
           <a href="/Admin/enrollments.html" class="nav-item">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg></span>
-            <span>Học viên</span>
+            <span>Hóa đơn &amp; HV</span>
           </a>
           <a href="/Admin/teachers.html" class="nav-item">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></span>
@@ -164,7 +166,7 @@
               <div class="avatar avatar-sm" data-admin-avatar>AD</div>
               <div style="text-align: left; line-height: 1.25;" class="d-none d-md-block">
                 <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);" data-admin-name>Quản trị viên</div>
-                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email></div>
               </div>
               <span style="color: var(--text-muted); margin-left: 2px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -176,7 +178,7 @@
             <div class="dropdown-menu" id="avatar-dropdown-menu" style="min-width: 210px; right: 0;">
               <div style="padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--border-color);">
                 <div style="font-weight: 600; font-size: 0.84rem; color: var(--text-primary);" data-admin-dropdown-name>Quản trị viên</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email></div>
                 <span class="badge badge-primary" style="margin-top: 6px;">Super Admin</span>
               </div>
               <a href="/Admin/users.html" class="dropdown-item">
@@ -334,7 +336,7 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261130a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -511,7 +513,7 @@
         document.getElementById('user-id').value = '';
         document.getElementById('user-fullname').value = '';
         document.getElementById('user-email').value = '';
-        document.getElementById('user-password').value = '123456';
+        document.getElementById('user-password').value = '';
         document.getElementById('user-password').required = true;
         document.getElementById('user-password').placeholder = 'Tối thiểu 6 ký tự';
         document.getElementById('user-password-label').innerHTML = 'Mật khẩu ban đầu <span class="required" style="color:red;">*</span>';

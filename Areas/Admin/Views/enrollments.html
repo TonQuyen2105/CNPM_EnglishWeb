@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Học viên &amp; Đăng ký - EnglishAdmin</title>
-  
+  <title>Hóa đơn &amp; Ghi danh Học viên - EnglishAdmin</title>
+
   <!-- CSS Design System -->
   <link rel="stylesheet" href="../../../wwwroot/css/tokens.css?v=20261124c">
   <link rel="stylesheet" href="../../../wwwroot/css/base.css?v=20261124c">
@@ -12,8 +12,10 @@
   <link rel="stylesheet" href="../../../wwwroot/css/components.css?v=20261124c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261130b">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
 
   <style>
     .user-profile-trigger {
@@ -25,129 +27,117 @@
       background-color: var(--neutral-100); border-color: var(--border-color);
     }
 
-    /* Filter Card UI */
-    .filter-card {
-      padding: 0.875rem 1.25rem;
-      margin-bottom: 1.25rem;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: #FFFFFF;
-    }
-    .filter-grid {
+    /* Bố cục Main - Sub (Trái ~46% / Phải ~54%) */
+    .main-sub-workspace {
       display: grid;
-      grid-template-columns: minmax(240px, 2fr) minmax(170px, 1.2fr) minmax(160px, 1fr) minmax(170px, 1.1fr) auto;
-      gap: 0.75rem;
-      align-items: center;
+      grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+      gap: 1.125rem;
+      align-items: start;
     }
-    .filter-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-    .filter-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.01em;
-    }
-    .filter-card .form-control {
-      height: 38px;
-      font-size: 0.875rem;
-    }
-    .filter-actions {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-    .filter-actions .btn {
-      height: 38px;
-      padding: 0 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    @media (max-width: 1180px) {
-      .filter-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .filter-field-search {
-        grid-column: 1 / -1;
-      }
-      .filter-actions {
-        grid-column: 1 / -1;
-        justify-content: flex-end;
-      }
-    }
-    @media (max-width: 640px) {
-      .filter-grid {
+    @media (max-width: 1120px) {
+      .main-sub-workspace {
         grid-template-columns: 1fr;
-      }
-      .filter-actions {
-        justify-content: stretch;
-      }
-      .filter-actions .btn {
-        flex: 1;
-        justify-content: center;
       }
     }
 
-    /* Danh sách dạng hàng ngang gọn gàng (1 hàng / học viên) */
-    #enrollments-cards-container {
-      display: flex;
-      flex-direction: column;
-      gap: 0.625rem;
+    .ms-panel-card {
+      padding: 1.125rem 1.25rem;
     }
-    .enrollment-row-card {
-      padding: 0.75rem 1.125rem;
-      border-radius: 10px;
+    .ms-section-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.875rem;
+      border-bottom: 1px solid var(--border-color);
     }
-    .enr-row-student {
-      min-width: 210px;
-      max-width: 250px;
-      flex: 1.2;
+    .ms-section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
     }
-    .enr-row-class {
-      min-width: 200px;
-      flex: 1.4;
-    }
-    .enr-row-fee {
-      min-width: 145px;
-      flex: 0.9;
-      text-align: right;
-    }
-    .enr-row-status {
-      min-width: 140px;
-      flex: 0.8;
+
+    /* Cụm ô nhập kèm nút 3 chấm [...] */
+    .lookup-input-group {
       display: flex;
-      justify-content: center;
-    }
-    .enr-row-actions {
-      display: inline-flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
     }
-    @media (max-width: 1100px) {
-      .enrollment-row-card {
-        flex-wrap: wrap;
-        gap: 0.75rem;
-      }
-      .enr-row-fee {
-        text-align: left;
-      }
-      .enr-row-status {
-        justify-content: flex-start;
-      }
-      .enr-row-actions {
-        margin-left: auto;
-      }
+    .lookup-input-group .form-control[readonly] {
+      background-color: #F8FAFC;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-dots-lookup {
+      width: 40px;
+      height: 38px;
+      padding: 0;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      border: 1px solid #93C5FD;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .btn-dots-lookup:hover:not(:disabled) {
+      background: #2563EB;
+      border-color: #2563EB;
+      color: #FFFFFF;
+    }
+
+    /* Dòng Hóa đơn đang chọn ở bảng Main */
+    #invoices-main-tbody tr {
+      cursor: pointer;
+    }
+    #invoices-main-tbody tr.is-selected-invoice {
+      background-color: #EFF6FF !important;
+      box-shadow: inset 3px 0 0 #2563EB;
+    }
+    #invoices-main-tbody tr.is-selected-invoice td {
+      color: #1E3A8A;
+    }
+
+    .sub-add-bar {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      margin-bottom: 0.875rem;
+    }
+    .sub-qty-input {
+      width: 68px !important;
+      height: 32px !important;
+      padding: 0 6px !important;
+      text-align: center;
+      font-weight: 700;
+    }
+    .sub-summary-footer {
+      margin-top: 0.875rem;
+      padding: 0.875rem 1.125rem;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    #modal-lookup-student .modal-dialog,
+    #modal-lookup-class .modal-dialog {
+      max-width: 860px;
+      width: 95%;
     }
   </style>
 </head>
@@ -156,7 +146,7 @@
     <!-- Mobile Backdrop -->
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <!-- Sidebar Trắng Hiện Đại -->
+    <!-- Sidebar -->
     <aside class="app-sidebar" id="app-sidebar" style="background-color: #FFFFFF;">
       <div class="sidebar-header">
         <a href="/Admin/dashboard.html" class="brand-logo" style="text-decoration: none;">
@@ -219,7 +209,7 @@
           <div class="nav-group-items">
           <a href="/Admin/enrollments.html" class="nav-item active">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg></span>
-            <span>Học viên</span>
+            <span>Hóa đơn &amp; HV</span>
           </a>
           <a href="/Admin/teachers.html" class="nav-item">
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></span>
@@ -278,7 +268,7 @@
           <div class="breadcrumb" style="font-size: 0.875rem;">
             <span>Quản trị hệ thống</span>
             <span style="color: var(--text-muted); margin: 0 6px;">/</span>
-            <span style="font-weight: 600; color: var(--text-primary);">Học viên &amp; Đăng ký</span>
+            <span style="font-weight: 600; color: var(--text-primary);">Hóa đơn &amp; Ghi danh Học viên</span>
           </div>
         </div>
 
@@ -289,7 +279,7 @@
               <div class="avatar avatar-sm" data-admin-avatar>AD</div>
               <div style="text-align: left; line-height: 1.25;" class="d-none d-md-block">
                 <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);" data-admin-name>Quản trị viên</div>
-                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);" data-admin-email></div>
               </div>
               <span style="color: var(--text-muted); margin-left: 2px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -301,7 +291,7 @@
             <div class="dropdown-menu" id="avatar-dropdown-menu" style="min-width: 210px; right: 0;">
               <div style="padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--border-color);">
                 <div style="font-weight: 600; font-size: 0.84rem; color: var(--text-primary);" data-admin-dropdown-name>Quản trị viên</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email>admin@englishlearning.example</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 1px;" data-admin-dropdown-email></div>
                 <span class="badge badge-primary" style="margin-top: 6px;">Super Admin</span>
               </div>
               <a href="/Admin/users.html" class="dropdown-item">
@@ -318,227 +308,337 @@
 
       <!-- Vùng Nội Dung Chính -->
       <main class="page-container" id="app-main-content">
-        
+
         <div class="page-header" style="flex-wrap: wrap; gap: 0.75rem;">
           <div>
-            <h1 class="page-header-title">Quản lý ghi danh &amp; thanh toán học phí</h1>
+            <h1 class="page-header-title">Quản lý Hóa đơn &amp; Ghi danh (Main – Sub)</h1>
+            <p class="page-header-subtitle" style="margin: 0;">Lập hóa đơn nhiều lớp học, tra cứu nhanh qua nút [...] và cập nhật số lượng trực tiếp trên từng dòng</p>
           </div>
           <div class="page-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn btn-secondary" id="btn-export-enrollments-csv">Xuất Excel</button>
-            <button type="button" class="btn btn-primary" id="btn-print-enrollments-pdf">
+            <button type="button" class="btn btn-secondary" id="btn-print-enrollments-pdf">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: -2px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
               In / Xuất báo cáo PDF
             </button>
+            <button type="button" class="btn btn-primary" id="btn-new-invoice-top">+ Hóa đơn mới</button>
           </div>
         </div>
 
-        <!-- Thống kê học phí & thanh toán -->
-        <div class="grid grid-cols-4 gap-4" style="margin-bottom: 1.25rem;">
+        <!-- Hàng KPI gọn trên đầu -->
+        <div class="grid grid-cols-4 gap-4" style="margin-bottom: 1.125rem;">
           <div class="stat-card">
             <div class="stat-info">
-              <span class="stat-label">Học viên đã đóng học phí</span>
-              <span class="stat-value text-success" id="kpi-paid-students">--</span>
-              <span class="stat-change" id="kpi-paid-enrollments-sub">-- lượt ghi danh</span>
+              <span class="stat-label">Tổng số hóa đơn</span>
+              <span class="stat-value" id="kpi-total-invoices">--</span>
+              <span class="stat-change text-success" id="kpi-completed-invoices-sub">-- hoàn tất</span>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-info">
               <span class="stat-label">Tổng học phí đã thu</span>
               <span class="stat-value text-primary" id="kpi-collected-amount">--</span>
-              <span class="stat-change" id="kpi-paid-tx-sub">-- giao dịch hoàn tất</span>
+              <span class="stat-change" id="kpi-paid-students-sub">-- học viên đã đóng</span>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-info">
-              <span class="stat-label">Giao dịch chờ thanh toán</span>
-              <span class="stat-value" style="color: var(--warning-main, #D97706);" id="kpi-pending-payments">--</span>
-              <span class="stat-change">Trạng thái pending</span>
+              <span class="stat-label">Chờ thanh toán</span>
+              <span class="stat-value" style="color: var(--warning-main, #D97706);" id="kpi-pending-invoices">--</span>
+              <span class="stat-change">Hóa đơn pending</span>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-info">
-              <span class="stat-label">Chưa đóng học phí</span>
-              <span class="stat-value" style="color: var(--danger-main, #DC2626);" id="kpi-unpaid-enrollments">--</span>
-              <span class="stat-change">Ghi danh active/completed</span>
+              <span class="stat-label">Đã hủy / Hoàn tiền</span>
+              <span class="stat-value" style="color: var(--danger-main, #DC2626);" id="kpi-refunded-invoices">--</span>
+              <span class="stat-change">Đã hoàn trả chỗ trống</span>
             </div>
           </div>
         </div>
 
-        <!-- Chia tab khu vực xem: Tất cả ghi danh vs Học viên đã đóng học phí + Chuyển chế độ xem -->
-        <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-            <button type="button" class="btn btn-primary" id="tab-all-enrollments" data-view-tab="all">
-              Tất cả ghi danh
-            </button>
-            <button type="button" class="btn btn-secondary" id="tab-paid-students" data-view-tab="paid">
-              Học viên đã đóng học phí (<span id="tab-paid-count">0</span>)
-            </button>
-            <button type="button" class="btn btn-secondary" id="tab-unpaid-students" data-view-tab="unpaid">
-              Chưa đóng học phí (<span id="tab-unpaid-count">0</span>)
-            </button>
-          </div>
+        <!-- Không gian làm việc 2 cột MAIN (~46%) - SUB (~54%) -->
+        <div class="main-sub-workspace">
 
-          <!-- Nút chuyển chế độ xem: Thẻ Card / Bảng -->
-          <div style="display: inline-flex; gap: 4px; background: var(--neutral-100, #F1F5F9); padding: 3px; border-radius: 8px; border: 1px solid var(--border-color);">
-            <button type="button" class="btn btn-sm btn-primary" id="btn-view-cards" title="Xem danh sách dạng Thẻ ngang 1 hàng" style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; font-size: 0.8125rem;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"></rect><rect x="3" y="10" width="18" height="4" rx="1"></rect><rect x="3" y="16" width="18" height="4" rx="1"></rect></svg>
-              Dạng thẻ (1 hàng)
-            </button>
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-view-table" title="Xem danh sách dạng Bảng" style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; font-size: 0.8125rem;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-              Dạng bảng
-            </button>
-          </div>
-        </div>
+          <!-- ==================== CỘT TRÁI: MAIN (QUẢN LÝ HÓA ĐƠN) ==================== -->
+          <div style="display: flex; flex-direction: column; gap: 1rem; min-width: 0;">
 
-        <!-- Thanh tìm kiếm & lọc -->
-        <div class="card filter-card">
-          <div class="filter-grid">
-            <div class="filter-field filter-field-search">
-              <div class="input-with-icon" style="width: 100%;">
-                <span class="input-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                </span>
-                <input type="text" id="enrollments-search-input" class="form-control" placeholder="Tên học viên, email, mã lớp hoặc môn học...">
+            <!-- Form Main Hóa đơn -->
+            <div class="card ms-panel-card">
+              <div class="ms-section-head">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <h2 class="ms-section-title">Thông tin Hóa đơn (Main)</h2>
+                  <span class="badge badge-primary" id="inv-mode-badge">Đang lập hóa đơn mới</span>
+                </div>
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--primary-700, #1D4ED8);" id="inv-code-display">Mã: Tự động sinh</span>
+              </div>
+
+              <div id="inv-form-error" style="display: none; padding: 0.65rem 0.875rem; border-radius: 8px; background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); font-size: 0.8125rem; margin-bottom: 0.875rem;"></div>
+
+              <input type="hidden" id="inv-active-key" value="">
+              <input type="hidden" id="inv-student-id" value="">
+
+              <div class="form-group" style="margin-bottom: 0.75rem;">
+                <label class="form-label" for="inv-student-display">Học viên đăng ký <span class="required">*</span></label>
+                <div class="lookup-input-group">
+                  <input type="text" id="inv-student-display" class="form-control" readonly placeholder="Bấm nút [...] bên phải để tìm &amp; chọn học viên...">
+                  <button type="button" class="btn-dots-lookup" id="btn-lookup-student" title="Mở hộp thoại tìm kiếm Học viên (Tên, Email, SĐT)">...</button>
+                </div>
+                <div id="inv-student-meta" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Chưa chọn học viên</div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4" style="margin-bottom: 0.875rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="inv-payment-method">Phương thức thanh toán</label>
+                  <select id="inv-payment-method" class="form-control">
+                    <option value="bank_transfer">Chuyển khoản ngân hàng</option>
+                    <option value="cash">Tiền mặt tại quầy</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="inv-note">Ghi chú hóa đơn</label>
+                  <input type="text" id="inv-note" class="form-control" maxlength="300" placeholder="VD: Thu học phí đợt 1...">
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+                <button type="button" class="btn btn-secondary" id="btn-reset-new-invoice">+ Hóa đơn mới</button>
+                <div style="display: inline-flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-secondary" id="btn-export-invoice-pdf" style="display: none;">Xuất Hóa đơn PDF</button>
+                  <button type="button" class="btn btn-danger-soft" id="btn-cancel-invoice" style="display: none;">Hủy / Hoàn tiền</button>
+                  <button type="button" class="btn btn-primary" id="btn-save-invoice">Lưu hóa đơn</button>
+                </div>
               </div>
             </div>
 
-            <div class="filter-field">
-              <select id="enrollments-class-filter" class="form-control">
-                <option value="0">Tất cả lớp học</option>
-              </select>
+            <!-- Bảng Danh sách Hóa đơn (Main List) -->
+            <div class="card ms-panel-card">
+              <div class="ms-section-head">
+                <h2 class="ms-section-title">Danh sách Hóa đơn</h2>
+                <span style="font-size: 0.76rem; color: var(--text-muted);" id="inv-list-count-label">0 hóa đơn</span>
+              </div>
+
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.65rem;">
+                <div class="input-with-icon" style="flex: 1 1 165px; min-width: 150px;">
+                  <span class="input-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  </span>
+                  <input type="text" id="inv-search-input" class="form-control" placeholder="Tìm mã HĐ, tên HV, email, SĐT, mã lớp...">
+                </div>
+                <select id="inv-status-filter" class="form-control" style="width: 148px; flex: 0 0 auto;">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="completed">Đã thanh toán</option>
+                  <option value="pending">Chờ thanh toán</option>
+                  <option value="refunded">Đã hoàn tiền</option>
+                </select>
+                <button type="button" class="btn btn-secondary" id="btn-toggle-inv-adv-filter" style="padding: 0 10px; white-space: nowrap;">Tìm nâng cao</button>
+                <button type="button" class="btn btn-secondary" id="btn-reset-inv-filter" style="padding: 0 10px; white-space: nowrap;">Đặt lại</button>
+              </div>
+
+              <!-- Khay Tìm kiếm nâng cao Hóa đơn -->
+              <div id="inv-adv-filter-tray" style="display: none; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px; padding: 0.7rem 0.8rem; margin-bottom: 0.75rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.55rem;">
+                  <div>
+                    <label class="form-label" for="inv-method-filter" style="font-size: 0.73rem; margin-bottom: 3px;">Phương thức TT</label>
+                    <select id="inv-method-filter" class="form-control" style="height: 34px; font-size: 0.8rem;">
+                      <option value="all">Tất cả PT</option>
+                      <option value="bank_transfer">Chuyển khoản</option>
+                      <option value="cash">Tiền mặt</option>
+                      <option value="vnpay">VNPay</option>
+                      <option value="momo">MoMo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="inv-from-date" style="font-size: 0.73rem; margin-bottom: 3px;">Từ ngày</label>
+                    <input type="date" id="inv-from-date" class="form-control" style="height: 34px; font-size: 0.8rem;">
+                  </div>
+                  <div>
+                    <label class="form-label" for="inv-to-date" style="font-size: 0.73rem; margin-bottom: 3px;">Đến ngày</label>
+                    <input type="date" id="inv-to-date" class="form-control" style="height: 34px; font-size: 0.8rem;">
+                  </div>
+                  <div>
+                    <label class="form-label" for="inv-min-amount" style="font-size: 0.73rem; margin-bottom: 3px;">Tổng tiền từ (₫)</label>
+                    <input type="number" id="inv-min-amount" class="form-control" min="0" step="100000" placeholder="0" style="height: 34px; font-size: 0.8rem;">
+                  </div>
+                  <div>
+                    <label class="form-label" for="inv-max-amount" style="font-size: 0.73rem; margin-bottom: 3px;">Tổng tiền đến (₫)</label>
+                    <input type="number" id="inv-max-amount" class="form-control" min="0" step="100000" placeholder="50.000.000" style="height: 34px; font-size: 0.8rem;">
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-container" style="max-height: 430px; overflow-y: auto;">
+                <table class="table" style="min-width: 500px;">
+                  <thead>
+                    <tr>
+                      <th>Mã HĐ &amp; Ngày</th>
+                      <th>Học viên</th>
+                      <th style="text-align: center;">Số lớp</th>
+                      <th class="text-right">Tổng tiền</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoices-main-tbody">
+                    <tr>
+                      <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải danh sách hóa đơn...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div class="filter-field">
-              <select id="enrollments-status-filter" class="form-control">
-                <option value="all">Tất cả trạng thái</option>
-                <option value="active">Đang học</option>
-                <option value="completed">Hoàn thành</option>
-                <option value="cancelled">Đã hủy</option>
-              </select>
+          </div>
+
+          <!-- ==================== CỘT PHẢI: SUB (CHI TIẾT CÁC DÒNG LỚP HỌC) ==================== -->
+          <div class="card ms-panel-card" style="min-width: 0;">
+            <div class="ms-section-head">
+              <div>
+                <h2 class="ms-section-title" id="sub-panel-title">Chi tiết các dòng Lớp học thuộc Hóa đơn (Sub)</h2>
+                <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;" id="sub-panel-subtitle">Chọn lớp học qua nút [...] và cập nhật số lượng trực tiếp trên từng dòng</div>
+              </div>
+              <span class="badge badge-neutral" id="sub-panel-badge">0 dòng</span>
             </div>
 
-            <div class="filter-field">
-              <select id="enrollments-payment-filter" class="form-control">
-                <option value="all">Tất cả thanh toán</option>
-                <option value="completed">Đã đóng học phí</option>
-                <option value="pending">Chờ thanh toán</option>
-                <option value="unpaid">Chưa đóng học phí</option>
-                <option value="failed">Thanh toán thất bại</option>
-                <option value="refunded">Đã hoàn tiền</option>
-              </select>
+            <!-- Thanh chọn thêm Lớp học (dùng nút 3 chấm [...]) -->
+            <div class="sub-add-bar" id="sub-add-bar">
+              <input type="hidden" id="sub-picked-class-id" value="">
+              <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+                <div style="flex: 1 1 250px; min-width: 200px;">
+                  <label class="form-label" for="sub-picked-class-display" style="margin-bottom: 4px; font-size: 0.78rem;">Chọn lớp học thêm vào hóa đơn</label>
+                  <div class="lookup-input-group">
+                    <input type="text" id="sub-picked-class-display" class="form-control" readonly placeholder="Bấm nút [...] để tìm &amp; chọn lớp đang mở...">
+                    <button type="button" class="btn-dots-lookup" id="btn-lookup-class" title="Mở hộp thoại tìm kiếm Lớp học (Mã lớp, Tên lớp, Môn học, Sĩ số trống)">...</button>
+                  </div>
+                </div>
+                <div style="width: 88px; flex: 0 0 auto;">
+                  <label class="form-label" for="sub-add-quantity" style="margin-bottom: 4px; font-size: 0.78rem;">Số lượng</label>
+                  <input type="number" id="sub-add-quantity" class="form-control" value="1" min="1" max="100" style="text-align: center; font-weight: 700;">
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-add-sub-item" style="flex: 0 0 auto;">+ Thêm lớp</button>
+              </div>
+              <div id="sub-picked-class-meta" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Bấm nút [...] để xem sĩ số hiện tại, số chỗ còn trống và đơn giá học phí của từng lớp.</div>
             </div>
 
-            <div class="filter-actions">
-              <button type="button" class="btn btn-secondary" id="btn-reset-enrollments-filter" title="Xóa toàn bộ bộ lọc">Đặt lại</button>
+            <!-- Bảng Sub các dòng chi tiết của Hóa đơn -->
+            <div class="table-container" style="max-height: 450px; overflow-y: auto;">
+              <table class="table" style="min-width: 610px;">
+                <thead>
+                  <tr>
+                    <th>Mã lớp &amp; Môn học</th>
+                    <th>Sĩ số lớp</th>
+                    <th class="text-right">Đơn giá</th>
+                    <th style="text-align: center;">Số lượng</th>
+                    <th class="text-right">Thành tiền</th>
+                    <th class="text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="invoice-sub-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem 1rem;">
+                      Chưa có dòng lớp học nào. Hãy bấm nút <strong>[...]</strong> ở trên để chọn lớp hoặc bấm vào một Hóa đơn ở cột bên trái.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Chân cột Sub: Tổng số lớp, Tổng số lượng, TỔNG TIỀN HÓA ĐƠN -->
+            <div class="sub-summary-footer">
+              <div style="display: inline-flex; gap: 1rem; align-items: center; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-secondary);">
+                <span>Tổng số lớp: <strong id="sub-summary-count" style="color: var(--text-primary);">0</strong></span>
+                <span>•</span>
+                <span>Tổng số lượng: <strong id="sub-summary-qty" style="color: var(--text-primary);">0</strong></span>
+              </div>
+              <div style="display: inline-flex; align-items: baseline; gap: 8px;">
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.03em;">TỔNG TIỀN HÓA ĐƠN:</span>
+                <strong id="sub-summary-total" style="font-size: 1.25rem; font-weight: 800; color: var(--primary-700, #1D4ED8);">0 ₫</strong>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Danh sách học viên đăng ký dạng Thẻ ngang 1 hàng (Mặc định) -->
-        <div id="enrollments-cards-container" style="margin-bottom: 1.25rem;">
-          <!-- Render động qua JavaScript -->
-        </div>
-
-        <!-- Danh sách học viên đăng ký dạng Bảng -->
-        <div class="card" id="enrollments-table-card" style="padding: 0; overflow: hidden; display: none;">
-          <div class="table-container">
-            <table class="table" style="min-width: 920px;">
-              <thead>
-                <tr>
-                  <th>Mã ĐK</th>
-                  <th>Học viên</th>
-                  <th>Lớp học</th>
-                  <th>Môn học</th>
-                  <th>Học phí</th>
-                  <th>Ngày ghi danh</th>
-                  <th>Trạng thái</th>
-                  <th class="text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="enrollments-tbody">
-                <tr>
-                  <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải danh sách ghi danh...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Thanh phân trang -->
-        <div id="enrollments-pagination" style="display: none; margin-top: 1.25rem; padding: 0.875rem 1.25rem; background: #fff; border: 1px solid var(--border-color); border-radius: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-          <div id="enrollments-page-info" style="font-size: 0.8125rem; color: var(--text-muted);">--</div>
-          <div id="enrollments-page-buttons" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
         </div>
 
       </main>
     </div>
   </div>
 
-  <!-- Modal Chi Tiết Thanh Toán Học Viên (Chỉ xem / Read-only) -->
-  <div class="modal-backdrop" id="modal-payment-detail">
+  <!-- ==================== MODAL 1: TÌM KIẾM & CHỌN HỌC VIÊN (NÚT 3 CHẤM [...]) ==================== -->
+  <div class="modal-backdrop" id="modal-lookup-student">
     <div class="modal-dialog modal-dialog-lg">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="pd-modal-title">Chi tiết thanh toán học phí</h3>
-          <div id="pd-modal-subtitle" style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">--</div>
+          <h3 class="modal-title">Tìm kiếm &amp; Chọn Học viên</h3>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Tìm tức thì theo Họ tên, Email hoặc Số điện thoại học viên</div>
         </div>
         <button type="button" class="modal-close" data-dismiss="modal">&times;</button>
       </div>
       <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
-        <div id="pd-loading" style="display: none; padding: 2rem; text-align: center; color: var(--text-muted);">
-          Đang tải chi tiết thanh toán của học viên...
+        <div class="input-with-icon" style="margin-bottom: 0.875rem;">
+          <span class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <input type="text" id="lookup-student-search" class="form-control" placeholder="Nhập tên học viên, email hoặc số điện thoại để lọc ngay...">
         </div>
-        <div id="pd-error" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); font-size: 0.875rem; margin-bottom: 1rem;"></div>
+        <div class="table-container" style="max-height: 390px; overflow-y: auto;">
+          <table class="table" style="min-width: 580px;">
+            <thead>
+              <tr>
+                <th>Mã HV</th>
+                <th>Họ tên học viên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th style="text-align: center;">Đang học</th>
+                <th class="text-right">Chọn</th>
+              </tr>
+            </thead>
+            <tbody id="lookup-student-tbody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải danh sách học viên...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
 
-        <div id="pd-content" style="display: none;">
-          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1.25rem;">
-            <div style="padding: 1rem; border-radius: 10px; background: var(--neutral-50); border: 1px solid var(--border-color);">
-              <div style="font-weight: 700; font-size: 0.875rem; margin-bottom: 0.625rem; color: var(--text-primary);">Thông tin học viên</div>
-              <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem;">
-                <div><span class="text-muted">Họ tên:</span> <strong id="pd-student-name">--</strong></div>
-                <div><span class="text-muted">Email:</span> <span id="pd-student-email">--</span></div>
-                <div><span class="text-muted">Trạng thái TK:</span> <span id="pd-student-active">--</span></div>
-                <div><span class="text-muted">Tổng đã đóng (tất cả lớp):</span> <strong style="color: var(--success-main, #059669);" id="pd-student-total-paid">0 ₫</strong></div>
-              </div>
-            </div>
-            <div style="padding: 1rem; border-radius: 10px; background: var(--neutral-50); border: 1px solid var(--border-color);">
-              <div style="font-weight: 700; font-size: 0.875rem; margin-bottom: 0.625rem; color: var(--text-primary);">Lớp học &amp; Ghi danh</div>
-              <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem;">
-                <div><span class="text-muted">Lớp học:</span> <strong id="pd-class-info">--</strong></div>
-                <div><span class="text-muted">Môn học:</span> <span id="pd-course-title">--</span></div>
-                <div><span class="text-muted">Học phí lớp:</span> <strong id="pd-tuition-fee">--</strong></div>
-                <div><span class="text-muted">Ghi danh:</span> <span id="pd-enrollment-status">--</span> <span class="text-muted" id="pd-enrolled-at"></span></div>
-              </div>
-            </div>
-          </div>
-
-          <div style="padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0.75rem; flex-wrap: wrap;">
-              <strong style="font-size: 0.9rem;">Chi tiết giao dịch hiện tại</strong>
-              <span id="pd-current-status-badge"></span>
-            </div>
-            <div id="pd-current-payment-box" style="font-size: 0.8125rem;"></div>
-          </div>
-
-          <div>
-            <div style="font-weight: 700; font-size: 0.875rem; margin-bottom: 0.5rem;">Lịch sử thanh toán học phí của học viên này</div>
-            <div class="table-container" style="border: 1px solid var(--border-color); border-radius: 8px;">
-              <table class="table" style="min-width: 640px;">
-                <thead>
-                  <tr>
-                    <th>Mã giao dịch</th>
-                    <th>Lớp / Môn học</th>
-                    <th>Số tiền</th>
-                    <th>Hình thức</th>
-                    <th>Trạng thái</th>
-                    <th>Thời gian</th>
-                  </tr>
-                </thead>
-                <tbody id="pd-history-tbody"></tbody>
-              </table>
-            </div>
-          </div>
+  <!-- ==================== MODAL 2: TÌM KIẾM & CHỌN LỚP HỌC (NÚT 3 CHẤM [...]) ==================== -->
+  <div class="modal-backdrop" id="modal-lookup-class">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Tìm kiếm &amp; Chọn Lớp học đang tuyển sinh</h3>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Hiển thị đầy đủ Mã lớp, Môn học, Lịch học, Sĩ số hiện tại / Số chỗ còn trống và Học phí</div>
+        </div>
+        <button type="button" class="modal-close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+        <div class="input-with-icon" style="margin-bottom: 0.875rem;">
+          <span class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <input type="text" id="lookup-class-search" class="form-control" placeholder="Nhập mã lớp, tên lớp hoặc tên môn học để lọc ngay...">
+        </div>
+        <div class="table-container" style="max-height: 410px; overflow-y: auto;">
+          <table class="table" style="min-width: 720px;">
+            <thead>
+              <tr>
+                <th>Mã lớp &amp; Tên lớp</th>
+                <th>Môn học &amp; GV</th>
+                <th>Phòng &amp; Lịch học</th>
+                <th>Sĩ số &amp; Chỗ trống</th>
+                <th class="text-right">Học phí</th>
+                <th class="text-right">Chọn</th>
+              </tr>
+            </thead>
+            <tbody id="lookup-class-tbody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Đang tải danh sách lớp học...</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
       <div class="modal-footer">
@@ -548,7 +648,7 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261130a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
   <script src="../../../wwwroot/js/admin-pdf-report.js?v=20261201a"></script>
   <script>
     (function () {
@@ -651,7 +751,7 @@
         if (modal) modal.classList.remove('open', 'show');
       }
 
-      function setBusy(btn, busy, busyText = 'Đang lưu...') {
+      function setBusy(btn, busy, busyText = 'Đang xử lý...') {
         if (!btn) return;
         if (busy) {
           btn.dataset.origText = btn.textContent;
@@ -663,7 +763,7 @@
         }
       }
 
-      function debounce(fn, wait = 300) {
+      function debounce(fn, wait = 260) {
         let timer = null;
         const debounced = (...args) => {
           clearTimeout(timer);
@@ -678,618 +778,737 @@
         return Array.from({ length: rows }, () => `<tr>${cell.repeat(cols)}</tr>`).join('');
       }
 
-      function skeletonCards(count = 6) {
-        return Array.from({ length: count }, () => `
-          <div class="card enrollment-row-card">
-            <div class="skeleton skeleton-text" style="width: 24%; margin: 0;"></div>
-            <div class="skeleton skeleton-text" style="width: 28%; margin: 0;"></div>
-            <div class="skeleton skeleton-text" style="width: 14%; margin: 0;"></div>
-            <div class="skeleton skeleton-text" style="width: 20%; margin: 0;"></div>
-          </div>
-        `).join('');
-      }
-
-      function stateRow(cols, title, text, tone = 'muted') {
-        const color = tone === 'danger' ? 'var(--danger-text)' : 'var(--text-primary)';
-        return `<tr><td colspan="${cols}"><div class="empty-state" style="padding: 2rem 1rem;">` +
-          `<div class="empty-state-title" style="color: ${color};">${escapeHtml(title)}</div>` +
-          `<div class="empty-state-text" style="margin-bottom: 0;">${escapeHtml(text)}</div>` +
-          '</div></td></tr>';
-      }
-
-      function errorRowWithRetry(cols, message) {
-        return `<tr><td colspan="${cols}"><div class="empty-state" style="padding: 2rem 1rem;">` +
-          '<div class="empty-state-title" style="color: var(--danger-text);">Không thể tải dữ liệu</div>' +
-          `<div class="empty-state-text">${escapeHtml(message)}</div>` +
-          '<button type="button" class="btn btn-sm btn-secondary" data-retry-load>Thử lại</button>' +
-          '</div></td></tr>';
-      }
-
-      const COLS = 8;
-      const PAGE_SIZE = 15;
-      let currentPage = 1;
-      let viewMode = 'cards'; // 'cards' | 'table'
-      let needLookups = true;
-      let hasLoadedOnce = false;
-      let loadController = null;
-      let paymentDetailController = null;
-      let isExportingCsv = false;
-      let activeViewTab = 'all';
-      const initialUrlParams = new URLSearchParams(window.location.search);
-      let pendingInitialClassId = initialUrlParams.get('classId') || '';
-
-      function syncViewModeUI() {
-        const cardsContainer = document.getElementById('enrollments-cards-container');
-        const tableCard = document.getElementById('enrollments-table-card');
-        const btnCards = document.getElementById('btn-view-cards');
-        const btnTable = document.getElementById('btn-view-table');
-
-        if (viewMode === 'cards') {
-          cardsContainer.style.display = 'flex';
-          tableCard.style.display = 'none';
-          btnCards.className = 'btn btn-sm btn-primary';
-          btnTable.className = 'btn btn-sm btn-secondary';
-        } else {
-          cardsContainer.style.display = 'none';
-          tableCard.style.display = 'block';
-          btnCards.className = 'btn btn-sm btn-secondary';
-          btnTable.className = 'btn btn-sm btn-primary';
-        }
-      }
-
-      function setModalBusy(id, busy) {
-        const modal = document.getElementById(id);
-        if (!modal) return;
-        if (busy) modal.dataset.busy = 'true';
-        else delete modal.dataset.busy;
-      }
-
-      function focusFirstField(modalId, preferredId) {
-        setTimeout(() => {
-          const target = (preferredId && document.getElementById(preferredId))
-            || document.querySelector(`#${modalId} input:not([type="hidden"]):not(:disabled), #${modalId} select:not(:disabled), #${modalId} textarea:not(:disabled)`);
-          if (target && typeof target.focus === 'function') target.focus();
-        }, 30);
-      }
-
-      function bindModalKeyboardAndGuard() {
-        document.addEventListener('keydown', (e) => {
-          if (e.key !== 'Escape') return;
-          const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open, .modal-backdrop.show'));
-          const topModal = openModals[openModals.length - 1];
-          if (!topModal || topModal.dataset.busy === 'true') return;
-          topModal.classList.remove('open', 'show');
-        });
-
-        document.addEventListener('click', (e) => {
-          const isBackdrop = e.target && e.target.classList && e.target.classList.contains('modal-backdrop');
-          const dismissBtn = !isBackdrop && e.target && e.target.closest
-            ? (e.target.closest('[data-dismiss="modal"]') || e.target.closest('.modal-close'))
-            : null;
-          if (!isBackdrop && !dismissBtn) return;
-          const modal = isBackdrop
-            ? e.target
-            : (dismissBtn.closest('.modal-backdrop') || document.querySelector('.modal-backdrop.open, .modal-backdrop.show'));
-          if (modal && modal.dataset.busy === 'true') {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        }, true);
-      }
-
-      function renderStatusBadge(status) {
-        switch ((status || '').toLowerCase()) {
-          case 'active':
-            return '<span class="badge badge-success">Đang học</span>';
-          case 'completed':
-            return '<span class="badge badge-primary">Hoàn thành</span>';
-          case 'cancelled':
-            return '<span class="badge badge-danger">Đã hủy</span>';
-          default:
-            return `<span class="badge badge-neutral">${escapeHtml(status)}</span>`;
-        }
-      }
-
-      function paymentMethodLabel(method) {
-        const methodMap = {
-          bank_transfer: 'Chuyển khoản ngân hàng',
-          vnpay: 'Cổng VNPAY',
-          momo: 'Ví MoMo',
-          cash: 'Tiền mặt'
-        };
-        return methodMap[(method || '').toLowerCase()] || method || '--';
-      }
-
-      function renderPaymentStatusBadge(status) {
+      function renderInvoiceStatusBadge(status) {
         switch ((status || '').toLowerCase()) {
           case 'completed':
-            return '<span class="badge badge-success">Đã đóng học phí</span>';
+            return '<span class="badge badge-success">Đã thanh toán</span>';
           case 'pending':
             return '<span class="badge badge-warning">Chờ thanh toán</span>';
-          case 'failed':
-            return '<span class="badge badge-danger">Thanh toán thất bại</span>';
           case 'refunded':
-            return '<span class="badge badge-neutral">Đã hoàn tiền</span>';
+            return '<span class="badge badge-danger">Đã hoàn tiền</span>';
           default:
-            return '<span class="badge badge-neutral">Chưa đóng học phí</span>';
+            return `<span class="badge badge-neutral">${escapeHtml(status || '--')}</span>`;
         }
       }
 
-      function renderPaymentBadge(paymentStatus, paymentMethod, transactionCode) {
-        const methodMap = {
-          bank_transfer: 'CK',
-          vnpay: 'VNPAY',
-          momo: 'MoMo',
-          cash: 'Tiền mặt'
-        };
-        const mLabel = methodMap[(paymentMethod || '').toLowerCase()] || '';
-        const suffix = mLabel ? ` • ${mLabel}` : '';
-        const codeHtml = transactionCode ? `<div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">${escapeHtml(transactionCode)}</div>` : '';
-        switch ((paymentStatus || '').toLowerCase()) {
-          case 'completed':
-            return `<div style="margin-top: 2px;"><span class="badge badge-success" style="font-size: 0.7rem;">Đã thu${escapeHtml(suffix)}</span>${codeHtml}</div>`;
-          case 'pending':
-            return `<div style="margin-top: 2px;"><span class="badge badge-warning" style="font-size: 0.7rem;">Chờ TT${escapeHtml(suffix)}</span>${codeHtml}</div>`;
-          case 'failed':
-            return `<div style="margin-top: 2px;"><span class="badge badge-danger" style="font-size: 0.7rem;">TT thất bại${escapeHtml(suffix)}</span>${codeHtml}</div>`;
-          case 'refunded':
-            return `<div style="margin-top: 2px;"><span class="badge badge-neutral" style="font-size: 0.7rem;">Đã hoàn tiền${escapeHtml(suffix)}</span>${codeHtml}</div>`;
-          default:
-            return '<div style="margin-top: 2px;"><span class="badge badge-neutral" style="font-size: 0.7rem;">Chưa có giao dịch</span></div>';
-        }
-      }
-
-      function renderPaymentStats(stats) {
-        if (!stats) return;
-        document.getElementById('kpi-paid-students').textContent = String(stats.totalPaidStudents ?? 0);
-        document.getElementById('kpi-paid-enrollments-sub').textContent = `${stats.totalPaidEnrollments ?? 0} lượt ghi danh`;
-        document.getElementById('kpi-collected-amount').textContent = formatCurrency(stats.totalCollectedAmount);
-        document.getElementById('kpi-paid-tx-sub').textContent = `${stats.totalPaidTransactions ?? 0} giao dịch hoàn tất`;
-        document.getElementById('kpi-pending-payments').textContent = String(stats.pendingPaymentCount ?? 0);
-        document.getElementById('kpi-unpaid-enrollments').textContent = String(stats.unpaidEnrollmentCount ?? 0);
-        document.getElementById('tab-paid-count').textContent = String(stats.totalPaidEnrollments ?? 0);
-        document.getElementById('tab-unpaid-count').textContent = String(stats.unpaidEnrollmentCount ?? 0);
-      }
-
-      function syncTabButtons() {
-        document.querySelectorAll('[data-view-tab]').forEach(btn => {
-          const isCurrent = btn.getAttribute('data-view-tab') === activeViewTab;
-          btn.className = isCurrent ? 'btn btn-primary' : 'btn btn-secondary';
-        });
-        const payFilter = document.getElementById('enrollments-payment-filter');
-        if (payFilter) {
-          payFilter.disabled = activeViewTab !== 'all';
-        }
-      }
-
-      function populateDropdowns(classes) {
-        const classFilterSelect = document.getElementById('enrollments-class-filter');
-        if (!classFilterSelect) return;
-
-        const cList = Array.isArray(classes) ? classes : [];
-        const prevFilterClass = classFilterSelect.value !== '0'
-          ? classFilterSelect.value
-          : (pendingInitialClassId || '0');
-
-        classFilterSelect.innerHTML = '<option value="0">Tất cả lớp học</option>' +
-          cList.map(c => {
-            const st = (c.status || '').toLowerCase();
-            const suffix = st === 'completed' ? ' (Đã kết thúc)' : (st === 'cancelled' ? ' (Đã hủy)' : '');
-            return `<option value="${c.id}">[${escapeHtml(c.classCode)}] ${escapeHtml(c.className)}${suffix}</option>`;
-          }).join('');
-
-        if (prevFilterClass && cList.some(c => String(c.id) === String(prevFilterClass))) {
-          classFilterSelect.value = String(prevFilterClass);
-        }
-        pendingInitialClassId = '';
-      }
-
-      function getSelectedClassId() {
-        const val = document.getElementById('enrollments-class-filter').value;
-        if (val && val !== '0') return val;
-        if (needLookups && pendingInitialClassId && pendingInitialClassId !== '0') return pendingInitialClassId;
-        return '';
-      }
-
-      function hasActiveFilter() {
-        return activeViewTab !== 'all' ||
-          !!document.getElementById('enrollments-search-input').value.trim() ||
-          !!getSelectedClassId() ||
-          document.getElementById('enrollments-status-filter').value !== 'all' ||
-          document.getElementById('enrollments-payment-filter').value !== 'all';
-      }
-
-      function renderPagination(pag) {
-        const wrap = document.getElementById('enrollments-pagination');
-        const info = document.getElementById('enrollments-page-info');
-        const btns = document.getElementById('enrollments-page-buttons');
-
-        if (!pag || !pag.totalItems || pag.totalItems === 0) {
-          wrap.style.display = 'none';
-          return;
-        }
-
-        wrap.style.display = 'flex';
-        const start = (pag.page - 1) * pag.pageSize + 1;
-        const end = Math.min(pag.page * pag.pageSize, pag.totalItems);
-        info.textContent = `Hiển thị ${start} - ${end} / ${pag.totalItems} lượt ghi danh (Trang ${pag.page}/${pag.totalPages})`;
-
-        let html = `<button type="button" class="btn btn-sm btn-secondary" data-page="${pag.page - 1}" ${pag.page <= 1 ? 'disabled' : ''}>← Trước</button>`;
-        for (let p = 1; p <= pag.totalPages; p++) {
-          if (p === 1 || p === pag.totalPages || Math.abs(p - pag.page) <= 1) {
-            html += `<button type="button" class="btn btn-sm ${p === pag.page ? 'btn-primary' : 'btn-secondary'}" data-page="${p}">${p}</button>`;
-          } else if (Math.abs(p - pag.page) === 2) {
-            html += '<span style="padding: 4px 6px; color: var(--text-muted);">...</span>';
-          }
-        }
-        html += `<button type="button" class="btn btn-sm btn-secondary" data-page="${pag.page + 1}" ${pag.page >= pag.totalPages ? 'disabled' : ''}>Sau →</button>`;
-        btns.innerHTML = html;
-      }
-
-      function buildFilterParams() {
-        const search = document.getElementById('enrollments-search-input').value.trim();
-        const status = document.getElementById('enrollments-status-filter').value;
-        const classId = getSelectedClassId();
-        const paymentStatus = activeViewTab === 'paid'
-          ? 'completed'
-          : (activeViewTab === 'unpaid' ? 'unpaid' : document.getElementById('enrollments-payment-filter').value);
-
-        const params = new URLSearchParams();
-        if (status && status !== 'all') params.set('status', status);
-        if (paymentStatus && paymentStatus !== 'all') params.set('paymentStatus', paymentStatus);
-        if (classId) params.set('classId', classId);
-        if (search) params.set('search', search);
-        return params;
-      }
-
-      function renderTuitionCellHtml(e) {
-        const isCancelled = e.status === 'cancelled' || e.classStatus === 'cancelled';
-        const payStatus = (e.paymentStatus || '').toLowerCase();
-        let amountHtml = '';
-        if (isCancelled) {
-          amountHtml = `<span class="text-muted" style="text-decoration: line-through;">${formatCurrency(e.price)}</span> <small class="text-muted">(0 ₫)</small>`;
-        } else if (payStatus === 'completed') {
-          const collected = e.paidAmount !== null && e.paidAmount !== undefined ? e.paidAmount : e.price;
-          amountHtml = `<strong style="color: var(--success-main, #059669); font-size: 0.875rem;">Đã thu: ${formatCurrency(collected)}</strong>`;
+      function showFormError(msg) {
+        const box = document.getElementById('inv-form-error');
+        if (!box) return;
+        if (msg) {
+          box.textContent = msg;
+          box.style.display = 'block';
         } else {
-          amountHtml = `<div style="font-weight: 600; font-size: 0.85rem; color: var(--text-primary);">Cần thu: ${formatCurrency(e.price)}</div>` +
-            `<div style="font-size: 0.72rem; color: var(--text-muted);">Đã thu: 0 ₫</div>`;
+          box.textContent = '';
+          box.style.display = 'none';
         }
-        return `<div>${amountHtml}</div><div>${renderPaymentBadge(e.paymentStatus, e.paymentMethod, e.transactionCode)}</div>`;
       }
 
-      function renderEnrollmentCards(items) {
-        const container = document.getElementById('enrollments-cards-container');
-        if (!items || items.length === 0) {
-          if (hasActiveFilter()) {
-            container.innerHTML = `<div class="card"><div class="empty-state" style="padding: 2.5rem 1rem;">` +
-              '<div class="empty-state-title">Không tìm thấy bản ghi ghi danh phù hợp</div>' +
-              '<div class="empty-state-text">Hãy thử đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc hiện tại.</div>' +
-              '<button type="button" class="btn btn-sm btn-secondary" data-reset-filters>Đặt lại bộ lọc</button>' +
-              '</div></div>';
-          } else {
-            container.innerHTML = `<div class="card"><div class="empty-state" style="padding: 2.5rem 1rem;">` +
-              '<div class="empty-state-title">Chưa có dữ liệu ghi danh</div>' +
-              '<div class="empty-state-text" style="margin-bottom: 0;">Chưa có học viên nào đăng ký lớp học trong hệ thống.</div>' +
-              '</div></div>';
-          }
+      // ===== Trạng thái Main - Sub =====
+      let invoicesCache = [];
+      let selectedInvoiceKey = ''; // '' = đang lập Hóa đơn mới; khác '' = đang xem Hóa đơn đã lưu
+      let draftSubItems = [];      // Các dòng lớp học khi đang lập Hóa đơn mới
+      let pickedLookupClass = null;
+      let studentLookupCache = [];
+      let classLookupCache = [];
+      let loadInvoicesController = null;
+      let lookupStudentController = null;
+      let lookupClassController = null;
+      let isExportingCsv = false;
+
+      function updateKpiDisplay(stats) {
+        if (!stats) return;
+        document.getElementById('kpi-total-invoices').textContent = String(stats.totalInvoices ?? 0);
+        document.getElementById('kpi-completed-invoices-sub').textContent = `${stats.completedInvoices ?? 0} hóa đơn hoàn tất`;
+        document.getElementById('kpi-collected-amount').textContent = formatCurrency(stats.totalCollectedAmount ?? 0);
+        document.getElementById('kpi-paid-students-sub').textContent = `${stats.totalPaidStudents ?? 0} học viên đã đóng`;
+        document.getElementById('kpi-pending-invoices').textContent = String(stats.pendingInvoices ?? 0);
+        document.getElementById('kpi-refunded-invoices').textContent = String(stats.refundedInvoices ?? 0);
+      }
+
+      function syncMainFormModeUI() {
+        const modeBadge = document.getElementById('inv-mode-badge');
+        const codeDisplay = document.getElementById('inv-code-display');
+        const saveBtn = document.getElementById('btn-save-invoice');
+        const cancelBtn = document.getElementById('btn-cancel-invoice');
+        const exportPdfBtn = document.getElementById('btn-export-invoice-pdf');
+        const activeKeyEl = document.getElementById('inv-active-key');
+
+        const selectedInv = selectedInvoiceKey
+          ? invoicesCache.find(x => x.invoiceKey === selectedInvoiceKey)
+          : null;
+
+        if (!selectedInv) {
+          selectedInvoiceKey = '';
+          activeKeyEl.value = '';
+          modeBadge.className = 'badge badge-primary';
+          modeBadge.textContent = 'Đang lập hóa đơn mới';
+          codeDisplay.textContent = 'Mã: Tự động sinh';
+          saveBtn.style.display = 'inline-flex';
+          saveBtn.disabled = false;
+          cancelBtn.style.display = 'none';
+          if (exportPdfBtn) exportPdfBtn.style.display = 'none';
+        } else {
+          activeKeyEl.value = selectedInv.invoiceKey;
+          modeBadge.className = selectedInv.status === 'refunded'
+            ? 'badge badge-danger'
+            : (selectedInv.status === 'completed' ? 'badge badge-success' : 'badge badge-warning');
+          modeBadge.textContent = selectedInv.status === 'refunded'
+            ? 'Hóa đơn đã hoàn tiền'
+            : 'Đang xem hóa đơn';
+          codeDisplay.textContent = `Mã: ${selectedInv.invoiceCode}`;
+          saveBtn.style.display = 'none';
+          cancelBtn.style.display = selectedInv.status !== 'refunded' ? 'inline-flex' : 'none';
+          if (exportPdfBtn) exportPdfBtn.style.display = 'inline-flex';
+        }
+      }
+
+      function setInvoicePaymentMethodSelect(method, allowOnlineReadonly = false) {
+        const sel = document.getElementById('inv-payment-method');
+        if (!sel) return;
+        sel.querySelectorAll('option[data-temp-method="true"]').forEach(opt => opt.remove());
+
+        const norm = String(method || 'bank_transfer').trim().toLowerCase();
+        if (allowOnlineReadonly && norm !== 'bank_transfer' && norm !== 'cash') {
+          const opt = document.createElement('option');
+          opt.value = norm;
+          opt.dataset.tempMethod = 'true';
+          opt.textContent = norm === 'vnpay'
+            ? 'Ví điện tử VNPay (Online)'
+            : (norm === 'momo' ? 'Ví điện tử MoMo (Online)' : `${method} (Online)`);
+          sel.appendChild(opt);
+          sel.value = norm;
+        } else {
+          sel.value = norm === 'cash' ? 'cash' : 'bank_transfer';
+        }
+      }
+
+      function startNewInvoiceMode(preserveStudent = false) {
+        showFormError('');
+        selectedInvoiceKey = '';
+        draftSubItems = [];
+        if (!preserveStudent) {
+          document.getElementById('inv-student-id').value = '';
+          document.getElementById('inv-student-display').value = '';
+          document.getElementById('inv-student-meta').textContent = 'Chưa chọn học viên';
+          setInvoicePaymentMethodSelect('bank_transfer', false);
+          document.getElementById('inv-note').value = '';
+        } else {
+          const curMethod = document.getElementById('inv-payment-method')?.value;
+          setInvoicePaymentMethodSelect(curMethod, false);
+        }
+        syncMainFormModeUI();
+        renderInvoicesMainTable();
+        renderSubItemsTable();
+      }
+
+      function selectInvoice(invoiceKey) {
+        const inv = invoicesCache.find(x => x.invoiceKey === invoiceKey);
+        if (!inv) return;
+        showFormError('');
+        selectedInvoiceKey = inv.invoiceKey;
+
+        document.getElementById('inv-student-id').value = String(inv.studentId);
+        const phoneSuffix = inv.studentPhone ? ` • ${inv.studentPhone}` : '';
+        document.getElementById('inv-student-display').value = `${inv.studentName} (${inv.studentEmail}${phoneSuffix})`;
+        document.getElementById('inv-student-meta').textContent = `Mã HV: #${inv.studentId} • Email: ${inv.studentEmail}${inv.studentPhone ? ' • SĐT: ' + inv.studentPhone : ''} • Lập lúc: ${formatDateTime(inv.createdAt)}`;
+        setInvoicePaymentMethodSelect(inv.paymentMethod || 'bank_transfer', true);
+        document.getElementById('inv-note').value = inv.note || '';
+
+        syncMainFormModeUI();
+        renderInvoicesMainTable();
+        renderSubItemsTable();
+      }
+
+      function renderInvoicesMainTable() {
+        const tbody = document.getElementById('invoices-main-tbody');
+        const countLabel = document.getElementById('inv-list-count-label');
+        if (countLabel) countLabel.textContent = `${invoicesCache.length} hóa đơn`;
+
+        if (!Array.isArray(invoicesCache) || invoicesCache.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.75rem 1rem;">Không tìm thấy hóa đơn nào phù hợp.</td></tr>';
           return;
         }
 
-        container.innerHTML = items.map(e => {
+        tbody.innerHTML = invoicesCache.map(inv => {
+          const isSelected = inv.invoiceKey === selectedInvoiceKey;
+          const classCodes = (Array.isArray(inv.items) ? inv.items : []).map(i => i.classCode).join(', ');
           return `
-            <div class="card card-hover enrollment-row-card">
-              <!-- Cột 1: Mã ĐK + Học sinh -->
-              <div class="enr-row-student">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">#ENR-${e.id}</span>
-                  <strong style="font-size: 0.9rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(e.studentName)}</strong>
-                </div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(e.studentEmail)}</div>
-              </div>
-
-              <!-- Cột 2: Lớp & Môn học -->
-              <div class="enr-row-class">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <a href="/Admin/class-detail.html?id=${encodeURIComponent(e.classId)}" style="text-decoration: none; flex-shrink: 0;">
-                    <span class="badge badge-primary">${escapeHtml(e.classCode)}</span>
-                  </a>
-                  <span style="font-weight: 600; font-size: 0.8125rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(e.className)}</span>
-                </div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                  ${escapeHtml(e.courseTitle)} &bull; ĐK: ${formatDate(e.enrolledAt)}
-                </div>
-              </div>
-
-              <!-- Cột 3: Học phí & Trạng thái biên lai -->
-              <div class="enr-row-fee">
-                ${renderTuitionCellHtml(e)}
-              </div>
-
-              <!-- Cột 4: Trạng thái học -->
-              <div class="enr-row-status">
-                ${renderStatusBadge(e.status)}
-              </div>
-
-              <!-- Cột 5: Nút Xem chi tiết biên lai -->
-              <div class="enr-row-actions">
-                <button type="button" class="btn btn-sm ${e.paymentStatus === 'completed' ? 'btn-primary' : 'btn-secondary'}" data-view-payment="${e.id}" style="white-space: nowrap;">Chi tiết biên lai</button>
-              </div>
-            </div>
+            <tr class="${isSelected ? 'is-selected-invoice' : ''}" data-select-invoice="${escapeHtml(inv.invoiceKey)}">
+              <td style="white-space: nowrap;">
+                <strong style="color: var(--primary-700, #1D4ED8);">${escapeHtml(inv.invoiceCode)}</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">${formatDateTime(inv.createdAt)}</div>
+              </td>
+              <td>
+                <div style="font-weight: 600;">${escapeHtml(inv.studentName)}</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(inv.studentEmail)}</div>
+              </td>
+              <td style="text-align: center; white-space: nowrap;">
+                <span class="badge badge-primary" title="${escapeHtml(classCodes)}">${inv.itemCount} lớp (SL: ${inv.totalQuantity})</span>
+              </td>
+              <td class="text-right" style="white-space: nowrap;">
+                <strong>${formatCurrency(inv.totalAmount)}</strong>
+              </td>
+              <td style="white-space: nowrap;">${renderInvoiceStatusBadge(inv.status)}</td>
+            </tr>
           `;
         }).join('');
       }
 
-      function renderEnrollments(items) {
-        const list = Array.isArray(items) ? items : [];
-        renderEnrollmentCards(list);
+      function renderSubItemsTable() {
+        const tbody = document.getElementById('invoice-sub-tbody');
+        const badgeEl = document.getElementById('sub-panel-badge');
+        const titleEl = document.getElementById('sub-panel-title');
+        const sumCountEl = document.getElementById('sub-summary-count');
+        const sumQtyEl = document.getElementById('sub-summary-qty');
+        const sumTotalEl = document.getElementById('sub-summary-total');
 
-        const tbody = document.getElementById('enrollments-tbody');
-        if (!list || list.length === 0) {
-          if (hasActiveFilter()) {
-            tbody.innerHTML = `<tr><td colspan="${COLS}"><div class="empty-state" style="padding: 2rem 1rem;">` +
-              '<div class="empty-state-title">Không tìm thấy bản ghi ghi danh phù hợp</div>' +
-              '<div class="empty-state-text">Hãy thử đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc hiện tại.</div>' +
-              '<button type="button" class="btn btn-sm btn-secondary" data-reset-filters>Đặt lại bộ lọc</button>' +
-              '</div></td></tr>';
-          } else {
-            tbody.innerHTML = stateRow(COLS, 'Chưa có dữ liệu ghi danh', 'Chưa có học viên nào đăng ký lớp học trong hệ thống.');
-          }
+        const selectedInv = selectedInvoiceKey
+          ? invoicesCache.find(x => x.invoiceKey === selectedInvoiceKey)
+          : null;
+
+        const isDraftMode = !selectedInv;
+        const items = isDraftMode
+          ? draftSubItems
+          : (Array.isArray(selectedInv.items) ? selectedInv.items : []);
+
+        if (titleEl) {
+          titleEl.textContent = isDraftMode
+            ? 'Chi tiết các dòng Lớp học (Hóa đơn mới)'
+            : `Chi tiết Hóa đơn: ${selectedInv.invoiceCode}`;
+        }
+        if (badgeEl) {
+          badgeEl.className = items.length > 0 ? 'badge badge-primary' : 'badge badge-neutral';
+          badgeEl.textContent = `${items.length} dòng lớp`;
+        }
+
+        const activeItems = isDraftMode
+          ? items
+          : items.filter(i => i.enrollmentStatus !== 'cancelled' && i.paymentStatus !== 'refunded');
+        const summarySource = activeItems.length > 0 ? activeItems : items;
+
+        const totalCount = summarySource.length;
+        const totalQty = summarySource.reduce((acc, i) => acc + (Number(i.quantity) || 1), 0);
+        const totalAmt = summarySource.reduce((acc, i) => acc + (Number(i.lineTotal) || 0), 0);
+
+        if (sumCountEl) sumCountEl.textContent = String(totalCount);
+        if (sumQtyEl) sumQtyEl.textContent = String(totalQty);
+        if (sumTotalEl) sumTotalEl.textContent = formatCurrency(totalAmt);
+
+        if (items.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem 1rem;">
+                Chưa có dòng lớp học nào trong hóa đơn mới. Hãy bấm nút <strong>[...]</strong> ở thanh chọn lớp phía trên để thêm lớp học.
+              </td>
+            </tr>`;
           return;
         }
 
-        tbody.innerHTML = list.map(e => `
-          <tr>
-            <td style="white-space: nowrap;"><strong>#ENR-${e.id}</strong></td>
-            <td>
-              <strong>${escapeHtml(e.studentName)}</strong><br>
-              <small class="text-muted">${escapeHtml(e.studentEmail)}</small>
-            </td>
-            <td>
-              <a href="/Admin/class-detail.html?id=${encodeURIComponent(e.classId)}" style="text-decoration: none;">
-                <span class="badge badge-primary">${escapeHtml(e.classCode)}</span>
-              </a>
-              <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">${escapeHtml(e.className)}</div>
-            </td>
-            <td>${escapeHtml(e.courseTitle)}</td>
-            <td style="white-space: nowrap;">${renderTuitionCellHtml(e)}</td>
-            <td style="white-space: nowrap;">${formatDate(e.enrolledAt)}</td>
-            <td style="white-space: nowrap;">${renderStatusBadge(e.status)}</td>
-            <td class="text-right" style="white-space: nowrap;">
-              <button type="button" class="btn btn-sm ${e.paymentStatus === 'completed' ? 'btn-primary' : 'btn-secondary'}" data-view-payment="${e.id}">Chi tiết biên lai</button>
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = items.map((item, idx) => {
+          const isCancelled = !isDraftMode && (item.enrollmentStatus === 'cancelled' || item.paymentStatus === 'refunded');
+          const rem = Math.max(0, (Number(item.maxStudents) || 0) - (Number(item.activeStudents) || 0));
+          const seatBadge = rem > 0
+            ? `<span class="badge badge-success" style="font-size: 0.68rem;">Trống ${rem} chỗ</span>`
+            : '<span class="badge badge-warning" style="font-size: 0.68rem;">Đủ sĩ số</span>';
+
+          const qtyInputHtml = isCancelled
+            ? `<span class="badge badge-danger">${item.quantity} (Đã hủy)</span>`
+            : `<input type="number" class="form-control sub-qty-input" min="1" max="100" value="${Number(item.quantity) || 1}" data-sub-qty-row="${idx}">`;
+
+          let actionsHtml = '';
+          if (isDraftMode) {
+            actionsHtml = `
+              <div style="display: inline-flex; gap: 5px; justify-content: flex-end;">
+                <button type="button" class="btn btn-sm btn-secondary" data-draft-update-qty="${idx}" title="Cập nhật lại số lượng dòng này">Lưu SL</button>
+                <button type="button" class="btn btn-sm btn-danger-soft" data-draft-remove="${idx}" title="Xóa dòng lớp này khỏi hóa đơn đang lập">Xóa</button>
+              </div>`;
+          } else if (!isCancelled) {
+            actionsHtml = `
+              <div style="display: inline-flex; gap: 5px; justify-content: flex-end;">
+                <button type="button" class="btn btn-sm btn-primary" data-saved-update-qty="${idx}" data-payment-id="${item.paymentId || 0}" data-enrollment-id="${item.enrollmentId}" title="Cập nhật số lượng và tính lại thành tiền vào CSDL">Lưu SL</button>
+                <button type="button" class="btn btn-sm btn-danger-soft" data-saved-cancel-line="${item.enrollmentId}" data-class-code="${escapeHtml(item.classCode)}" title="Hủy ghi danh dòng lớp học này và hoàn trả chỗ trống">Hủy</button>
+              </div>`;
+          } else {
+            actionsHtml = '<span class="badge badge-danger">Đã hoàn tiền</span>';
+          }
+
+          return `
+            <tr style="${isCancelled ? 'opacity: 0.62; background: #FEF2F2;' : ''}">
+              <td>
+                <div style="font-weight: 700; color: var(--primary-700, #1D4ED8);">${escapeHtml(item.classCode)} — ${escapeHtml(item.className)}</div>
+                <div style="font-size: 0.74rem; color: var(--text-secondary);">${escapeHtml(item.courseTitle)}</div>
+              </td>
+              <td style="white-space: nowrap;">
+                <div style="font-weight: 600; font-size: 0.8rem;">${Number(item.activeStudents) || 0} / ${Number(item.maxStudents) || 0}</div>
+                ${seatBadge}
+              </td>
+              <td class="text-right" style="white-space: nowrap;">${formatCurrency(item.unitPrice)}</td>
+              <td style="text-align: center; white-space: nowrap;">${qtyInputHtml}</td>
+              <td class="text-right" style="white-space: nowrap;">
+                <strong style="color: var(--text-primary);">${formatCurrency(item.lineTotal)}</strong>
+              </td>
+              <td class="text-right" style="white-space: nowrap;">${actionsHtml}</td>
+            </tr>
+          `;
+        }).join('');
       }
 
-      async function loadEnrollments() {
-        if (loadController) loadController.abort();
+      async function loadInvoices(keepSelection = true) {
+        if (loadInvoicesController) loadInvoicesController.abort();
         const controller = new AbortController();
-        loadController = controller;
+        loadInvoicesController = controller;
 
-        const tbody = document.getElementById('enrollments-tbody');
-        const cardsContainer = document.getElementById('enrollments-cards-container');
-        if (!hasLoadedOnce) {
-          tbody.innerHTML = skeletonRows(COLS, 5);
-          cardsContainer.innerHTML = skeletonCards(6);
-        } else {
-          tbody.style.opacity = '0.55';
-          cardsContainer.style.opacity = '0.55';
-        }
+        const search = document.getElementById('inv-search-input').value.trim();
+        const status = document.getElementById('inv-status-filter').value;
+        const paymentMethod = document.getElementById('inv-method-filter').value;
+        const fromDate = document.getElementById('inv-from-date').value;
+        const toDate = document.getElementById('inv-to-date').value;
+        const minAmount = document.getElementById('inv-min-amount').value.trim();
+        const maxAmount = document.getElementById('inv-max-amount').value.trim();
 
-        const params = buildFilterParams();
-        params.set('page', String(currentPage));
-        params.set('pageSize', String(PAGE_SIZE));
-        if (!needLookups) params.set('lookups', 'false');
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (status && status !== 'all') params.set('status', status);
+        if (paymentMethod && paymentMethod !== 'all') params.set('paymentMethod', paymentMethod);
+        if (fromDate) params.set('fromDate', fromDate);
+        if (toDate) params.set('toDate', toDate);
+        if (minAmount !== '') params.set('minAmount', minAmount);
+        if (maxAmount !== '') params.set('maxAmount', maxAmount);
 
         try {
-          const data = await fetchJson(`/Admin/api/Enrollments/List?${params.toString()}`, { signal: controller.signal });
-          if (data.classes) {
-            populateDropdowns(data.classes);
-            needLookups = false;
+          const data = await fetchJson(`/Admin/api/Enrollments/Invoices?${params.toString()}`, { signal: controller.signal });
+          invoicesCache = Array.isArray(data.items) ? data.items : [];
+          updateKpiDisplay(data.stats);
+
+          if (keepSelection && selectedInvoiceKey) {
+            const stillExists = invoicesCache.some(x => x.invoiceKey === selectedInvoiceKey);
+            if (stillExists) {
+              selectInvoice(selectedInvoiceKey);
+              return;
+            }
           }
-          if (data.pagination && data.pagination.page) {
-            currentPage = data.pagination.page;
-          }
-          renderPaymentStats(data.paymentStats);
-          renderEnrollments(data.items);
-          renderPagination(data.pagination);
-          hasLoadedOnce = true;
+          syncMainFormModeUI();
+          renderInvoicesMainTable();
+          renderSubItemsTable();
         } catch (err) {
           if (isAbortError(err)) return;
-          console.error('Lỗi tải danh sách ghi danh:', err);
-          tbody.innerHTML = errorRowWithRetry(COLS, err.message);
-          cardsContainer.innerHTML = `<div class="card"><div class="empty-state" style="padding: 2rem 1rem;">` +
-            '<div class="empty-state-title" style="color: var(--danger-text);">Không thể tải dữ liệu</div>' +
-            `<div class="empty-state-text">${escapeHtml(err.message)}</div>` +
-            '<button type="button" class="btn btn-sm btn-secondary" data-retry-load>Thử lại</button>' +
-            '</div></div>';
-          document.getElementById('enrollments-pagination').style.display = 'none';
+          console.error(err);
+          document.getElementById('invoices-main-tbody').innerHTML =
+            `<tr><td colspan="5" style="text-align: center; color: var(--danger-text); padding: 1.5rem;">${escapeHtml(err.message)}</td></tr>`;
         } finally {
-          if (loadController === controller) {
-            loadController = null;
-            tbody.style.opacity = '';
-            cardsContainer.style.opacity = '';
-          }
+          if (loadInvoicesController === controller) loadInvoicesController = null;
         }
       }
 
-      function renderPaymentDetailModal(data) {
-        const stu = data.student || {};
-        const enr = data.enrollment || {};
-        const cur = data.currentPayment || null;
-        const history = Array.isArray(data.studentPaymentHistory) ? data.studentPaymentHistory : [];
+      // ===== Tra cứu Học viên qua nút 3 chấm [...] =====
+      async function loadLookupStudents(search = '') {
+        if (lookupStudentController) lookupStudentController.abort();
+        const controller = new AbortController();
+        lookupStudentController = controller;
 
-        document.getElementById('pd-modal-title').textContent = `Chi tiết thanh toán — ${stu.fullName || '--'}`;
-        document.getElementById('pd-modal-subtitle').textContent = `Hồ sơ #ENR-${enr.id || '--'} • Lớp ${enr.classCode || '--'}`;
-        document.getElementById('pd-student-name').textContent = stu.fullName || '--';
-        document.getElementById('pd-student-email').textContent = stu.email || '--';
-        document.getElementById('pd-student-active').innerHTML = stu.isActive
-          ? '<span class="badge badge-success">Đang hoạt động</span>'
-          : '<span class="badge badge-danger">Đang khóa</span>';
-        document.getElementById('pd-student-total-paid').textContent = formatCurrency(stu.totalStudentPaid);
+        const tbody = document.getElementById('lookup-student-tbody');
+        tbody.innerHTML = skeletonRows(6, 4);
 
-        document.getElementById('pd-class-info').textContent = `[${enr.classCode || '--'}] ${enr.className || ''}`;
-        document.getElementById('pd-course-title').textContent = enr.courseTitle || '--';
-        document.getElementById('pd-tuition-fee').textContent = formatCurrency(enr.tuitionFee);
-        document.getElementById('pd-enrollment-status').innerHTML = renderStatusBadge(enr.status);
-        document.getElementById('pd-enrolled-at').textContent = `(${formatDate(enr.enrolledAt)})`;
-
-        document.getElementById('pd-current-status-badge').innerHTML = renderPaymentStatusBadge(cur?.status);
-
-        const curBox = document.getElementById('pd-current-payment-box');
-        if (!cur) {
-          curBox.innerHTML = '<div style="color: var(--text-muted); font-style: italic;">Hồ sơ ghi danh này chưa phát sinh giao dịch thanh toán học phí.</div>';
-        } else {
-          curBox.innerHTML = `
-            <div class="grid grid-cols-3 gap-4">
-              <div><span class="text-muted">Mã giao dịch:</span><br><strong>${escapeHtml(cur.transactionCode)}</strong></div>
-              <div><span class="text-muted">Số tiền thanh toán:</span><br><strong style="color: var(--primary-600); font-size: 0.95rem;">${formatCurrency(cur.amount)}</strong></div>
-              <div><span class="text-muted">Hình thức:</span><br><strong>${escapeHtml(paymentMethodLabel(cur.paymentMethod))}</strong></div>
-              <div><span class="text-muted">Thời gian thanh toán:</span><br><span>${formatDateTime(cur.paidAt)}</span></div>
-              <div><span class="text-muted">Ngày tạo giao dịch:</span><br><span>${formatDateTime(cur.createdAt)}</span></div>
-              <div><span class="text-muted">Ghi chú:</span><br><span>${cur.note ? escapeHtml(cur.note) : '<em class="text-muted">Không có</em>'}</span></div>
-            </div>
-          `;
-        }
-
-        const histBody = document.getElementById('pd-history-tbody');
-        if (history.length === 0) {
-          histBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1rem;">Học viên chưa có giao dịch thanh toán nào.</td></tr>';
-        } else {
-          histBody.innerHTML = history.map(h => `
+        try {
+          const qs = search ? `?search=${encodeURIComponent(search)}` : '';
+          const data = await fetchJson(`/Admin/api/Enrollments/LookupStudents${qs}`, { signal: controller.signal });
+          studentLookupCache = Array.isArray(data.items) ? data.items : [];
+          if (studentLookupCache.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Không tìm thấy học viên phù hợp.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = studentLookupCache.map(s => `
             <tr>
-              <td><strong>${escapeHtml(h.transactionCode)}</strong></td>
-              <td>
-                <span class="badge badge-primary">${escapeHtml(h.classCode)}</span>
-                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">${escapeHtml(h.courseTitle)}</div>
+              <td><span class="badge badge-neutral">#${s.id}</span></td>
+              <td><strong>${escapeHtml(s.fullName)}</strong></td>
+              <td>${escapeHtml(s.email)}</td>
+              <td>${escapeHtml(s.phoneNumber || '--')}</td>
+              <td style="text-align: center;"><span class="badge badge-primary">${Number(s.activeClassesCount) || 0} lớp</span></td>
+              <td class="text-right">
+                <button type="button" class="btn btn-sm btn-primary" data-pick-student="${s.id}">Chọn</button>
               </td>
-              <td><strong>${formatCurrency(h.amount)}</strong></td>
-              <td>${escapeHtml(paymentMethodLabel(h.paymentMethod))}</td>
-              <td>${renderPaymentStatusBadge(h.status)}</td>
-              <td style="white-space: nowrap;">${formatDateTime(h.paidAt || h.createdAt)}</td>
             </tr>
           `).join('');
+        } catch (err) {
+          if (isAbortError(err)) return;
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger-text); padding: 1.5rem;">${escapeHtml(err.message)}</td></tr>`;
         }
       }
 
-      async function openPaymentDetail(enrollmentId) {
-        if (!enrollmentId) return;
-        if (paymentDetailController) paymentDetailController.abort();
+      // ===== Tra cứu Lớp học qua nút 3 chấm [...] =====
+      async function loadLookupClasses(search = '') {
+        if (lookupClassController) lookupClassController.abort();
         const controller = new AbortController();
-        paymentDetailController = controller;
+        lookupClassController = controller;
 
-        const loadingEl = document.getElementById('pd-loading');
-        const contentEl = document.getElementById('pd-content');
-        const errEl = document.getElementById('pd-error');
-
-        loadingEl.style.display = 'block';
-        contentEl.style.display = 'none';
-        errEl.style.display = 'none';
-        document.getElementById('pd-modal-title').textContent = 'Chi tiết thanh toán học phí';
-        document.getElementById('pd-modal-subtitle').textContent = `Hồ sơ #ENR-${enrollmentId}`;
-        openModal('modal-payment-detail');
+        const tbody = document.getElementById('lookup-class-tbody');
+        tbody.innerHTML = skeletonRows(6, 4);
 
         try {
-          const data = await fetchJson(`/Admin/api/Enrollments/PaymentDetail/${encodeURIComponent(enrollmentId)}`, { signal: controller.signal });
-          renderPaymentDetailModal(data);
-          loadingEl.style.display = 'none';
-          contentEl.style.display = 'block';
+          const qs = search ? `?search=${encodeURIComponent(search)}` : '';
+          const data = await fetchJson(`/Admin/api/Enrollments/LookupClasses${qs}`, { signal: controller.signal });
+          classLookupCache = Array.isArray(data.items) ? data.items : [];
+          if (classLookupCache.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Không tìm thấy lớp học đang mở phù hợp.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = classLookupCache.map(c => {
+            const seatBadge = c.isFull
+              ? '<span class="badge badge-danger">Hết chỗ</span>'
+              : `<span class="badge badge-success">Trống ${c.remainingSeats} chỗ</span>`;
+            return `
+              <tr>
+                <td>
+                  <strong style="color: var(--primary-700, #1D4ED8);">${escapeHtml(c.classCode)}</strong>
+                  <div style="font-size: 0.76rem; color: var(--text-primary);">${escapeHtml(c.className)}</div>
+                </td>
+                <td>
+                  <div style="font-weight: 600;">${escapeHtml(c.courseTitle)}</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">GV: ${escapeHtml(c.teacherName)}</div>
+                </td>
+                <td>
+                  <div style="font-size: 0.76rem;">${escapeHtml(c.scheduleSummary)}</div>
+                  <div style="font-size: 0.7rem; color: var(--text-muted);">${formatDate(c.startDate)} → ${formatDate(c.endDate)}</div>
+                </td>
+                <td style="white-space: nowrap;">
+                  <div style="font-weight: 700; font-size: 0.8rem;">Sĩ số: ${c.activeStudents}/${c.maxStudents}</div>
+                  ${seatBadge}
+                </td>
+                <td class="text-right" style="white-space: nowrap;">
+                  <strong>${formatCurrency(c.price)}</strong>
+                </td>
+                <td class="text-right">
+                  <button type="button" class="btn btn-sm ${c.isFull ? 'btn-secondary' : 'btn-primary'}" data-pick-class="${c.id}" ${c.isFull ? 'disabled title="Lớp đã đủ sĩ số tối đa"' : ''}>${c.isFull ? 'Đầy' : 'Chọn'}</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
         } catch (err) {
           if (isAbortError(err)) return;
-          loadingEl.style.display = 'none';
-          errEl.textContent = err.message;
-          errEl.style.display = 'block';
-          showToast(err.message, 'error');
-        } finally {
-          if (paymentDetailController === controller) paymentDetailController = null;
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger-text); padding: 1.5rem;">${escapeHtml(err.message)}</td></tr>`;
         }
       }
 
       document.addEventListener('DOMContentLoaded', () => {
-        bindModalKeyboardAndGuard();
-        syncViewModeUI();
-        loadEnrollments();
+        loadInvoices(false);
 
-        document.getElementById('btn-view-cards').addEventListener('click', () => {
-          if (viewMode === 'cards') return;
-          viewMode = 'cards';
-          syncViewModeUI();
+        const debouncedInvoiceSearch = debounce(() => loadInvoices(true), 280);
+        document.getElementById('inv-search-input').addEventListener('input', debouncedInvoiceSearch);
+        document.getElementById('inv-status-filter').addEventListener('change', () => loadInvoices(true));
+        document.getElementById('inv-method-filter').addEventListener('change', () => loadInvoices(true));
+        document.getElementById('inv-from-date').addEventListener('change', () => loadInvoices(true));
+        document.getElementById('inv-to-date').addEventListener('change', () => loadInvoices(true));
+        document.getElementById('inv-min-amount').addEventListener('input', debouncedInvoiceSearch);
+        document.getElementById('inv-max-amount').addEventListener('input', debouncedInvoiceSearch);
+
+        document.getElementById('btn-toggle-inv-adv-filter').addEventListener('click', (e) => {
+          const tray = document.getElementById('inv-adv-filter-tray');
+          const isOpen = tray.style.display !== 'none';
+          tray.style.display = isOpen ? 'none' : 'block';
+          e.currentTarget.classList.toggle('btn-primary', !isOpen);
+          e.currentTarget.classList.toggle('btn-secondary', isOpen);
         });
 
-        document.getElementById('btn-view-table').addEventListener('click', () => {
-          if (viewMode === 'table') return;
-          viewMode = 'table';
-          syncViewModeUI();
+        document.getElementById('btn-reset-inv-filter').addEventListener('click', () => {
+          debouncedInvoiceSearch.cancel();
+          document.getElementById('inv-search-input').value = '';
+          document.getElementById('inv-status-filter').value = 'all';
+          document.getElementById('inv-method-filter').value = 'all';
+          document.getElementById('inv-from-date').value = '';
+          document.getElementById('inv-to-date').value = '';
+          document.getElementById('inv-min-amount').value = '';
+          document.getElementById('inv-max-amount').value = '';
+          loadInvoices(true);
         });
 
-        const searchInput = document.getElementById('enrollments-search-input');
-        const debouncedLoad = debounce(() => {
-          currentPage = 1;
-          loadEnrollments();
-        }, 300);
-
-        const resetAllFilters = () => {
-          debouncedLoad.cancel();
-          pendingInitialClassId = '';
-          activeViewTab = 'all';
-          syncTabButtons();
-          searchInput.value = '';
-          document.getElementById('enrollments-class-filter').value = '0';
-          document.getElementById('enrollments-status-filter').value = 'all';
-          document.getElementById('enrollments-payment-filter').value = 'all';
-          currentPage = 1;
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState({}, '', window.location.pathname);
+        document.getElementById('btn-export-invoice-pdf').addEventListener('click', () => {
+          if (!selectedInvoiceKey) {
+            showToast('Vui lòng chọn một hóa đơn để xuất PDF.', 'warning');
+            return;
           }
-          loadEnrollments();
+          window.location.href = `/Admin/api/Enrollments/Invoices/ExportPdf?invoiceKey=${encodeURIComponent(selectedInvoiceKey)}`;
+        });
+
+        // Click chọn 1 Hóa đơn ở bảng Main bên trái
+        document.getElementById('invoices-main-tbody').addEventListener('click', (e) => {
+          const row = e.target.closest('tr[data-select-invoice]');
+          if (!row) return;
+          const key = row.getAttribute('data-select-invoice');
+          if (key) selectInvoice(key);
+        });
+
+        // Nút + Hóa đơn mới
+        document.getElementById('btn-reset-new-invoice').addEventListener('click', () => startNewInvoiceMode(false));
+        document.getElementById('btn-new-invoice-top').addEventListener('click', () => startNewInvoiceMode(false));
+
+        // Mở Modal tìm Học viên (nút [...])
+        const openStudentLookup = () => {
+          document.getElementById('lookup-student-search').value = '';
+          openModal('modal-lookup-student');
+          loadLookupStudents('');
+          setTimeout(() => document.getElementById('lookup-student-search').focus(), 40);
         };
+        document.getElementById('btn-lookup-student').addEventListener('click', openStudentLookup);
+        document.getElementById('inv-student-display').addEventListener('click', openStudentLookup);
 
-        document.querySelectorAll('[data-view-tab]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const tab = btn.getAttribute('data-view-tab') || 'all';
-            if (tab === activeViewTab) return;
-            debouncedLoad.cancel();
-            activeViewTab = tab;
-            syncTabButtons();
-            currentPage = 1;
-            loadEnrollments();
-          });
+        const debouncedStudentLookup = debounce((val) => loadLookupStudents(val), 240);
+        document.getElementById('lookup-student-search').addEventListener('input', (e) => {
+          debouncedStudentLookup(e.target.value.trim());
         });
 
-        document.getElementById('enrollments-payment-filter').addEventListener('change', () => {
-          debouncedLoad.cancel();
-          currentPage = 1;
-          loadEnrollments();
+        // Chọn Học viên từ Modal [...]
+        document.getElementById('lookup-student-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-student]');
+          if (!btn) return;
+          const sid = Number(btn.getAttribute('data-pick-student'));
+          const student = studentLookupCache.find(x => x.id === sid);
+          if (!student) return;
+
+          if (selectedInvoiceKey) {
+            startNewInvoiceMode(false);
+          }
+          document.getElementById('inv-student-id').value = String(student.id);
+          const phonePart = student.phoneNumber ? ` • ${student.phoneNumber}` : '';
+          document.getElementById('inv-student-display').value = `${student.fullName} (${student.email}${phonePart})`;
+          document.getElementById('inv-student-meta').textContent =
+            `Mã HV: #${student.id} • Email: ${student.email} • SĐT: ${student.phoneNumber || 'Chưa cập nhật'} • Đang theo học: ${student.activeClassesCount} lớp`;
+          showFormError('');
+          closeModal('modal-lookup-student');
         });
 
-        document.getElementById('btn-reset-enrollments-filter').addEventListener('click', resetAllFilters);
-        document.getElementById('enrollments-class-filter').addEventListener('change', () => {
-          debouncedLoad.cancel();
-          currentPage = 1;
-          loadEnrollments();
+        // Mở Modal tìm Lớp học (nút [...])
+        const openClassLookup = () => {
+          document.getElementById('lookup-class-search').value = '';
+          openModal('modal-lookup-class');
+          loadLookupClasses('');
+          setTimeout(() => document.getElementById('lookup-class-search').focus(), 40);
+        };
+        document.getElementById('btn-lookup-class').addEventListener('click', openClassLookup);
+        document.getElementById('sub-picked-class-display').addEventListener('click', openClassLookup);
+
+        const debouncedClassLookup = debounce((val) => loadLookupClasses(val), 240);
+        document.getElementById('lookup-class-search').addEventListener('input', (e) => {
+          debouncedClassLookup(e.target.value.trim());
         });
-        document.getElementById('enrollments-status-filter').addEventListener('change', () => {
-          debouncedLoad.cancel();
-          currentPage = 1;
-          loadEnrollments();
+
+        // Chọn Lớp học từ Modal [...]
+        document.getElementById('lookup-class-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-class]');
+          if (!btn || btn.disabled) return;
+          const cid = Number(btn.getAttribute('data-pick-class'));
+          const cls = classLookupCache.find(x => x.id === cid);
+          if (!cls) return;
+
+          pickedLookupClass = cls;
+          document.getElementById('sub-picked-class-id').value = String(cls.id);
+          document.getElementById('sub-picked-class-display').value = `[${cls.classCode}] ${cls.className} — ${cls.courseTitle}`;
+          document.getElementById('sub-picked-class-meta').innerHTML =
+            `Đơn giá: <strong style="color: var(--primary-700, #1D4ED8);">${formatCurrency(cls.price)}</strong> • Sĩ số: <strong>${cls.activeStudents}/${cls.maxStudents}</strong> (Trống <strong>${cls.remainingSeats}</strong> chỗ) • ${escapeHtml(cls.scheduleSummary)}`;
+          closeModal('modal-lookup-class');
         });
-        searchInput.addEventListener('input', debouncedLoad);
-        searchInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            debouncedLoad.cancel();
-            currentPage = 1;
-            loadEnrollments();
+
+        // Nút + Thêm lớp vào bảng Sub
+        document.getElementById('btn-add-sub-item').addEventListener('click', () => {
+          showFormError('');
+          if (!pickedLookupClass || Number(document.getElementById('sub-picked-class-id').value) <= 0) {
+            showToast('Hãy bấm nút [...] để chọn một lớp học trước khi thêm vào hóa đơn.', 'warning');
+            openClassLookup();
+            return;
+          }
+
+          const qtyInput = document.getElementById('sub-add-quantity');
+          const qty = Math.max(1, Math.min(100, parseInt(qtyInput.value, 10) || 1));
+          qtyInput.value = '1';
+
+          if (selectedInvoiceKey) {
+            startNewInvoiceMode(true);
+          }
+
+          const existingIdx = draftSubItems.findIndex(x => x.classId === pickedLookupClass.id);
+          if (existingIdx >= 0) {
+            draftSubItems[existingIdx].quantity = Math.min(100, draftSubItems[existingIdx].quantity + qty);
+            draftSubItems[existingIdx].lineTotal = draftSubItems[existingIdx].unitPrice * draftSubItems[existingIdx].quantity;
+            showToast(`Đã cộng thêm số lượng cho lớp ${pickedLookupClass.classCode} (SL: ${draftSubItems[existingIdx].quantity}).`);
+          } else {
+            draftSubItems.push({
+              classId: pickedLookupClass.id,
+              classCode: pickedLookupClass.classCode,
+              className: pickedLookupClass.className,
+              courseTitle: pickedLookupClass.courseTitle,
+              unitPrice: Number(pickedLookupClass.price) || 0,
+              quantity: qty,
+              lineTotal: (Number(pickedLookupClass.price) || 0) * qty,
+              activeStudents: pickedLookupClass.activeStudents,
+              maxStudents: pickedLookupClass.maxStudents,
+              remainingSeats: pickedLookupClass.remainingSeats
+            });
+          }
+
+          renderSubItemsTable();
+        });
+
+        // Tương tác trên bảng Sub (Update số lượng trực tiếp / Xóa dòng nháp / Hủy dòng đã lưu)
+        document.getElementById('invoice-sub-tbody').addEventListener('change', (e) => {
+          const qtyEl = e.target.closest('[data-sub-qty-row]');
+          if (!qtyEl || selectedInvoiceKey) return;
+          const idx = Number(qtyEl.getAttribute('data-sub-qty-row'));
+          if (!draftSubItems[idx]) return;
+          const newQty = Math.max(1, Math.min(100, parseInt(qtyEl.value, 10) || 1));
+          draftSubItems[idx].quantity = newQty;
+          draftSubItems[idx].lineTotal = draftSubItems[idx].unitPrice * newQty;
+          renderSubItemsTable();
+        });
+
+        document.getElementById('invoice-sub-tbody').addEventListener('click', async (e) => {
+          // 1. Lưu SL trên dòng nháp
+          const draftQtyBtn = e.target.closest('[data-draft-update-qty]');
+          if (draftQtyBtn) {
+            const idx = Number(draftQtyBtn.getAttribute('data-draft-update-qty'));
+            const input = document.querySelector(`[data-sub-qty-row="${idx}"]`);
+            if (draftSubItems[idx] && input) {
+              const newQty = Math.max(1, Math.min(100, parseInt(input.value, 10) || 1));
+              draftSubItems[idx].quantity = newQty;
+              draftSubItems[idx].lineTotal = draftSubItems[idx].unitPrice * newQty;
+              renderSubItemsTable();
+              showToast(`Đã cập nhật số lượng lớp ${draftSubItems[idx].classCode} = ${newQty}.`);
+            }
+            return;
+          }
+
+          // 2. Xóa dòng nháp
+          const draftRemoveBtn = e.target.closest('[data-draft-remove]');
+          if (draftRemoveBtn) {
+            const idx = Number(draftRemoveBtn.getAttribute('data-draft-remove'));
+            if (draftSubItems[idx]) {
+              draftSubItems.splice(idx, 1);
+              renderSubItemsTable();
+            }
+            return;
+          }
+
+          // 3. Update số lượng trực tiếp vào CSDL cho dòng Hóa đơn đã lưu
+          const savedQtyBtn = e.target.closest('[data-saved-update-qty]');
+          if (savedQtyBtn) {
+            const idx = Number(savedQtyBtn.getAttribute('data-saved-update-qty'));
+            const paymentId = Number(savedQtyBtn.getAttribute('data-payment-id')) || 0;
+            const enrollmentId = Number(savedQtyBtn.getAttribute('data-enrollment-id')) || 0;
+            const input = document.querySelector(`[data-sub-qty-row="${idx}"]`);
+            const newQty = input ? parseInt(input.value, 10) : 0;
+            if (!newQty || newQty < 1 || newQty > 100) {
+              showToast('Số lượng phải từ 1 đến 100.', 'error');
+              return;
+            }
+
+            setBusy(savedQtyBtn, true, 'Lưu...');
+            try {
+              const res = await postJson('/Admin/api/Enrollments/Invoices/UpdateItemQuantity', {
+                paymentId,
+                enrollmentId,
+                quantity: newQty
+              });
+              showToast(res.message || 'Đã cập nhật số lượng và tổng tiền hóa đơn.');
+              if (res.invoiceKey) selectedInvoiceKey = res.invoiceKey;
+              await loadInvoices(true);
+            } catch (err) {
+              showToast(err.message, 'error');
+            } finally {
+              if (savedQtyBtn.isConnected) setBusy(savedQtyBtn, false);
+            }
+            return;
+          }
+
+          // 4. Hủy 1 dòng lớp học trong Hóa đơn đã lưu
+          const cancelLineBtn = e.target.closest('[data-saved-cancel-line]');
+          if (cancelLineBtn) {
+            const enrollmentId = Number(cancelLineBtn.getAttribute('data-saved-cancel-line')) || 0;
+            const classCode = cancelLineBtn.getAttribute('data-class-code') || '';
+            if (!confirm(`Xác nhận hủy ghi danh lớp ${classCode} trong hóa đơn này, hoàn tiền và trả lại chỗ trống cho lớp?`)) {
+              return;
+            }
+            setBusy(cancelLineBtn, true, 'Hủy...');
+            try {
+              const res = await postJson('/Admin/api/Enrollments/Invoices/Cancel', { enrollmentId });
+              showToast(res.message || 'Đã hủy dòng lớp học và hoàn trả chỗ trống.');
+              await loadInvoices(true);
+            } catch (err) {
+              showToast(err.message, 'error');
+            } finally {
+              if (cancelLineBtn.isConnected) setBusy(cancelLineBtn, false);
+            }
           }
         });
 
+        // Lưu Hóa đơn mới (Main + Sub)
+        document.getElementById('btn-save-invoice').addEventListener('click', async (e) => {
+          showFormError('');
+          const studentId = Number(document.getElementById('inv-student-id').value) || 0;
+          if (studentId <= 0) {
+            showFormError('Vui lòng bấm nút [...] để chọn học viên trước khi lưu hóa đơn.');
+            return;
+          }
+          if (draftSubItems.length === 0) {
+            showFormError('Vui lòng bấm nút [...] ở cột bên phải để thêm ít nhất 1 lớp học vào hóa đơn.');
+            return;
+          }
+
+          const payload = {
+            studentId,
+            paymentMethod: document.getElementById('inv-payment-method').value,
+            note: document.getElementById('inv-note').value.trim(),
+            items: draftSubItems.map(x => ({
+              classId: x.classId,
+              quantity: Math.max(1, parseInt(x.quantity, 10) || 1)
+            }))
+          };
+
+          const btn = e.currentTarget;
+          setBusy(btn, true, 'Đang lưu...');
+          try {
+            const res = await postJson('/Admin/api/Enrollments/Invoices/Create', payload);
+            showToast(res.message || 'Đã lập hóa đơn mới thành công.');
+            draftSubItems = [];
+            selectedInvoiceKey = res.invoiceKey || '';
+            await loadInvoices(true);
+          } catch (err) {
+            showFormError(err.message);
+          } finally {
+            setBusy(btn, false);
+          }
+        });
+
+        // Hủy / Hoàn tiền toàn bộ Hóa đơn đang chọn
+        document.getElementById('btn-cancel-invoice').addEventListener('click', async (e) => {
+          if (!selectedInvoiceKey) return;
+          const inv = invoicesCache.find(x => x.invoiceKey === selectedInvoiceKey);
+          if (!inv) return;
+          if (!confirm(`Xác nhận HỦY & HOÀN TIỀN toàn bộ hóa đơn ${inv.invoiceCode} của học viên ${inv.studentName}?\nHệ thống sẽ chuyển ghi danh sang Đã hủy, hoàn tiền giao dịch và trả lại chỗ trống cho các lớp học.`)) {
+            return;
+          }
+
+          const btn = e.currentTarget;
+          setBusy(btn, true, 'Đang hủy...');
+          try {
+            const res = await postJson('/Admin/api/Enrollments/Invoices/Cancel', {
+              invoiceKey: inv.invoiceKey
+            });
+            showToast(res.message || 'Đã hủy và hoàn tiền hóa đơn.');
+            await loadInvoices(true);
+          } catch (err) {
+            showToast(err.message, 'error');
+          } finally {
+            setBusy(btn, false);
+          }
+        });
+
+        // Xuất Excel danh sách ghi danh (giữ chuẩn tải tệp .xlsx trực tiếp)
         document.getElementById('btn-export-enrollments-csv').addEventListener('click', (e) => {
           if (isExportingCsv) return;
           const btn = e.currentTarget;
           isExportingCsv = true;
           setBusy(btn, true, 'Đang xuất...');
-          const params = buildFilterParams();
+          const search = document.getElementById('inv-search-input').value.trim();
+          const params = new URLSearchParams();
+          if (search) params.set('search', search);
           const qs = params.toString();
           window.location.href = qs ? `/Admin/api/Enrollments/ExportCsv?${qs}` : '/Admin/api/Enrollments/ExportCsv';
           showToast('Đang tải xuống tệp Excel (.xlsx) danh sách ghi danh...', 'info');
@@ -1298,78 +1517,36 @@
             setBusy(btn, false);
           }, 1500);
         });
-
         document.getElementById('btn-print-enrollments-pdf')?.addEventListener('click', async (e) => {
           const btn = e.currentTarget;
-          setBusy(btn, true, 'Đang chuẩn bị PDF...');
+          const origHtml = btn.innerHTML;
+          btn.disabled = true;
+          btn.textContent = 'Đang chuẩn bị PDF...';
           try {
             const allItems = [];
             let paymentStats = {};
             let page = 1;
             let totalPages = 1;
             do {
-              const params = buildFilterParams();
-              params.set('page', String(page));
-              params.set('pageSize', '50');
-              params.set('lookups', 'false');
-              const data = await fetchJson(`/Admin/api/Enrollments/List?${params.toString()}`);
+              const data = await fetchJson(`/Admin/api/Enrollments/List?page=${page}&pageSize=50&lookups=false`);
               if (Array.isArray(data.items)) allItems.push(...data.items);
               if (data.paymentStats) paymentStats = data.paymentStats;
               totalPages = Math.min(10, Number(data.pagination?.totalPages) || 1);
               page++;
             } while (page <= totalPages);
 
-            const classSel = document.getElementById('enrollments-class-filter');
-            const statusSel = document.getElementById('enrollments-status-filter');
-            const parts = [];
-            if (classSel && classSel.value && classSel.value !== '0') parts.push(`Lớp: ${classSel.selectedOptions[0]?.textContent || classSel.value}`);
-            if (statusSel && statusSel.value && statusSel.value !== 'all') parts.push(`Trạng thái: ${statusSel.selectedOptions[0]?.textContent || statusSel.value}`);
-            if (activeViewTab && activeViewTab !== 'all') parts.push(`Thanh toán: ${activeViewTab}`);
-            const qText = (searchInput?.value || '').trim();
-            if (qText) parts.push(`Từ khóa: "${qText}"`);
-
             window.AdminPdfReport?.openEnrollmentsReport({
               items: allItems,
               paymentStats,
-              filterSummary: parts.length > 0 ? parts.join(' • ') : 'Tất cả hồ sơ ghi danh'
+              filterSummary: 'Tất cả hồ sơ ghi danh'
             });
           } catch (err) {
             showToast(err.message || 'Không thể tải dữ liệu in báo cáo PDF.', 'error');
           } finally {
-            setBusy(btn, false);
+            btn.innerHTML = origHtml;
+            btn.disabled = false;
           }
         });
-
-        document.getElementById('enrollments-pagination').addEventListener('click', (e) => {
-          const pageBtn = e.target.closest('[data-page]');
-          if (!pageBtn || pageBtn.disabled) return;
-          const p = Number(pageBtn.getAttribute('data-page'));
-          if (p >= 1 && p !== currentPage) {
-            currentPage = p;
-            loadEnrollments();
-          }
-        });
-
-        const handleListClick = (e) => {
-          if (e.target.closest('[data-retry-load]')) {
-            loadEnrollments();
-            return;
-          }
-          if (e.target.closest('[data-reset-filters]')) {
-            resetAllFilters();
-            return;
-          }
-          const payBtn = e.target.closest('[data-view-payment]');
-          if (payBtn) {
-            openPaymentDetail(Number(payBtn.getAttribute('data-view-payment')));
-          }
-        };
-
-        const tbody = document.getElementById('enrollments-tbody');
-        const cardsContainer = document.getElementById('enrollments-cards-container');
-
-        tbody.addEventListener('click', handleListClick);
-        cardsContainer.addEventListener('click', handleListClick);
       });
     })();
   </script>

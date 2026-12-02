@@ -311,6 +311,161 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             }
         }
 
+        [HttpGet("/Admin/api/Subjects/TemplateExcel")]
+        public IActionResult DownloadTemplateExcel()
+        {
+            var headers = new[] { "Tên khóa học", "Mô tả" };
+            var sampleRows = new List<IReadOnlyList<object?>>
+            {
+                new object?[] { "Tiếng Anh Giao Tiếp Quốc Tế", "Lộ trình luyện phản xạ nghe nói thực tế từ cơ bản đến nâng cao" },
+                new object?[] { "Luyện Thi TOEIC 4 Kỹ Năng", "Chương trình ôn luyện chứng chỉ TOEIC chuẩn quốc tế" }
+            };
+
+            var bytes = AdminCoreHelpers.BuildXlsxWorkbook(
+                new AdminCoreHelpers.ExcelSheetSpec(
+                    "Mau Khoa Hoc",
+                    "MẪU NHẬP KHÓA HỌC",
+                    headers,
+                    sampleRows));
+
+            return File(bytes, AdminCoreHelpers.ExcelContentType, "mau-nhap-khoa-hoc.xlsx");
+        }
+
+        [HttpPost("/Admin/api/Subjects/ImportExcel")]
+        public async Task<IActionResult> ImportExcel(IFormFile? file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return this.ApiBadRequest("Vui lòng chọn tệp Excel (.xlsx) cần nhập.");
+            }
+            if (!file.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                return this.ApiBadRequest("Chỉ hỗ trợ định dạng tệp Excel chuẩn OpenXML (.xlsx).");
+            }
+            if (file.Length > 10 * 1024 * 1024)
+            {
+                return this.ApiBadRequest("Dung lượng tệp không được vượt quá 10 MB.");
+            }
+
+            List<List<string>> rows;
+            try
+            {
+                await using var stream = file.OpenReadStream();
+                rows = AdminCoreHelpers.ReadXlsxRows(stream);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Không thể đọc tệp Excel nhập khóa học.");
+                return this.ApiBadRequest("Tệp Excel không hợp lệ hoặc bị hỏng cấu trúc .xlsx.");
+            }
+
+            if (rows.Count == 0)
+            {
+                return this.ApiBadRequest("Tệp Excel không có dữ liệu.");
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({500_000_000L})", cancellationToken);
+
+                var existing = await _context.Subjects
+                    .AsNoTracking()
+                    .Select(s => new { s.Id, s.Name, s.Description })
+                    .ToListAsync(cancellationToken);
+
+                var existingNames = existing
+                    .Select(s => s.Name.Trim())
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                var existingCodes = existing
+                    .Select(s => ExtractSubjectCode(s.Id, s.Description, out _))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                var startRow = 0;
+                if (rows.Count > 0)
+                {
+                    var firstCol = (rows[0].ElementAtOrDefault(0) ?? string.Empty).Trim().ToLowerInvariant();
+                    if (firstCol.Contains("tên khóa học") || firstCol == "name" || firstCol == "subject")
+                    {
+                        startRow = 1;
+                    }
+                }
+
+                var now = DateTime.UtcNow;
+                var importedCount = 0;
+                var skippedCount = 0;
+                var nextAutoSeq = existing.Count + 1;
+
+                for (var r = startRow; r < rows.Count; r++)
+                {
+                    var row = rows[r];
+                    var rawName = (row.ElementAtOrDefault(0) ?? string.Empty).Trim();
+                    var rawDesc = (row.ElementAtOrDefault(1) ?? string.Empty).Trim();
+
+                    if (string.IsNullOrWhiteSpace(rawName) && string.IsNullOrWhiteSpace(rawDesc))
+                    {
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(rawName) || rawName.Length > MaxNameLength || existingNames.Contains(rawName))
+                    {
+                        skippedCount++;
+                        continue;
+                    }
+
+                    var cleanDesc = string.IsNullOrWhiteSpace(rawDesc)
+                        ? null
+                        : (rawDesc.Length > MaxDescriptionLength ? rawDesc[..MaxDescriptionLength] : rawDesc);
+
+                    string autoCode;
+                    do
+                    {
+                        autoCode = $"KH-{nextAutoSeq:D2}";
+                        nextAutoSeq++;
+                    } while (!existingCodes.Add(autoCode));
+
+                    existingNames.Add(rawName);
+                    _context.Subjects.Add(new Subject
+                    {
+                        Name = rawName,
+                        Description = BuildStoredDescription(autoCode, cleanDesc),
+                        IsActive = true,
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    });
+                    importedCount++;
+                }
+
+                if (importedCount > 0)
+                {
+                    await _context.SaveChangesAsync(cancellationToken);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
+
+                return Ok(new
+                {
+                    success = true,
+                    importedCount,
+                    skippedCount,
+                    message = importedCount > 0
+                        ? $"Đã nhập thành công {importedCount} khóa học mới{(skippedCount > 0 ? $" (bỏ qua {skippedCount} dòng trống/trùng tên)" : "")}."
+                        : $"Không có khóa học mới nào được thêm (đã bỏ qua {skippedCount} dòng trống hoặc trùng tên)."
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                return this.ApiCancelled();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi khi nhập danh sách khóa học từ Excel.");
+                await transaction.RollbackAsync(CancellationToken.None);
+                return this.ApiServerError("Không thể nhập khóa học từ tệp Excel.");
+            }
+        }
+
         [HttpPost("/Admin/api/Subjects/ToggleStatus/{id}")]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
         {
