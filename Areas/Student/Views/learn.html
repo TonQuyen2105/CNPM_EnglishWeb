@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Phòng học bài giảng - EnglishStudent</title>
+  <title>Phòng học bài giảng - Cổng học sinh</title>
   
   <!-- CSS Design System -->
   <link rel="stylesheet" href="../../../wwwroot/css/tokens.css">
@@ -311,7 +311,7 @@
               <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
             </svg>
           </div>
-          <span class="student-brand-title" style="font-weight: 800; font-size: 1.125rem; color: #1E40AF; letter-spacing: -0.02em;">EnglishStudent</span>
+          <span class="student-brand-title" style="font-weight: 800; font-size: 1.125rem; color: #1E40AF; letter-spacing: -0.02em;">Cổng học sinh</span>
         </a>
 
         <!-- Desktop Nav Links -->
@@ -504,14 +504,6 @@
             <video id="lesson-video-player" controls playsinline controlsList="nodownload" style="width: 100%; max-height: 480px; display: block; outline: none; margin: 0 auto; background: #000;">
               Trình duyệt của bạn không hỗ trợ thẻ video HTML5.
             </video>
-            <div id="video-real-info-bar" style="padding: 8px 16px; background: #0F172A; color: #94A3B8; font-size: 0.8125rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #1E293B;">
-              <span id="video-real-filename" style="font-weight: 600; color: #E2E8F0; display: flex; align-items: center; gap: 6px;">
-                <span style="color: #38BDF8;">🎬</span> Video bài giảng
-              </span>
-              <span style="font-size: 0.75rem; background: rgba(56, 189, 248, 0.15); color: #38BDF8; padding: 2px 8px; border-radius: 9999px; font-weight: 600;">
-                Supabase Storage MP4
-              </span>
-            </div>
           </div>
 
           <!-- Video Giả Lập / Placeholder (Khi bài học chưa có video upload) -->
@@ -655,9 +647,8 @@
   <div class="toast-container" id="toast-box"></div>
 
   <!-- Footer -->
-  <footer style="margin-top: auto; border-top: 1px solid var(--border-color); background: white; padding: 1.5rem; text-align: center; font-size: 0.8125rem; color: var(--text-muted);">
-    © 2026 Hệ Thống Trung Tâm Tiếng Anh EnglishLearning. Phòng học trực tuyến & Bài giảng học sinh.
-  </footer>
+  <footer id="student-shared-footer"></footer>
+  <script src="../../../wwwroot/js/student-footer.js"></script>
 
   <!-- Interactive Logic Script -->
   <script>
@@ -828,16 +819,36 @@
         showLoading(true, 'Đang chuẩn bị bài học...', 'Đang mở phòng học trực tuyến');
         try {
           let classId = paramClassId ? parseInt(paramClassId, 10) : null;
+          const targetLessonId = paramLessonId ? parseInt(paramLessonId, 10) : null;
 
-          // Nếu chưa có classId trên URL, tìm lớp học của học sinh
+          // Nếu chưa có classId trên URL, tìm đúng lớp học của học sinh (ưu tiên lớp chứa targetLessonId nếu có)
           if (!classId) {
             const userId = studentUser.id || 8;
-            const res = await fetch(`/api/v1/student/my-classes?user_id=${userId}`, { headers: getAuthHeaders() });
-            if (res.ok) {
-              const json = await res.json();
+            const [classesRes, lessonRes] = await Promise.all([
+              fetch(`/api/v1/student/my-classes?user_id=${userId}`, { headers: getAuthHeaders() }),
+              targetLessonId
+                ? fetch(`/api/v1/student/lessons/${targetLessonId}?user_id=${userId}`, { headers: getAuthHeaders() }).catch(() => null)
+                : Promise.resolve(null)
+            ]);
+
+            let targetCourseId = null;
+            if (lessonRes && lessonRes.ok) {
+              const lessonJson = await lessonRes.json();
+              if (lessonJson && lessonJson.success && lessonJson.data) {
+                targetCourseId = lessonJson.data.course_id || null;
+              }
+            }
+
+            if (classesRes.ok) {
+              const json = await classesRes.json();
               const classes = (json && json.success && Array.isArray(json.data)) ? json.data : [];
               if (classes.length > 0) {
-                classId = classes[0].class_id;
+                if (targetCourseId) {
+                  const matchedByCourse = classes.find(c => Number(c.course_id) === Number(targetCourseId));
+                  classId = matchedByCourse ? matchedByCourse.class_id : classes[0].class_id;
+                } else {
+                  classId = classes[0].class_id;
+                }
               }
             }
           }
@@ -847,7 +858,6 @@
           }
 
           currentClassId = classId;
-          const targetLessonId = paramLessonId ? parseInt(paramLessonId, 10) : null;
           await loadClassAndLessons(classId, targetLessonId);
 
         } catch (err) {
@@ -912,6 +922,23 @@
 
             if (chosenLessonId) {
               await loadLessonDetail(chosenLessonId);
+            } else {
+              const pageTitle = document.getElementById('page-lesson-title');
+              const pageSubtitle = document.getElementById('page-lesson-subtitle');
+              const teacherName = (classData.teachers && classData.teachers.length > 0)
+                ? classData.teachers[0].full_name
+                : 'Giáo viên bộ môn';
+              const classDisplay = classData.class_code
+                ? `${classData.class_name || ''} (${classData.class_code})`
+                : (classData.class_name || '');
+              if (pageTitle) {
+                pageTitle.textContent = classData.course_title
+                  ? `${classData.course_title}${classDisplay ? ' - ' + classDisplay : ''}`
+                  : 'Chưa có bài học';
+              }
+              if (pageSubtitle) {
+                pageSubtitle.textContent = `Khóa: ${classData.course_title || 'Khóa học'}${classDisplay ? ' • Lớp: ' + classDisplay : ''} • Giáo viên: ${teacherName}`;
+              }
             }
           }
         } catch (err) {
@@ -1027,7 +1054,12 @@
           ? currentClassData.teachers[0].full_name
           : 'Giáo viên bộ môn';
         const courseName = currentClassData?.course_title || detail.course_title || 'Tiếng Anh Giao Tiếp Cơ Bản';
-        if (pageSubtitle) pageSubtitle.textContent = `Khóa: ${courseName} • Giáo viên: ${teacherName}`;
+        const classDisplay = currentClassData?.class_name
+          ? `${currentClassData.class_name}${currentClassData.class_code ? ` (${currentClassData.class_code})` : ''}`
+          : '';
+        if (pageSubtitle) {
+          pageSubtitle.textContent = `Khóa: ${courseName}${classDisplay ? ` • Lớp: ${classDisplay}` : ''} • Giáo viên: ${teacherName}`;
+        }
 
         if (videoTitle) videoTitle.textContent = `Video bài giảng: ${detail.title} (22:45)`;
 
@@ -1070,7 +1102,6 @@
         // Cập nhật Video Player: Hỗ trợ phát video MP4 trực tiếp từ Supabase Storage
         const videoRealContainer = document.getElementById('video-real-container');
         const videoRealPlayer = document.getElementById('lesson-video-player');
-        const videoRealFilename = document.getElementById('video-real-filename');
         const videoWrapper = document.getElementById('video-wrapper');
 
         if (videoUrl) {
@@ -1079,9 +1110,6 @@
           if (videoRealPlayer) {
             videoRealPlayer.src = videoUrl;
             videoRealPlayer.load();
-          }
-          if (videoRealFilename) {
-            videoRealFilename.innerHTML = `<span style="color: #38BDF8;">🎬</span> Video bài giảng: <strong style="color: #F8FAFC; margin-left: 4px;">${escapeHtml(videoName || detail.title || 'Bài giảng')}</strong>`;
           }
         } else {
           if (videoRealContainer) videoRealContainer.style.display = 'none';

@@ -16,7 +16,7 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Không tải được bài giảng. Vui lòng thử lại.');
       root.replaceChildren();
-      document.title = data.title + ' - EnglishStudent';
+      document.title = data.title + ' - Cổng học sinh';
       document.querySelectorAll('[data-lesson-name]').forEach(n => n.textContent = data.profile.fullName);
       document.querySelectorAll('[data-lesson-email]').forEach(n => n.textContent = data.profile.email);
       document.querySelectorAll('[data-lesson-avatar]').forEach(n => n.textContent = (data.profile.fullName || '?').split(/\s+/).slice(-2).map(x => x[0]).join(''));

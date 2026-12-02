@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Hóa đơn & Lịch sử thanh toán - EnglishStudent</title>
+  <title>Hóa đơn & Lịch sử thanh toán - Cổng học sinh</title>
   
   <!-- CSS Design System -->
   <link rel="stylesheet" href="../../../wwwroot/css/tokens.css">
@@ -130,33 +130,69 @@
       border-color: var(--primary-600);
     }
 
-    /* Modal styles */
-    .modal-backdrop {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 2000;
-      opacity: 0; visibility: hidden;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
+    /* Main-Sub Form Layout */
+    .invoices-main-sub-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+      margin-bottom: 2rem;
     }
-    .modal-backdrop.show {
-      opacity: 1; visibility: visible;
+    .invoices-main-sub-layout.has-selection {
+      grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr);
     }
-    .modal-dialog {
+    .invoices-main-sub-layout.has-selection .invoices-table-cell {
+      padding: 0.875rem 0.75rem !important;
+    }
+    .invoice-row {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+      cursor: pointer;
+    }
+    .invoice-row:hover {
+      background-color: #F8FAFC;
+    }
+    .invoice-row.selected {
+      background-color: #EFF6FF;
+      box-shadow: inset 3px 0 0 #2563EB;
+    }
+    .invoice-row.selected:hover {
+      background-color: #DBEAFE;
+    }
+    .invoice-sub-panel {
+      display: none;
       background: #FFFFFF;
-      width: 95%; max-width: 650px;
-      border-radius: var(--radius-xl);
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-      transform: scale(0.95);
-      transition: transform 0.2s ease;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
       overflow: hidden;
-      max-height: 90vh;
-      display: flex;
+      position: sticky;
+      top: 80px;
+      max-height: calc(100vh - 100px);
       flex-direction: column;
+      animation: subPanelSlideIn 0.18s ease-out;
     }
-    .modal-backdrop.show .modal-dialog {
-      transform: scale(1);
+    .invoices-main-sub-layout.has-selection .invoice-sub-panel {
+      display: flex;
+    }
+    @keyframes subPanelSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @media (max-width: 1120px) {
+      .invoices-main-sub-layout.has-selection {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .invoice-sub-panel {
+        position: static;
+        max-height: none;
+      }
     }
 
     /* Print styles */
@@ -167,12 +203,20 @@
       #print-receipt-section, #print-receipt-section * {
         visibility: visible;
       }
+      .invoice-sub-panel {
+        position: static !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
       #print-receipt-section {
         position: absolute;
         left: 0;
         top: 0;
         width: 100%;
         padding: 20px;
+        overflow: visible !important;
       }
       .no-print {
         display: none !important;
@@ -194,7 +238,7 @@
               <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
             </svg>
           </div>
-          <span class="student-brand-title" style="font-weight: 800; font-size: 1.125rem; color: #1E40AF; letter-spacing: -0.02em;">EnglishStudent</span>
+          <span class="student-brand-title" style="font-weight: 800; font-size: 1.125rem; color: #1E40AF; letter-spacing: -0.02em;">Cổng học sinh</span>
         </a>
 
         <!-- Desktop Nav Links -->
@@ -459,30 +503,138 @@
       </div>
     </div>
 
-    <!-- Invoices Table Card -->
-    <div class="card" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 2rem;">
-      <div style="overflow-x: auto;">
-        <table class="table" style="margin: 0; width: 100%; border-collapse: collapse;">
-          <thead>
-            <tr style="background-color: #F8FAFC; border-bottom: 1px solid var(--border-color); text-align: left;">
-              <th style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Mã hóa đơn / GD</th>
-              <th style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Khóa học & Lớp học</th>
-              <th style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Số tiền thanh toán</th>
-              <th style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Phương thức</th>
-              <th style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Thời gian thanh toán</th>
-              <th style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Trạng thái</th>
-              <th style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569; text-align: right;">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody id="invoices-tbody">
-            <tr>
-              <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
-                Đang tải danh sách hóa đơn...
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    <!-- Main-Sub Form Layout (Danh sách hóa đơn bên trái - Chi tiết hóa đơn bên phải) -->
+    <div class="invoices-main-sub-layout" id="invoices-main-sub-layout">
+      <!-- MAIN PANEL: Invoices Table Card -->
+      <div class="card" id="invoices-table-card" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin: 0;">
+        <div style="overflow-x: auto;">
+          <table class="table" style="margin: 0; width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background-color: #F8FAFC; border-bottom: 1px solid var(--border-color); text-align: left;">
+                <th class="invoices-table-cell" style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Mã hóa đơn / GD</th>
+                <th class="invoices-table-cell" style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Khóa học & Lớp học</th>
+                <th class="invoices-table-cell" style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Số tiền thanh toán</th>
+                <th class="invoices-table-cell" style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Phương thức</th>
+                <th class="invoices-table-cell" style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Thời gian thanh toán</th>
+                <th class="invoices-table-cell" style="padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700; color: #475569;">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
+                  Đang tải danh sách hóa đơn...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      <!-- SUB PANEL: Chi tiết hóa đơn / Biên lai nằm bên phải -->
+      <aside class="invoice-sub-panel" id="invoice-detail-panel" aria-label="Chi tiết hóa đơn đã chọn">
+        <!-- Sub-panel Header -->
+        <div style="padding: 1.125rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; flex-shrink: 0;">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+              🧾
+            </div>
+            <div style="min-width: 0;">
+              <h3 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0;">Biên lai thu học phí điện tử</h3>
+              <div style="font-size: 0.75rem; color: var(--text-muted);" id="detail-invoice-date">Ngày giao dịch: --/--/----</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon no-print" id="btn-close-detail-panel" title="Đóng chi tiết" style="width: 32px; height: 32px; padding: 0; flex-shrink: 0;">✕</button>
+        </div>
+
+        <!-- Sub-panel Body / Printable Receipt -->
+        <div id="print-receipt-section" style="padding: 1.25rem; overflow-y: auto; flex: 1;">
+          <!-- Organization Header -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 1.125rem; border-bottom: 2px dashed #E2E8F0; padding-bottom: 0.875rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 1rem; font-weight: 800; color: var(--primary-700);">TRUNG TÂM TIẾNG ANH ENGLISHLIST</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Hệ thống Đào tạo & Khảo thí chuẩn Quốc Tế</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Hotline: 1900 6868 • Email: support@englishlearning.example</div>
+            </div>
+            <div style="text-align: right;">
+              <span class="badge badge-success" id="detail-status-badge" style="font-size: 0.75rem; padding: 4px 10px; font-weight: 700;">✓ ĐÃ THANH TOÁN</span>
+            </div>
+          </div>
+
+          <!-- Student & Invoice Info Grid -->
+          <div style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1.125rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; font-size: 0.8125rem;">
+              <div>
+                <span style="color: var(--text-muted);">Mã hóa đơn:</span>
+                <strong style="display: block; color: #0F172A; font-family: monospace; font-size: 0.8125rem; word-break: break-all;" id="detail-tx-code">PAY-0000</strong>
+              </div>
+              <div>
+                <span style="color: var(--text-muted);">Học viên thanh toán:</span>
+                <strong style="display: block; color: #0F172A;" id="detail-student-name">Trần Hoàng</strong>
+              </div>
+              <div>
+                <span style="color: var(--text-muted);">Email học viên:</span>
+                <strong style="display: block; color: #0F172A; word-break: break-word;" id="detail-student-email">student@englishlearning.example</strong>
+              </div>
+              <div>
+                <span style="color: var(--text-muted);">Phương thức:</span>
+                <strong style="display: block; color: #0F172A;" id="detail-payment-method">Chuyển khoản</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course / Class Detail Item -->
+          <div style="margin-bottom: 1.125rem;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.8125rem;">
+              <thead>
+                <tr style="background: #F1F5F9; border-bottom: 1px solid var(--border-color); text-align: left;">
+                  <th style="padding: 0.625rem 0.75rem; font-weight: 700;">Nội dung thanh toán</th>
+                  <th style="padding: 0.625rem 0.75rem; font-weight: 700; text-align: right; white-space: nowrap;">Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 0.75rem;">
+                    <strong style="color: #0F172A; display: block; font-size: 0.875rem;" id="detail-course-title">Tiếng anh</strong>
+                    <div style="font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px;">
+                      Lớp đăng ký: <span style="font-weight: 600; color: #2563EB;" id="detail-class-name">DCT123C5</span>
+                      <span id="detail-class-code" style="color: var(--text-muted);">[TAVP]</span>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;" id="detail-note">
+                      Thanh toán học phí lớp DCT123C5
+                    </div>
+                  </td>
+                  <td style="padding: 0.75rem; text-align: right; font-weight: 700; font-size: 0.9375rem; color: #0F172A; white-space: nowrap;" id="detail-item-price">
+                    3.000.000 ₫
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td style="padding: 0.875rem 0.75rem; font-size: 0.9375rem; font-weight: 700; color: #0F172A;">Tổng thanh toán:</td>
+                  <td style="padding: 0.875rem 0.75rem; text-align: right; font-size: 1.125rem; font-weight: 800; color: #059669; white-space: nowrap;" id="detail-total-amount">
+                    3.000.000 ₫
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Receipt Footer Note -->
+          <div style="text-align: center; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.875rem; line-height: 1.5;">
+            Biên lai điện tử có giá trị xác nhận học viên đã hoàn thành nghĩa vụ học phí cho lớp học tương ứng.<br>
+            Cảm ơn bạn đã đồng hành cùng Hệ Thống Trung Tâm Dạy Học!
+          </div>
+        </div>
+
+        <!-- Sub-panel Actions (No Print) -->
+        <div style="padding: 0.875rem 1.25rem; border-top: 1px solid var(--border-color); background: #F8FAFC; display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0;" class="no-print">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-detail-close" style="font-weight: 600;">Đóng</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-print-receipt" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            In biên lai / Lưu PDF
+          </button>
+        </div>
+      </aside>
     </div>
 
     <!-- Empty State Container -->
@@ -499,121 +651,9 @@
 
   </main>
 
-  <!-- MODAL CHI TIẾT HÓA ĐƠN / BIÊN LAI -->
-  <div class="modal-backdrop" id="invoice-modal">
-    <div class="modal-dialog">
-      <!-- Modal Header -->
-      <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 36px; height: 36px; border-radius: 8px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-            🧾
-          </div>
-          <div>
-            <h3 style="font-size: 1.0625rem; font-weight: 700; color: #0F172A; margin: 0;">Biên lai thu học phí điện tử</h3>
-            <div style="font-size: 0.75rem; color: var(--text-muted);" id="modal-invoice-date">Ngày giao dịch: --/--/----</div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-ghost btn-icon no-print" id="btn-close-modal" style="width: 32px; height: 32px; padding: 0;">✕</button>
-      </div>
-
-      <!-- Modal Body / Printable Receipt -->
-      <div id="print-receipt-section" style="padding: 1.5rem; overflow-y: auto;">
-        
-        <!-- Organization Header -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; border-bottom: 2px dashed #E2E8F0; padding-bottom: 1rem;">
-          <div>
-            <div style="font-size: 1.125rem; font-weight: 800; color: var(--primary-700);">TRUNG TÂM TIẾNG ANH ENGLISHLIST</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Hệ thống Đào tạo & Khảo thí Tiếng Anh chuẩn Quốc Tế</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">Hotline: 1900 6868 • Email: support@englishlearning.example</div>
-          </div>
-          <div style="text-align: right;">
-            <span class="badge badge-success" id="modal-status-badge" style="font-size: 0.8125rem; padding: 4px 10px; font-weight: 700;">✓ ĐÃ THANH TOÁN</span>
-          </div>
-        </div>
-
-        <!-- Student & Invoice Info Grid -->
-        <div style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; font-size: 0.8125rem;">
-            <div>
-              <span style="color: var(--text-muted);">Mã hóa đơn:</span>
-              <strong style="display: block; color: #0F172A; font-family: monospace; font-size: 0.875rem;" id="modal-tx-code">PAY-0000</strong>
-            </div>
-            <div>
-              <span style="color: var(--text-muted);">Học viên thanh toán:</span>
-              <strong style="display: block; color: #0F172A;" id="modal-student-name">Trần Hoàng</strong>
-            </div>
-            <div>
-              <span style="color: var(--text-muted);">Email học viên:</span>
-              <strong style="display: block; color: #0F172A;" id="modal-student-email">student@englishlearning.example</strong>
-            </div>
-            <div>
-              <span style="color: var(--text-muted);">Phương thức:</span>
-              <strong style="display: block; color: #0F172A;" id="modal-payment-method">Chuyển khoản</strong>
-            </div>
-          </div>
-        </div>
-
-        <!-- Course / Class Detail Item -->
-        <div style="margin-bottom: 1.5rem;">
-          <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
-            <thead>
-              <tr style="background: #F1F5F9; border-bottom: 1px solid var(--border-color); text-align: left;">
-                <th style="padding: 0.625rem 0.75rem; font-weight: 700;">Nội dung thanh toán</th>
-                <th style="padding: 0.625rem 0.75rem; font-weight: 700; text-align: right;">Thành tiền</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="border-bottom: 1px solid var(--border-color);">
-                <td style="padding: 0.75rem;">
-                  <strong style="color: #0F172A; display: block;" id="modal-course-title">Tiếng anh</strong>
-                  <div style="font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px;">
-                    Lớp đăng ký: <span style="font-weight: 600; color: #2563EB;" id="modal-class-name">DCT123C5</span>
-                    <span id="modal-class-code" style="color: var(--text-muted);">[TAVP]</span>
-                  </div>
-                  <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;" id="modal-note">
-                    Thanh toán học phí lớp DCT123C5
-                  </div>
-                </td>
-                <td style="padding: 0.75rem; text-align: right; font-weight: 700; font-size: 1rem; color: #0F172A;" id="modal-item-price">
-                  3.000.000 ₫
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td style="padding: 1rem 0.75rem; font-size: 1rem; font-weight: 700; color: #0F172A;">Tổng thanh toán:</td>
-                <td style="padding: 1rem 0.75rem; text-align: right; font-size: 1.25rem; font-weight: 800; color: #059669;" id="modal-total-amount">
-                  3.000.000 ₫
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <!-- Receipt Footer Note -->
-        <div style="text-align: center; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 1rem;">
-          Biên lai điện tử có giá trị xác nhận học viên đã hoàn thành nghĩa vụ học phí cho lớp học tương ứng.<br>
-          Cảm ơn bạn đã đồng hành cùng EnglishLearning!
-        </div>
-
-      </div>
-
-      <!-- Modal Actions (No Print) -->
-      <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); background: #F8FAFC; display: flex; justify-content: flex-end; gap: 8px;" class="no-print">
-        <button type="button" class="btn btn-secondary" id="btn-modal-close" style="font-weight: 600;">Đóng</button>
-        <button type="button" class="btn btn-primary" id="btn-print-receipt" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-          In biên lai / Lưu PDF
-        </button>
-      </div>
-
-    </div>
-  </div>
-
   <!-- FOOTER -->
-  <footer style="margin-top: auto; border-top: 1px solid var(--border-color); background: white; padding: 1.5rem; text-align: center; font-size: 0.8125rem; color: var(--text-muted);">
-    © 2026 Hệ Thống Trung Tâm Tiếng Anh EnglishLearning. Đầy đủ giao diện & dữ liệu mẫu mô phỏng.
-  </footer>
+  <footer id="student-shared-footer"></footer>
+  <script src="../../../wwwroot/js/student-footer.js"></script>
 
   <!-- SCRIPT QUẢN LÝ DỮ LIỆU HÓA ĐƠN -->
   <script>
@@ -621,7 +661,9 @@
       let rawPayments = [];
       let currentFilter = 'all';
       let currentQuery = '';
+      let selectedPaymentId = null;
 
+      const mainSubLayout = document.getElementById('invoices-main-sub-layout');
       const tbody = document.getElementById('invoices-tbody');
       const emptyContainer = document.getElementById('invoices-empty');
       const searchInput = document.getElementById('invoice-search-input');
@@ -638,10 +680,10 @@
       const tabCompleted = document.getElementById('tab-completed');
       const tabRefunded = document.getElementById('tab-refunded');
 
-      // Modal elements
-      const modal = document.getElementById('invoice-modal');
-      const btnCloseModal = document.getElementById('btn-close-modal');
-      const btnModalClose = document.getElementById('btn-modal-close');
+      // Sub-panel elements
+      const detailPanel = document.getElementById('invoice-detail-panel');
+      const btnCloseDetailPanel = document.getElementById('btn-close-detail-panel');
+      const btnDetailClose = document.getElementById('btn-detail-close');
       const btnPrint = document.getElementById('btn-print-receipt');
 
       function escapeHtml(str) {
@@ -694,7 +736,7 @@
         } catch (err) {
           console.error('Error fetching payments:', err);
           if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--danger-500); padding: 2rem;">Lỗi tải dữ liệu hóa đơn. Vui lòng thử lại sau.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger-500); padding: 2rem;">Lỗi tải dữ liệu hóa đơn. Vui lòng thử lại sau.</td></tr>`;
           }
         }
       }
@@ -774,6 +816,8 @@
 
         if (filtered.length === 0) {
           tbody.innerHTML = '';
+          closeDetailPanel();
+          if (mainSubLayout) mainSubLayout.style.display = 'none';
           if (emptyContainer) {
             emptyContainer.style.display = 'block';
             const descEl = document.getElementById('empty-desc');
@@ -786,20 +830,26 @@
           return;
         }
 
+        if (mainSubLayout) mainSubLayout.style.display = 'grid';
         if (emptyContainer) emptyContainer.style.display = 'none';
+
+        if (selectedPaymentId !== null && !filtered.some(p => p.id === selectedPaymentId)) {
+          closeDetailPanel();
+        }
 
         tbody.innerHTML = filtered.map(p => {
           const methodInfo = getPaymentMethodDisplay(p.payment_method);
           const statusMeta = getPaymentStatusMeta(p.status);
           const statusBadge = statusMeta.tableHtml;
+          const isSelected = selectedPaymentId === p.id;
 
           const courseTitle = p.course_title || 'Khóa học';
           const className = p.class_name || 'Lớp học';
           const classCodeBadge = p.class_code ? `<span style="font-size: 0.75rem; color: #2563EB; font-weight: 600; margin-left: 4px;">[${escapeHtml(p.class_code)}]</span>` : '';
 
           return `
-            <tr style="border-bottom: 1px solid var(--border-color); transition: background-color var(--transition-fast);">
-              <td style="padding: 1rem;">
+            <tr class="invoice-row${isSelected ? ' selected' : ''}" data-id="${p.id}" tabindex="0" role="button" aria-selected="${isSelected ? 'true' : 'false'}">
+              <td class="invoices-table-cell" style="padding: 1rem;">
                 <div style="font-family: monospace; font-weight: 700; color: #1E293B; font-size: 0.8125rem;">
                   ${escapeHtml(p.transaction_code)}
                 </div>
@@ -807,7 +857,7 @@
                   Mã đơn: #${p.id}
                 </div>
               </td>
-              <td style="padding: 1rem;">
+              <td class="invoices-table-cell" style="padding: 1rem;">
                 <div style="font-weight: 700; color: #0F172A; font-size: 0.875rem;">
                   ${escapeHtml(courseTitle)}
                 </div>
@@ -816,44 +866,57 @@
                   ${classCodeBadge}
                 </div>
               </td>
-              <td style="padding: 1rem;">
-                <strong style="color: ${statusMeta.amountColor}; font-size: 1rem; font-weight: 800;">
+              <td class="invoices-table-cell" style="padding: 1rem;">
+                <strong style="color: ${statusMeta.amountColor}; font-size: 1rem; font-weight: 800; white-space: nowrap;">
                   ${formatMoney(p.amount)}
                 </strong>
               </td>
-              <td style="padding: 1rem;">
+              <td class="invoices-table-cell" style="padding: 1rem;">
                 <span style="font-size: 0.8125rem; color: #334155; display: inline-flex; align-items: center; gap: 4px;">
                   <span>${methodInfo.icon}</span>
                   <span>${escapeHtml(methodInfo.label)}</span>
                 </span>
               </td>
-              <td style="padding: 1rem; font-size: 0.8125rem; color: var(--text-secondary);">
+              <td class="invoices-table-cell" style="padding: 1rem; font-size: 0.8125rem; color: var(--text-secondary);">
                 ${formatDate(p.paid_at || p.created_at)}
               </td>
-              <td style="padding: 1rem;">
+              <td class="invoices-table-cell" style="padding: 1rem;">
                 ${statusBadge}
-              </td>
-              <td style="padding: 1rem; text-align: right;">
-                <button type="button" class="btn btn-sm btn-secondary btn-view-invoice" data-id="${p.id}" style="font-weight: 600; white-space: nowrap;">
-                  🔍 Xem chi tiết
-                </button>
               </td>
             </tr>
           `;
         }).join('');
 
-        // Attach modal triggers
-        document.querySelectorAll('.btn-view-invoice').forEach(btn => {
-          btn.addEventListener('click', function () {
-            const pid = parseInt(this.getAttribute('data-id'), 10);
+        // Click hoặc nhấn Enter/Space vào dòng bất kỳ để mở chi tiết ở sub-panel bên phải
+        tbody.querySelectorAll('.invoice-row').forEach(row => {
+          function selectCurrentRow() {
+            const pid = parseInt(row.getAttribute('data-id'), 10);
             const item = rawPayments.find(x => x.id === pid);
-            if (item) openInvoiceModal(item);
+            if (item) openInvoiceDetailPanel(item);
+          }
+
+          row.addEventListener('click', selectCurrentRow);
+          row.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectCurrentRow();
+            }
           });
         });
       }
 
-      function openInvoiceModal(p) {
-        if (!modal) return;
+      function updateRowSelectionHighlight() {
+        if (!tbody) return;
+        tbody.querySelectorAll('.invoice-row').forEach(row => {
+          const pid = parseInt(row.getAttribute('data-id'), 10);
+          const isSelected = pid === selectedPaymentId;
+          row.classList.toggle('selected', isSelected);
+          row.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        });
+      }
+
+      function openInvoiceDetailPanel(p) {
+        if (!detailPanel || !mainSubLayout) return;
 
         let studentName = 'Trần Hoàng';
         let studentEmail = 'student@englishlearning.example';
@@ -869,46 +932,55 @@
           if (u.email) studentEmail = u.email;
         } catch (e) {}
 
+        selectedPaymentId = p.id;
+        updateRowSelectionHighlight();
+
         const dateStr = formatDate(p.paid_at || p.created_at);
         const methodInfo = getPaymentMethodDisplay(p.payment_method);
 
-        document.getElementById('modal-invoice-date').textContent = `Ngày thanh toán: ${dateStr}`;
-        document.getElementById('modal-tx-code').textContent = p.transaction_code || `PAY-${p.id}`;
-        document.getElementById('modal-student-name').textContent = studentName;
-        document.getElementById('modal-student-email').textContent = studentEmail;
-        document.getElementById('modal-payment-method').textContent = `${methodInfo.icon} ${methodInfo.label}`;
+        document.getElementById('detail-invoice-date').textContent = `Ngày thanh toán: ${dateStr}`;
+        document.getElementById('detail-tx-code').textContent = p.transaction_code || `PAY-${p.id}`;
+        document.getElementById('detail-student-name').textContent = studentName;
+        document.getElementById('detail-student-email').textContent = studentEmail;
+        document.getElementById('detail-payment-method').textContent = `${methodInfo.icon} ${methodInfo.label}`;
 
-        document.getElementById('modal-course-title').textContent = p.course_title || 'Khóa học tiếng Anh';
-        document.getElementById('modal-class-name').textContent = p.class_name || 'Lớp học';
-        document.getElementById('modal-class-code').textContent = p.class_code ? `[${p.class_code}]` : '';
-        document.getElementById('modal-note').textContent = p.note || `Thanh toán học phí lớp ${p.class_name || ''}`;
+        document.getElementById('detail-course-title').textContent = p.course_title || 'Khóa học tiếng Anh';
+        document.getElementById('detail-class-name').textContent = p.class_name || 'Lớp học';
+        document.getElementById('detail-class-code').textContent = p.class_code ? `[${p.class_code}]` : '';
+        document.getElementById('detail-note').textContent = p.note || `Thanh toán học phí lớp ${p.class_name || ''}`;
 
         const priceStr = formatMoney(p.amount);
         const statusMeta = getPaymentStatusMeta(p.status);
-        const modalBadge = document.getElementById('modal-status-badge');
-        if (modalBadge) {
-          modalBadge.className = statusMeta.modalClass;
-          modalBadge.textContent = statusMeta.modalText;
+        const detailBadge = document.getElementById('detail-status-badge');
+        if (detailBadge) {
+          detailBadge.className = statusMeta.modalClass;
+          detailBadge.textContent = statusMeta.modalText;
         }
-        document.getElementById('modal-item-price').textContent = priceStr;
-        const modalTotalEl = document.getElementById('modal-total-amount');
-        modalTotalEl.textContent = priceStr;
-        modalTotalEl.style.color = statusMeta.amountColor;
+        document.getElementById('detail-item-price').textContent = priceStr;
+        const detailTotalEl = document.getElementById('detail-total-amount');
+        detailTotalEl.textContent = priceStr;
+        detailTotalEl.style.color = statusMeta.amountColor;
 
-        modal.classList.add('show');
+        mainSubLayout.classList.add('has-selection');
+
+        if (window.innerWidth <= 1120) {
+          detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       }
 
-      function closeModal() {
-        if (modal) modal.classList.remove('show');
+      function closeDetailPanel() {
+        selectedPaymentId = null;
+        if (mainSubLayout) mainSubLayout.classList.remove('has-selection');
+        updateRowSelectionHighlight();
       }
 
-      if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
-      if (btnModalClose) btnModalClose.addEventListener('click', closeModal);
-      if (modal) {
-        modal.addEventListener('click', function (e) {
-          if (e.target === modal) closeModal();
-        });
-      }
+      if (btnCloseDetailPanel) btnCloseDetailPanel.addEventListener('click', closeDetailPanel);
+      if (btnDetailClose) btnDetailClose.addEventListener('click', closeDetailPanel);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && selectedPaymentId !== null) {
+          closeDetailPanel();
+        }
+      });
       if (btnPrint) {
         btnPrint.addEventListener('click', function () {
           window.print();
@@ -957,10 +1029,10 @@
       }
       if (window.location.search.includes('openModal')) {
         const checkInterval = setInterval(() => {
-          const btn = document.querySelector('.btn-view-invoice');
-          if (btn) {
+          const row = document.querySelector('.invoice-row');
+          if (row) {
             clearInterval(checkInterval);
-            btn.click();
+            row.click();
           }
         }, 100);
       }
