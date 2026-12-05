@@ -34,6 +34,9 @@ namespace CNPM_EnglishLearning.Models.Entities
         [Column("price")]
         public decimal Price { get; set; } = 0;
 
+        [Column("discount_percent")]
+        public short DiscountPercent { get; set; } = 0;
+
         [Column("is_published")]
         public bool IsPublished { get; set; } = true;
 

@@ -27,6 +27,9 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Interfaces
         Task<ServiceResult<PaymentDto>> GetPaymentDetailAsync(int studentId, int paymentId);
         Task<ServiceResult<List<CourseReviewItemDto>>> GetCourseReviewsAsync(int courseId, int page, int limit);
         Task<ServiceResult<CourseReviewItemDto>> SubmitCourseReviewAsync(int studentId, int courseId, CreateCourseReviewRequestDto request);
+        Task<ServiceResult<StudentVouchersResponseDto>> GetStudentVouchersAsync(int studentId, string? status, decimal? orderAmount, string? search);
+        Task<ServiceResult<StudentVoucherItemDto>> ClaimPublicVoucherAsync(int studentId, int voucherId);
+        Task<ServiceResult<StudentVoucherItemDto>> ClaimVoucherByCodeAsync(int studentId, string code);
     }
 
     /// <summary>

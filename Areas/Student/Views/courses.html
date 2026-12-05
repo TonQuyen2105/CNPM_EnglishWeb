@@ -140,6 +140,51 @@
         max-width: 100% !important;
       }
     }
+    /* Modal Đăng Ký Lớp Học - 2 Cột (Trái: Lớp học & Thanh toán | Phải: Danh sách Voucher hợp lệ) */
+    .enroll-modal-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .enroll-vouchers-column {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+    }
+    .enroll-voucher-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.875rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .enroll-voucher-card:hover:not(.disabled) {
+      border-color: #93C5FD;
+      background: #F8FAFF;
+    }
+    .enroll-voucher-card.selected {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+    .enroll-voucher-card.disabled {
+      opacity: 0.65;
+      background: #F1F5F9;
+      cursor: not-allowed;
+    }
+    @media (max-width: 900px) {
+      .enroll-modal-columns {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .enroll-vouchers-column {
+        position: static;
+      }
+    }
   </style>
 </head>
 <body style="background-color: var(--bg-page); min-height: 100vh; display: flex; flex-direction: column;">
@@ -241,6 +286,7 @@
             <a href="my-classes.html" class="dropdown-item"><span>Lớp của tôi</span></a>
             <a href="results.html" class="dropdown-item"><span>Kết quả bài thi</span></a>
             <a href="progress.html" class="dropdown-item" id="menu-item-progress"><span>Tiến độ học tập</span></a>
+            <a href="vouchers.html" class="dropdown-item" id="menu-item-vouchers"><span>Kho Voucher</span></a>
             <a href="invoices.html" class="dropdown-item" id="menu-item-invoices"><span>Hóa đơn</span></a>
             <div class="dropdown-divider"></div>
             <a href="../../../index.html" class="dropdown-item text-danger" id="btn-topbar-logout"><span>Đăng xuất</span></a>
@@ -308,11 +354,15 @@
   <main class="page-container" id="app-main-content" style="max-width: 1280px; margin: 0 auto; width: 100%; padding: 1.5rem; flex: 1;">
     
     <!-- Page Header -->
-    <div class="page-header" style="margin-bottom: 1.25rem;">
+    <div class="page-header" style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
       <div>
         <h1 class="page-header-title">Khám phá các khóa học tiếng Anh</h1>
         <p class="page-header-subtitle">Lộ trình học chuẩn quốc tế từ Giao tiếp cơ bản đến Luyện thi IELTS / TOEIC chất lượng cao</p>
       </div>
+      <a href="vouchers.html" class="btn btn-sm" id="btn-go-vouchers" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-weight: 700; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;">
+        <span>🎟️ Kho Voucher của bạn (<span id="top-valid-voucher-count">0</span> hợp lệ)</span>
+        <span>→</span>
+      </a>
     </div>
 
     <!-- Filter & Search Toolbar Card (Tái sử dụng chuẩn component.css) -->
@@ -401,7 +451,7 @@
             <span class="badge badge-info" style="font-weight: 600;">Cơ bản (Beginner)</span>
           </span>
           <span style="font-size: 0.8125rem; color: #FDE68A; font-weight: 600;" id="detail-rating-badge">
-            ⭐ 5.0 (0 đánh giá)
+            ⭐ 0.0 (0 đánh giá)
           </span>
         </div>
         <h2 id="detail-course-title" style="margin: 0 0 6px 0; font-size: 1.35rem; font-weight: 800; color: #FFFFFF; line-height: 1.3;">
@@ -537,77 +587,135 @@
     </div>
   </div>
 
-  <!-- Modal Đăng Ký Lớp Học Của Khóa Học (Hỗ trợ chọn đăng ký nhiều lớp học cùng lúc & kiểm tra không trùng lịch) -->
+  <!-- Modal Đăng Ký Lớp Học Của Khóa Học (2 cột: Lớp học & Thanh toán bên trái, Voucher hợp lệ bên phải) -->
   <div class="modal-backdrop-custom" id="modal-enroll-course" style="display: none;">
-    <div class="modal-dialog-custom" style="max-width: 680px; width: 95%; max-height: calc(100vh - 40px); display: flex; flex-direction: column; overflow: hidden;">
-      <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+    <div class="modal-dialog-custom" style="max-width: 1080px; width: 96%; max-height: calc(100vh - 36px); display: flex; flex-direction: column; overflow: hidden;">
+      <div style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
         <div>
           <h3 style="margin: 0; font-size: 1.125rem; font-weight: 700; color: #0F172A;" id="enroll-modal-title">📝 Đăng ký lớp học</h3>
-          <p style="margin: 2px 0 0; font-size: 0.8125rem; color: var(--text-muted);" id="enroll-modal-subtitle">Chọn các lớp học phù hợp và kiểm tra thời khóa biểu không trùng lịch</p>
+          <p style="margin: 2px 0 0; font-size: 0.8125rem; color: var(--text-muted);" id="enroll-modal-subtitle">Chọn lớp học, áp dụng giảm giá khóa học và tối đa 1 voucher hợp lệ bên phải</p>
         </div>
         <button type="button" class="btn-icon btn-modal-close" id="btn-close-enroll-modal" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: #64748B;">&times;</button>
       </div>
       <form id="form-enroll-course" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; margin: 0;">
         <input type="hidden" id="enroll-current-course-id" value="">
         <div style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1; min-height: 0;">
-          
-          <!-- Banner Tên Khóa Học & Tổng Học Phí Các Lớp Đã Chọn -->
-          <div id="enroll-total-summary-banner" style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Khóa học</span>
-              <div style="font-weight: 700; font-size: 0.9375rem; color: #1E3A8A;" id="enroll-course-title-banner">Đang tải...</div>
-              <div style="font-size: 0.75rem; color: #2563EB; font-weight: 600; margin-top: 2px;" id="enroll-summary-selected-count">0 lớp đã chọn</div>
+          <div class="enroll-modal-columns">
+            <!-- CỘT TRÁI: Thông tin lớp học, chi tiết giảm giá & thanh toán -->
+            <div style="min-width: 0;">
+              <!-- Banner Tên Khóa Học & Tổng Học Phí Các Lớp Đã Chọn -->
+              <div id="enroll-total-summary-banner" style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <div>
+                  <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Khóa học</span>
+                  <div style="font-weight: 700; font-size: 0.9375rem; color: #1E3A8A;" id="enroll-course-title-banner">Đang tải...</div>
+                  <div style="font-size: 0.75rem; color: #2563EB; font-weight: 600; margin-top: 2px;" id="enroll-summary-selected-count">0 lớp đã chọn</div>
+                </div>
+                <div style="text-align: right; display: none;" id="enroll-summary-price-box">
+                  <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Thành tiền</span>
+                  <div style="font-weight: 800; font-size: 1.25rem; color: #2563EB;" id="enroll-total-price-text">0 ₫</div>
+                </div>
+              </div>
+
+              <!-- Alert cảnh báo trùng lịch học theo thời gian thực -->
+              <div id="enroll-conflict-alert" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.8125rem; line-height: 1.5;"></div>
+
+              <!-- Danh sách các lớp học của khóa học -->
+              <div style="margin-bottom: 1rem;">
+                <label class="form-label" style="font-weight: 700; font-size: 0.875rem; color: #1E293B; margin-bottom: 8px; display: block;">
+                  Danh sách lớp học mở của khóa học <span style="color: #EF4444;">*</span>
+                </label>
+                <div id="enroll-classes-list-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
+              </div>
+
+              <!-- Bảng tính chi tiết khuyến mãi cộng dồn -->
+              <div id="enroll-price-breakdown-card" style="display: none; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1rem; font-size: 0.8125rem;">
+                <div style="font-weight: 700; color: #0F172A; margin-bottom: 6px; font-size: 0.8125rem;">Chi tiết khuyến mãi &amp; thanh toán</div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 4px; color: #475569;">
+                  <span>Học phí niêm yết (gốc):</span>
+                  <strong id="enroll-breakdown-original">0 ₫</strong>
+                </div>
+                <div id="enroll-breakdown-course-row" style="display: none; justify-content: space-between; margin-bottom: 4px; color: #B45309;">
+                  <span id="enroll-breakdown-course-label">Giảm giá khóa học:</span>
+                  <strong id="enroll-breakdown-course-discount">-0 ₫</strong>
+                </div>
+                <div id="enroll-breakdown-voucher-row" style="display: none; justify-content: space-between; margin-bottom: 4px; color: #DC2626;">
+                  <span id="enroll-breakdown-voucher-label">Giảm giá Voucher:</span>
+                  <strong id="enroll-breakdown-voucher-discount">-0 ₫</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #CBD5E1; font-size: 0.9375rem;">
+                  <strong style="color: #0F172A;">Tổng cần thanh toán:</strong>
+                  <strong id="enroll-breakdown-final" style="color: #059669; font-size: 1.05rem;">0 ₫</strong>
+                </div>
+              </div>
+
+              <!-- Thông tin học viên -->
+              <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                    Họ tên học viên
+                  </label>
+                  <input type="text" class="form-control" id="enroll-student-name" value="Trần Hoàng" readonly style="background-color: #F8FAFC;">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                    Số điện thoại liên hệ <span style="color: #EF4444;">*</span>
+                  </label>
+                  <input type="tel" class="form-control" id="enroll-student-phone" placeholder="Ví dụ: 0912 345 678" required>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                  Hình thức thanh toán học phí <span style="color: #EF4444;">*</span>
+                </label>
+                <select class="form-control" id="enroll-payment-method">
+                  <option value="bank_transfer">Chuyển khoản ngân hàng (QR Code / Internet Banking)</option>
+                  <option value="cash">Nộp trực tiếp tại văn phòng trung tâm (Tiền mặt)</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                  Ghi chú thêm (tùy chọn)
+                </label>
+                <input type="text" class="form-control" id="enroll-note" placeholder="Yêu cầu giáo trình, ca học hoặc ghi chú cá nhân...">
+              </div>
             </div>
-            <div style="text-align: right; display: none;" id="enroll-summary-price-box">
-              <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Tổng học phí</span>
-              <div style="font-weight: 800; font-size: 1.25rem; color: #2563EB;" id="enroll-total-price-text">0 ₫</div>
-            </div>
-          </div>
 
-          <!-- Alert cảnh báo trùng lịch học theo thời gian thực -->
-          <div id="enroll-conflict-alert" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.8125rem; line-height: 1.5;"></div>
+            <!-- CỘT PHẢI: Danh sách Voucher hợp lệ -->
+            <aside class="enroll-vouchers-column" id="enroll-vouchers-column" aria-label="Danh sách voucher hợp lệ">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                <div style="font-weight: 800; font-size: 0.9375rem; color: #0F172A;">
+                  🎟️ Voucher hợp lệ (<span id="enroll-valid-voucher-count">0</span>)
+                </div>
+                <a href="vouchers.html" target="_blank" style="font-size: 0.75rem; font-weight: 700; color: #2563EB; text-decoration: none;">Kho Voucher →</a>
+              </div>
+              <p style="margin: 0 0 0.75rem 0; font-size: 0.75rem; color: #64748B; line-height: 1.4;">
+                Cộng dồn cùng ưu đãi khóa học. Chọn tối đa <strong>1 voucher</strong> (không thể tái sử dụng sau thanh toán).
+              </p>
 
-          <!-- Danh sách các lớp học của khóa học (cho phép chọn nhiều lớp cùng lúc) -->
-          <div style="margin-bottom: 1.25rem;">
-            <label class="form-label" style="font-weight: 700; font-size: 0.875rem; color: #1E293B; margin-bottom: 8px; display: block;">
-              Danh sách lớp học mở của khóa học <span style="color: #EF4444;">*</span>
-            </label>
+              <!-- Nhập mã voucher nhanh -->
+              <div style="display: flex; gap: 6px; margin-bottom: 0.75rem;">
+                <input type="text" id="enroll-voucher-code-input" class="form-control" placeholder="Nhập mã voucher..." style="font-family: monospace; text-transform: uppercase; font-weight: 600; font-size: 0.8125rem; height: 36px;">
+                <button type="button" id="btn-apply-voucher-code" class="btn btn-sm btn-outline-primary" style="white-space: nowrap; height: 36px; font-weight: 700;">Áp dụng</button>
+              </div>
 
-            <!-- Container chứa các lớp học để học sinh chọn -->
-            <div id="enroll-classes-list-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
-          </div>
+              <!-- Voucher đang được chọn -->
+              <div id="enroll-selected-voucher-pill" style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: var(--radius-md); padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; justify-content: space-between; align-items: center; gap: 8px;">
+                <div style="font-size: 0.78rem; color: #065F46;">
+                  Đã chọn: <strong id="enroll-selected-voucher-code">--</strong>
+                  (<span id="enroll-selected-voucher-saving">-0 ₫</span>)
+                </div>
+                <button type="button" id="btn-clear-selected-voucher" style="background: none; border: none; color: #DC2626; font-weight: 700; font-size: 0.75rem; cursor: pointer;">Bỏ chọn</button>
+              </div>
 
-          <!-- Thông tin học viên -->
-          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
-                Họ tên học viên
-              </label>
-              <input type="text" class="form-control" id="enroll-student-name" value="Trần Hoàng" readonly style="background-color: #F8FAFC;">
-            </div>
-            <div class="form-group">
-              <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
-                Số điện thoại liên hệ <span style="color: #EF4444;">*</span>
-              </label>
-              <input type="tel" class="form-control" id="enroll-student-phone" placeholder="Ví dụ: 0912 345 678" required>
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 1rem;">
-            <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
-              Hình thức thanh toán học phí <span style="color: #EF4444;">*</span>
-            </label>
-            <select class="form-control" id="enroll-payment-method">
-              <option value="bank_transfer">Chuyển khoản ngân hàng (QR Code / Internet Banking)</option>
-              <option value="cash">Nộp trực tiếp tại văn phòng trung tâm (Tiền mặt)</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
-              Ghi chú thêm (tùy chọn)
-            </label>
-            <input type="text" class="form-control" id="enroll-note" placeholder="Yêu cầu giáo trình, ca học hoặc ghi chú cá nhân...">
+              <!-- Danh sách card voucher -->
+              <div id="enroll-vouchers-list" style="max-height: 410px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                <div style="text-align: center; padding: 1.5rem 0.75rem; color: #64748B; font-size: 0.8125rem;">
+                  ⏳ Đang tải voucher hợp lệ...
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
 
@@ -643,6 +751,20 @@
           <div style="margin-bottom: 0.75rem;">
             <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 6px;">Các lớp đã đăng ký:</span>
             <div id="receipt-classes-items" style="display: flex; flex-direction: column; gap: 6px;"></div>
+          </div>
+          <div id="receipt-discount-breakdown" style="display: none; flex-direction: column; gap: 4px; margin-bottom: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-color); font-size: 0.8125rem;">
+            <div style="display: flex; justify-content: space-between; color: #475569;">
+              <span>Học phí niêm yết (gốc):</span>
+              <span id="receipt-original-amount">0 ₫</span>
+            </div>
+            <div id="receipt-course-discount-row" style="display: none; justify-content: space-between; color: #B45309;">
+              <span>Giảm giá trực tiếp khóa học:</span>
+              <strong id="receipt-course-discount">-0 ₫</strong>
+            </div>
+            <div id="receipt-voucher-discount-row" style="display: none; justify-content: space-between; color: #DC2626;">
+              <span id="receipt-voucher-label">Giảm giá Voucher:</span>
+              <strong id="receipt-voucher-discount">-0 ₫</strong>
+            </div>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-color);">
             <span style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 600;">Tổng học phí thanh toán:</span>
@@ -786,6 +908,7 @@
       let allCourses = [];
       let allSubjects = [];
       let enrolledCourseIds = new Set();
+      let allValidVouchers = [];
       let currentSubjectId = 'all'; // 'all' hoặc subjectId (number)
       let currentLevel = 'all';     // 'all', 'beginner', 'intermediate', 'advanced'
       let currentQuery = '';
@@ -801,13 +924,33 @@
       const allSubjectsDropdown = document.getElementById('all-subjects-dropdown');
       const allSubjectsList = document.getElementById('all-subjects-list');
 
+      async function loadStudentVouchers() {
+        try {
+          const res = await fetch('/api/v1/student/vouchers?status=active', { headers: getAuthHeaders() });
+          if (res.ok) {
+            const json = await res.json();
+            if (json.success && json.data) {
+              allValidVouchers = Array.isArray(json.data.items) ? json.data.items : [];
+              const countEl = document.getElementById('top-valid-voucher-count');
+              if (countEl) {
+                countEl.textContent = json.data.stats?.active_count ?? allValidVouchers.length;
+              }
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Không thể tải danh sách voucher:', err);
+        }
+      }
+
       // 5. Tải danh sách khóa học, môn học và lớp đã đăng ký từ API
       async function loadCoursesData() {
         try {
           const [coursesRes, myClassesRes, subjectsRes] = await Promise.all([
             fetch('/api/v1/student/courses?limit=100', { headers: getAuthHeaders() }),
             fetch('/api/v1/student/my-classes', { headers: getAuthHeaders() }),
-            fetch('/api/v1/student/subjects', { headers: getAuthHeaders() }).catch(() => null)
+            fetch('/api/v1/student/subjects', { headers: getAuthHeaders() }).catch(() => null),
+            loadStudentVouchers()
           ]);
 
           if (coursesRes.ok) {
@@ -820,7 +963,7 @@
             const classes = myClassesData.data || [];
             enrolledCourseIds = new Set(
               classes
-                .filter(cl => cl.enrollment_status === 'ongoing' || cl.enrollment_status === 'active' || cl.enrollment_status === 'completed')
+                .filter(cl => cl.enrollment_status === 'ongoing' || cl.enrollment_status === 'active')
                 .map(cl => cl.course_id || cl.id)
             );
           }
@@ -1021,6 +1164,12 @@
           // Giá khóa học tính từ tổng giá các lớp thuộc khóa học; nếu không có lớp nào thì không hiện tổng giá
           const hasPrice = course.price != null && hasOpenClasses;
           const formattedPrice = hasPrice ? formatCurrency(course.price) : null;
+          const discountPct = Number(course.discount_percent || 0);
+          const originalPrice = course.original_price != null ? Number(course.original_price) : Number(course.price || 0);
+          const hasCourseDiscount = hasPrice && discountPct > 0 && originalPrice > Number(course.price || 0);
+          const discountPill = discountPct > 0
+            ? `<span class="badge" style="background: #DC2626; color: #FFFFFF; font-weight: 800; font-size: 0.7rem; border: 1px solid rgba(255,255,255,0.4);">-${discountPct}%</span>`
+            : '';
 
           let statusBadge = '';
           let actionButton = '';
@@ -1057,7 +1206,10 @@
             <div class="card card-hover course-item" data-course-id="${course.id}" data-subject-id="${course.subject_id}" data-level="${escapeHtml(course.level || '')}" style="overflow: hidden; display: flex; flex-direction: column; cursor: pointer;">
               <div style="height: 140px; background: ${gradient}; color: white; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; position: relative;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-                  ${statusBadge}
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    ${statusBadge}
+                    ${discountPill}
+                  </div>
                   ${subjectTag}
                 </div>
                 <h3 style="color: white; margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3;">${escapeHtml(course.title)}</h3>
@@ -1070,9 +1222,13 @@
                 <p style="font-size: 0.8125rem; color: var(--text-secondary); margin: 0.25rem 0 1rem 0; line-height: 1.5; flex: 1;">
                   ${escapeHtml(course.description || 'Chương trình chuẩn quốc tế với giáo trình hiện đại và đội ngũ giáo viên dày dặn kinh nghiệm.')}
                 </p>
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border-color); padding-top: 0.75rem; margin-top: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border-color); padding-top: 0.75rem; margin-top: auto; gap: 8px;">
                   <span style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 500;">Học phí:</span>
-                  ${formattedPrice ? `<strong style="color: var(--primary-600); font-size: 1.05rem;">${formattedPrice}</strong>` : `<span style="font-size: 0.8125rem; color: #94A3B8; font-style: italic;">Chưa mở lớp</span>`}
+                  ${formattedPrice
+                    ? (hasCourseDiscount
+                        ? `<div style="text-align: right;"><span style="text-decoration: line-through; color: #94A3B8; font-size: 0.78rem; margin-right: 6px;">${formatCurrency(originalPrice)}</span><strong style="color: #DC2626; font-size: 1.05rem;">${formattedPrice}</strong></div>`
+                        : `<strong style="color: var(--primary-600); font-size: 1.05rem;">${formattedPrice}</strong>`)
+                    : `<span style="font-size: 0.8125rem; color: #94A3B8; font-style: italic;">Chưa mở lớp</span>`}
                 </div>
               </div>
               <div class="card-footer" style="background: #F8FAFC; border-top: 1px solid var(--border-color); padding: 0.875rem 1.5rem;">
@@ -1465,7 +1621,13 @@
           if (detailPriceSummary) {
             const hasOpenClasses = course.open_classes_count > 0;
             const hasPrice = course.price != null && hasOpenClasses;
-            detailPriceSummary.textContent = hasPrice ? `💰 Học phí: ${formatCurrency(course.price)}` : '💰 Học phí: Chưa mở lớp';
+            const discPct = Number(course.discount_percent || 0);
+            const origPrice = Number(course.original_price ?? course.price ?? 0);
+            if (hasPrice && discPct > 0 && origPrice > Number(course.price || 0)) {
+              detailPriceSummary.innerHTML = `💰 Học phí: <span style="text-decoration: line-through; opacity: 0.75; font-size: 0.85em; margin-right: 4px;">${formatCurrency(origPrice)}</span> <strong>${formatCurrency(course.price)}</strong> <span style="background: rgba(254,226,226,0.95); color: #B91C1C; padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 0.75em; margin-left: 4px;">-${discPct}%</span>`;
+            } else {
+              detailPriceSummary.textContent = hasPrice ? `💰 Học phí: ${formatCurrency(course.price)}` : '💰 Học phí: Chưa mở lớp';
+            }
           }
           if (detailCourseDescription) {
             detailCourseDescription.textContent = course.description || 'Chương trình chuẩn quốc tế với giáo trình hiện đại và đội ngũ giáo viên dày dặn kinh nghiệm.';
@@ -1482,7 +1644,9 @@
           `;
         }
 
+        const isAlreadyEnrolledInitially = enrolledCourseIds.has(courseId);
         if (btnDetailGoEnroll) {
+          btnDetailGoEnroll.style.display = isAlreadyEnrolledInitially ? 'none' : 'inline-flex';
           btnDetailGoEnroll.onclick = function () {
             closeCourseDetailModal();
             openCourseEnrollModal(courseId);
@@ -1498,6 +1662,11 @@
             const resData = await res.json();
             const detail = resData.data;
             const classes = (detail?.available_classes || []).filter(cl => cl.status !== 'cancelled' && cl.status !== 'completed');
+            const isAlreadyEnrolledInCourse = enrolledCourseIds.has(courseId) || classes.some(cl => cl.is_enrolled);
+
+            if (btnDetailGoEnroll) {
+              btnDetailGoEnroll.style.display = isAlreadyEnrolledInCourse ? 'none' : 'inline-flex';
+            }
 
             if (detailClassCountPill) {
               detailClassCountPill.textContent = `${classes.length} lớp học`;
@@ -1513,14 +1682,7 @@
                   </div>
                 `;
               }
-              if (btnDetailGoEnroll) {
-                btnDetailGoEnroll.style.display = 'none';
-              }
               return;
-            }
-
-            if (btnDetailGoEnroll) {
-              btnDetailGoEnroll.style.display = 'inline-flex';
             }
 
             if (detailClassesList) {
@@ -1620,7 +1782,13 @@
                       </div>
                       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         ${classStatusBadge}
-                        <strong style="color: var(--primary-600); font-size: 1.1rem;">${formatCurrency(cl.price)}</strong>
+                        ${Number(cl.discount_percent || 0) > 0 && Number(cl.original_price || 0) > Number(cl.price || 0)
+                          ? `<div style="text-align: right;">
+                               <span style="text-decoration: line-through; color: #94A3B8; font-size: 0.8rem; margin-right: 4px;">${formatCurrency(cl.original_price)}</span>
+                               <strong style="color: #DC2626; font-size: 1.1rem;">${formatCurrency(cl.price)}</strong>
+                               <span style="background: #FEE2E2; color: #B91C1C; font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px;">-${cl.discount_percent}%</span>
+                             </div>`
+                          : `<strong style="color: var(--primary-600); font-size: 1.1rem;">${formatCurrency(cl.price)}</strong>`}
                       </div>
                     </div>
 
@@ -1680,12 +1848,52 @@
       const btnSubmitEnroll = document.getElementById('btn-submit-enroll');
       const spinnerEl = document.getElementById('btn-enroll-spinner');
       const receiptModal = document.getElementById('modal-payment-receipt');
+      const enrollVouchersList = document.getElementById('enroll-vouchers-list');
+      const enrollValidVoucherCountEl = document.getElementById('enroll-valid-voucher-count');
+      const enrollVoucherCodeInput = document.getElementById('enroll-voucher-code-input');
+      const btnApplyVoucherCode = document.getElementById('btn-apply-voucher-code');
+      const selectedVoucherPill = document.getElementById('enroll-selected-voucher-pill');
+      const selectedVoucherCodeEl = document.getElementById('enroll-selected-voucher-code');
+      const selectedVoucherSavingEl = document.getElementById('enroll-selected-voucher-saving');
+      const btnClearSelectedVoucher = document.getElementById('btn-clear-selected-voucher');
 
       // State đăng ký của khóa học hiện tại
       let currentCourseId = 0;
       let currentCourseData = null;
       let currentAvailableClasses = [];
       let selectedClassIds = new Set();
+      let selectedVoucherKey = null;
+
+      function getVoucherKey(v) {
+        if (!v) return null;
+        return v.user_voucher_id ? `uv:${v.user_voucher_id}` : `v:${v.voucher_id}`;
+      }
+
+      function computeClientVoucherDiscount(subtotalAfterCourse, v) {
+        if (!v || subtotalAfterCourse <= 0) return 0;
+        const minOrder = Number(v.min_order_amount || 0);
+        if (subtotalAfterCourse < minOrder) return 0;
+        const val = Number(v.discount_value || 0);
+        let disc = 0;
+        if ((v.discount_type || '').toLowerCase() === 'percentage') {
+          disc = Math.round(subtotalAfterCourse * val / 100);
+          const maxDisc = v.max_discount_amount != null ? Number(v.max_discount_amount) : 0;
+          if (maxDisc > 0 && disc > maxDisc) disc = maxDisc;
+        } else {
+          disc = val;
+        }
+        return Math.max(0, Math.min(disc, subtotalAfterCourse));
+      }
+
+      function formatVoucherBadgeText(v) {
+        if ((v.discount_type || '').toLowerCase() === 'percentage') {
+          const pct = Number(v.discount_value || 0);
+          return v.max_discount_amount && Number(v.max_discount_amount) > 0
+            ? `-${pct}% (tối đa ${formatCurrency(v.max_discount_amount)})`
+            : `-${pct}%`;
+        }
+        return `-${formatCurrency(v.discount_value)}`;
+      }
 
       function closeEnrollModal() {
         if (enrollModal) enrollModal.style.display = 'none';
@@ -1725,9 +1933,25 @@
       // Mở modal đăng ký các lớp học của khóa học
       async function openCourseEnrollModal(courseId) {
         if (!enrollModal) return;
+        if (enrolledCourseIds.has(courseId)) return;
         currentCourseId = courseId;
         currentCourseData = allCourses.find(c => (c.id || c.course_id) === courseId);
         selectedClassIds.clear();
+        selectedVoucherKey = null;
+
+        await loadStudentVouchers();
+        const urlQ = new URLSearchParams(window.location.search);
+        const qVid = urlQ.get('voucherId');
+        const qVcode = urlQ.get('voucherCode');
+        if (qVid || qVcode) {
+          const matchedV = allValidVouchers.find(v =>
+            (qVid && String(v.voucher_id) === String(qVid)) ||
+            (qVcode && v.code && v.code.toLowerCase() === qVcode.trim().toLowerCase())
+          );
+          if (matchedV && matchedV.is_usable) {
+            selectedVoucherKey = getVoucherKey(matchedV);
+          }
+        }
 
         if (currentCourseIdInput) currentCourseIdInput.value = courseId;
         if (enrollModalTitle) {
@@ -1755,6 +1979,7 @@
             </div>
           `;
         }
+        renderEnrollVouchersColumn(0);
 
         syncUserInfo();
         enrollModal.style.display = 'flex';
@@ -1765,6 +1990,12 @@
           if (res.ok) {
             const resData = await res.json();
             currentAvailableClasses = (resData.data?.available_classes || []).filter(cl => cl.status !== 'cancelled' && cl.status !== 'completed');
+
+            if (currentAvailableClasses.some(cl => cl.is_enrolled)) {
+              enrolledCourseIds.add(courseId);
+              closeEnrollModal();
+              return;
+            }
 
             selectedClassIds.clear();
 
@@ -1841,6 +2072,12 @@
           const dateRangeStr = (startDateStr && endDateStr) ? `${startDateStr} – ${endDateStr}` : 'Đang cập nhật';
 
           const classPriceStr = cl.price != null ? formatCurrency(cl.price) : '0 ₫';
+          const clDiscPct = Number(cl.discount_percent || 0);
+          const clOrigPrice = Number(cl.original_price ?? cl.price ?? 0);
+          const hasClDisc = clDiscPct > 0 && clOrigPrice > Number(cl.price || 0);
+          const classPriceHtml = hasClDisc
+            ? `<div><span style="text-decoration: line-through; color: #94A3B8; font-size: 0.78rem; margin-right: 4px;">${formatCurrency(clOrigPrice)}</span><span style="color: #DC2626;">${classPriceStr}</span></div>`
+            : classPriceStr;
 
           return `
             <div class="class-enroll-card ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}" 
@@ -1865,8 +2102,9 @@
                 </label>
                 <div style="text-align: right; flex-shrink: 0;">
                   <div style="font-weight: 800; font-size: 1.05rem; color: ${isDisabled ? '#94A3B8' : '#2563EB'};">
-                    ${classPriceStr}
+                    ${classPriceHtml}
                   </div>
+                  ${hasClDisc ? `<div style="font-size: 0.6875rem; font-weight: 700; color: #DC2626;">Giảm khóa học -${clDiscPct}%</div>` : ''}
                   <div style="font-size: 0.75rem; font-weight: 700; color: ${isFull ? '#DC2626' : (isDisabled ? '#94A3B8' : '#059669')}; margin-top: 2px;">
                     Sĩ số: ${cl.enrolled_students}/${cl.max_students}
                   </div>
@@ -1896,9 +2134,159 @@
         });
       }
 
-      // Kiểm tra trùng lịch học giữa các lớp được chọn và tính tổng học phí
+      function renderEnrollVouchersColumn(subtotalAfterCourse) {
+        if (enrollValidVoucherCountEl) {
+          enrollValidVoucherCountEl.textContent = String(allValidVouchers.length);
+        }
+        if (!enrollVouchersList) return;
+
+        if (!allValidVouchers || allValidVouchers.length === 0) {
+          if (selectedVoucherPill) selectedVoucherPill.style.display = 'none';
+          enrollVouchersList.innerHTML = `
+            <div style="background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: var(--radius-md); padding: 1.5rem 1rem; text-align: center; color: #64748B; font-size: 0.8125rem;">
+              <div style="font-size: 1.5rem; margin-bottom: 6px;">🎟️</div>
+              <div style="font-weight: 700; color: #334155; margin-bottom: 4px;">Chưa có voucher khả dụng</div>
+              <div>Bạn có thể nhập mã voucher phía trên hoặc kiểm tra mục Kho Voucher.</div>
+            </div>
+          `;
+          return;
+        }
+
+        const activeSelected = allValidVouchers.find(v => getVoucherKey(v) === selectedVoucherKey);
+        if (selectedVoucherPill) {
+          if (activeSelected && subtotalAfterCourse > 0) {
+            const saving = computeClientVoucherDiscount(subtotalAfterCourse, activeSelected);
+            selectedVoucherPill.style.display = 'flex';
+            if (selectedVoucherCodeEl) selectedVoucherCodeEl.textContent = activeSelected.code;
+            if (selectedVoucherSavingEl) selectedVoucherSavingEl.textContent = '-' + formatCurrency(saving);
+          } else {
+            selectedVoucherPill.style.display = 'none';
+          }
+        }
+
+        enrollVouchersList.innerHTML = allValidVouchers.map(v => {
+          const key = getVoucherKey(v);
+          const minOrder = Number(v.min_order_amount || 0);
+          const hasOrder = subtotalAfterCourse > 0;
+          const isEligible = !hasOrder || subtotalAfterCourse >= minOrder;
+          const isSelected = key === selectedVoucherKey && isEligible && hasOrder;
+          const estDiscount = hasOrder ? computeClientVoucherDiscount(subtotalAfterCourse, v) : 0;
+          const expStr = v.expires_at ? new Date(v.expires_at).toLocaleDateString('vi-VN') : '--';
+          const sourceTag = v.is_claimed
+            ? '<span style="font-size: 0.68rem; color: #059669; font-weight: 700;">Trong ví</span>'
+            : '<span style="font-size: 0.68rem; color: #2563EB; font-weight: 700;">Công khai</span>';
+
+          let statusHint = '';
+          if (!hasOrder) {
+            statusHint = `<span style="color: #64748B;">Chọn lớp học để áp dụng</span>`;
+          } else if (!isEligible) {
+            const lack = Math.max(0, minOrder - subtotalAfterCourse);
+            statusHint = `<span style="color: #DC2626; font-weight: 600;">Thiếu ${formatCurrency(lack)} để đạt đơn tối thiểu</span>`;
+          } else {
+            statusHint = `<span style="color: #059669; font-weight: 700;">Giảm thêm ${formatCurrency(estDiscount)}</span>`;
+          }
+
+          return `
+            <div class="enroll-voucher-card ${isSelected ? 'selected' : ''} ${!isEligible && hasOrder ? 'disabled' : ''}" data-voucher-key="${escapeHtml(key)}">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <input type="radio" name="enroll-voucher-radio" ${isSelected ? 'checked' : ''} ${!isEligible || !hasOrder ? 'disabled' : ''} style="accent-color: #2563EB; cursor: pointer;">
+                  <span style="font-family: monospace; font-weight: 800; font-size: 0.78rem; color: #1E40AF; background: #EFF6FF; border: 1px dashed #93C5FD; padding: 1px 6px; border-radius: 4px;">${escapeHtml(v.code)}</span>
+                  ${sourceTag}
+                </div>
+                <span style="background: #FEF2F2; color: #DC2626; font-weight: 800; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; border: 1px solid #FECACA; white-space: nowrap;">
+                  ${escapeHtml(formatVoucherBadgeText(v))}
+                </span>
+              </div>
+              <div style="font-weight: 700; font-size: 0.8125rem; color: #0F172A; margin-top: 5px;">${escapeHtml(v.title)}</div>
+              <div style="font-size: 0.72rem; color: #64748B; margin-top: 3px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+                <span>Đơn tối thiểu: <strong>${minOrder > 0 ? formatCurrency(minOrder) : '0 ₫'}</strong></span>
+                <span>HSD: <strong>${expStr}</strong> (còn ${v.remaining_days} ngày)</span>
+              </div>
+              <div style="font-size: 0.75rem; margin-top: 5px; padding-top: 4px; border-top: 1px dashed #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+                ${statusHint}
+                ${isSelected ? '<span style="font-size: 0.72rem; font-weight: 800; color: #2563EB;">Đang áp dụng ✓</span>' : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        enrollVouchersList.querySelectorAll('.enroll-voucher-card').forEach(card => {
+          card.addEventListener('click', function () {
+            if (this.classList.contains('disabled')) return;
+            if (selectedClassIds.size === 0) {
+              showToast('Vui lòng chọn lớp học trước khi áp dụng voucher.', 'warning');
+              return;
+            }
+            const clickedKey = this.getAttribute('data-voucher-key');
+            selectedVoucherKey = (selectedVoucherKey === clickedKey) ? null : clickedKey;
+            recalculateAndCheckConflicts();
+          });
+        });
+      }
+
+      if (btnClearSelectedVoucher) {
+        btnClearSelectedVoucher.addEventListener('click', () => {
+          selectedVoucherKey = null;
+          recalculateAndCheckConflicts();
+        });
+      }
+
+      async function handleApplyVoucherCodeInput() {
+        const code = (enrollVoucherCodeInput?.value || '').trim();
+        if (!code) {
+          showToast('Vui lòng nhập mã voucher.', 'warning');
+          return;
+        }
+        const existing = allValidVouchers.find(v => v.code && v.code.toLowerCase() === code.toLowerCase());
+        if (existing) {
+          selectedVoucherKey = getVoucherKey(existing);
+          if (enrollVoucherCodeInput) enrollVoucherCodeInput.value = '';
+          recalculateAndCheckConflicts();
+          showToast(`Đã chọn voucher ${existing.code}.`, 'success');
+          return;
+        }
+        if (btnApplyVoucherCode) btnApplyVoucherCode.disabled = true;
+        try {
+          const res = await fetch('/api/v1/student/vouchers/claim-by-code', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ code })
+          });
+          const json = await res.json();
+          if (!res.ok || !json.success) {
+            throw new Error(json.message || 'Không thể áp dụng mã voucher.');
+          }
+          await loadStudentVouchers();
+          if (json.data) {
+            selectedVoucherKey = getVoucherKey(json.data);
+          }
+          if (enrollVoucherCodeInput) enrollVoucherCodeInput.value = '';
+          recalculateAndCheckConflicts();
+          showToast(json.message || 'Đã lưu & chọn voucher!', 'success');
+        } catch (err) {
+          showToast(err.message, 'danger');
+        } finally {
+          if (btnApplyVoucherCode) btnApplyVoucherCode.disabled = false;
+        }
+      }
+
+      if (btnApplyVoucherCode) {
+        btnApplyVoucherCode.addEventListener('click', handleApplyVoucherCodeInput);
+      }
+      if (enrollVoucherCodeInput) {
+        enrollVoucherCodeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleApplyVoucherCodeInput();
+          }
+        });
+      }
+
+      // Kiểm tra trùng lịch học giữa các lớp được chọn và tính tổng học phí (cộng dồn khuyến mãi)
       function recalculateAndCheckConflicts() {
         const chosenClasses = currentAvailableClasses.filter(cl => selectedClassIds.has(cl.class_id));
+        const breakdownCard = document.getElementById('enroll-price-breakdown-card');
 
         if (enrollSummarySelectedCount) {
           enrollSummarySelectedCount.textContent = `${chosenClasses.length} lớp đã chọn`;
@@ -1907,6 +2295,8 @@
         // YÊU CẦU: "nếu trong danh sách không có lớp nào thì không cần hiện tổng giá"
         if (chosenClasses.length === 0) {
           if (summaryPriceBox) summaryPriceBox.style.display = 'none';
+          if (breakdownCard) breakdownCard.style.display = 'none';
+          renderEnrollVouchersColumn(0);
           if (conflictAlertEl) {
             conflictAlertEl.style.display = 'block';
             conflictAlertEl.style.background = '#FFFBEB';
@@ -1922,10 +2312,48 @@
           return;
         }
 
-        // Tính tổng giá các lớp được chọn
-        const totalFee = chosenClasses.reduce((sum, cl) => sum + (parseFloat(cl.price) || 0), 0);
+        // Tính tổng giá niêm yết, giảm giá khóa học và giảm giá voucher cộng dồn
+        const totalOriginal = chosenClasses.reduce((sum, cl) => sum + (parseFloat(cl.original_price ?? cl.price) || 0), 0);
+        const totalAfterCourse = chosenClasses.reduce((sum, cl) => sum + (parseFloat(cl.discounted_price ?? cl.price) || 0), 0);
+        const totalCourseDiscount = Math.max(0, totalOriginal - totalAfterCourse);
+
+        let selectedVoucher = allValidVouchers.find(v => getVoucherKey(v) === selectedVoucherKey) || null;
+        if (selectedVoucher && totalAfterCourse < Number(selectedVoucher.min_order_amount || 0)) {
+          selectedVoucherKey = null;
+          selectedVoucher = null;
+        }
+
+        const voucherDiscount = selectedVoucher ? computeClientVoucherDiscount(totalAfterCourse, selectedVoucher) : 0;
+        const finalFee = Math.max(0, totalAfterCourse - voucherDiscount);
+
+        renderEnrollVouchersColumn(totalAfterCourse);
+
         if (summaryPriceBox) summaryPriceBox.style.display = 'block';
-        if (totalPriceText) totalPriceText.textContent = formatCurrency(totalFee);
+        if (totalPriceText) totalPriceText.textContent = formatCurrency(finalFee);
+
+        if (breakdownCard) {
+          breakdownCard.style.display = 'block';
+          const origEl = document.getElementById('enroll-breakdown-original');
+          if (origEl) origEl.textContent = formatCurrency(totalOriginal);
+
+          const cDiscRow = document.getElementById('enroll-breakdown-course-row');
+          const cDiscLbl = document.getElementById('enroll-breakdown-course-label');
+          const cDiscVal = document.getElementById('enroll-breakdown-course-discount');
+          const coursePct = Number(currentCourseData?.discount_percent || chosenClasses[0]?.discount_percent || 0);
+          if (cDiscRow) cDiscRow.style.display = totalCourseDiscount > 0 ? 'flex' : 'none';
+          if (cDiscLbl) cDiscLbl.textContent = coursePct > 0 ? `Giảm giá trực tiếp khóa học (-${coursePct}%):` : 'Giảm giá khóa học:';
+          if (cDiscVal) cDiscVal.textContent = '-' + formatCurrency(totalCourseDiscount);
+
+          const vDiscRow = document.getElementById('enroll-breakdown-voucher-row');
+          const vDiscLbl = document.getElementById('enroll-breakdown-voucher-label');
+          const vDiscVal = document.getElementById('enroll-breakdown-voucher-discount');
+          if (vDiscRow) vDiscRow.style.display = (selectedVoucher && voucherDiscount > 0) ? 'flex' : 'none';
+          if (vDiscLbl && selectedVoucher) vDiscLbl.textContent = `Giảm giá Voucher (${selectedVoucher.code}):`;
+          if (vDiscVal) vDiscVal.textContent = '-' + formatCurrency(voucherDiscount);
+
+          const finalEl = document.getElementById('enroll-breakdown-final');
+          if (finalEl) finalEl.textContent = formatCurrency(finalFee);
+        }
 
         // Kiểm tra xung đột lịch học giữa các lớp được chọn
         const conflicts = findScheduleConflicts(chosenClasses);
@@ -2034,9 +2462,12 @@
           if (spinnerEl) spinnerEl.style.display = 'inline';
 
           try {
+            const activeSelected = allValidVouchers.find(v => getVoucherKey(v) === selectedVoucherKey) || null;
             const payload = {
               class_ids: Array.from(selectedClassIds),
               payment_method: paymentMethod,
+              user_voucher_id: activeSelected?.user_voucher_id || undefined,
+              voucher_id: (activeSelected && !activeSelected.user_voucher_id) ? activeSelected.voucher_id : undefined,
               note: note || undefined
             };
 
@@ -2051,6 +2482,7 @@
             if (response.ok && result.success) {
               const data = result.data || {};
               const results = data.results || [];
+              selectedVoucherKey = null;
 
               closeEnrollModal();
 
@@ -2059,6 +2491,13 @@
               const receiptClassesItems = document.getElementById('receipt-classes-items');
               const receiptAmount = document.getElementById('receipt-amount');
               const receiptMethod = document.getElementById('receipt-method');
+              const receiptBreakdown = document.getElementById('receipt-discount-breakdown');
+              const receiptOriginal = document.getElementById('receipt-original-amount');
+              const receiptCourseRow = document.getElementById('receipt-course-discount-row');
+              const receiptCourseVal = document.getElementById('receipt-course-discount');
+              const receiptVoucherRow = document.getElementById('receipt-voucher-discount-row');
+              const receiptVoucherLbl = document.getElementById('receipt-voucher-label');
+              const receiptVoucherVal = document.getElementById('receipt-voucher-discount');
 
               if (receiptCode) {
                 const firstPayment = results[0]?.payment;
@@ -2079,6 +2518,23 @@
                 `).join('');
               }
 
+              const origAmt = Number(data.total_original_amount || 0);
+              const cDiscAmt = Number(data.total_course_discount_amount || 0);
+              const vDiscAmt = Number(data.total_voucher_discount_amount || 0);
+              if (receiptBreakdown) {
+                receiptBreakdown.style.display = (cDiscAmt > 0 || vDiscAmt > 0) ? 'flex' : 'none';
+              }
+              if (receiptOriginal) receiptOriginal.textContent = formatCurrency(origAmt);
+              if (receiptCourseRow) receiptCourseRow.style.display = cDiscAmt > 0 ? 'flex' : 'none';
+              if (receiptCourseVal) receiptCourseVal.textContent = '-' + formatCurrency(cDiscAmt);
+              if (receiptVoucherRow) receiptVoucherRow.style.display = vDiscAmt > 0 ? 'flex' : 'none';
+              if (receiptVoucherLbl) {
+                receiptVoucherLbl.textContent = data.applied_voucher_code
+                  ? `Giảm giá Voucher (${data.applied_voucher_code}):`
+                  : 'Giảm giá Voucher:';
+              }
+              if (receiptVoucherVal) receiptVoucherVal.textContent = '-' + formatCurrency(vDiscAmt);
+
               if (receiptAmount) receiptAmount.textContent = formatCurrency(data.total_amount || 0);
               if (receiptMethod) {
                 receiptMethod.textContent = paymentMethod === 'cash' ? 'Nộp tiền mặt tại quầy' : 'Chuyển khoản ngân hàng (Online)';
@@ -2088,7 +2544,7 @@
 
               showToast(`Đăng ký thành công ${data.total_enrolled} lớp học!`, 'success');
 
-              // Tải lại danh sách khóa học
+              // Tải lại danh sách khóa học và voucher để voucher đã dùng biến mất ngay lập tức
               await loadCoursesData();
             } else {
               showToast(result.message || 'Không thể hoàn tất đăng ký. Vui lòng kiểm tra lại.', 'danger');

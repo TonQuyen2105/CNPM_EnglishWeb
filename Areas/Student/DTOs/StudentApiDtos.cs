@@ -213,6 +213,15 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
         [JsonPropertyName("price")]
         public decimal? Price { get; set; }
 
+        [JsonPropertyName("original_price")]
+        public decimal? OriginalPrice { get; set; }
+
+        [JsonPropertyName("discount_percent")]
+        public int DiscountPercent { get; set; }
+
+        [JsonPropertyName("discounted_price")]
+        public decimal? DiscountedPrice { get; set; }
+
         [JsonPropertyName("average_rating")]
         public double AverageRating { get; set; }
 
@@ -251,6 +260,15 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
 
         [JsonPropertyName("price")]
         public decimal? Price { get; set; }
+
+        [JsonPropertyName("original_price")]
+        public decimal? OriginalPrice { get; set; }
+
+        [JsonPropertyName("discount_percent")]
+        public int DiscountPercent { get; set; }
+
+        [JsonPropertyName("discounted_price")]
+        public decimal? DiscountedPrice { get; set; }
 
         [JsonPropertyName("average_rating")]
         public double AverageRating { get; set; }
@@ -308,6 +326,15 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
 
         [JsonPropertyName("price")]
         public decimal? Price { get; set; }
+
+        [JsonPropertyName("original_price")]
+        public decimal? OriginalPrice { get; set; }
+
+        [JsonPropertyName("discount_percent")]
+        public int DiscountPercent { get; set; }
+
+        [JsonPropertyName("discounted_price")]
+        public decimal? DiscountedPrice { get; set; }
 
         [JsonPropertyName("status")]
         public string Status { get; set; } = string.Empty;
@@ -373,6 +400,15 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
         [JsonPropertyName("payment_method")]
         public string PaymentMethod { get; set; } = "banking";
 
+        [JsonPropertyName("user_voucher_id")]
+        public int? UserVoucherId { get; set; }
+
+        [JsonPropertyName("voucher_id")]
+        public int? VoucherId { get; set; }
+
+        [JsonPropertyName("voucher_code")]
+        public string? VoucherCode { get; set; }
+
         [JsonPropertyName("note")]
         public string? Note { get; set; }
     }
@@ -388,6 +424,15 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
         [JsonPropertyName("payment_method")]
         public string PaymentMethod { get; set; } = "bank_transfer";
 
+        [JsonPropertyName("user_voucher_id")]
+        public int? UserVoucherId { get; set; }
+
+        [JsonPropertyName("voucher_id")]
+        public int? VoucherId { get; set; }
+
+        [JsonPropertyName("voucher_code")]
+        public string? VoucherCode { get; set; }
+
         [JsonPropertyName("note")]
         public string? Note { get; set; }
     }
@@ -401,6 +446,15 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
         [JsonPropertyName("payment_method")]
         public string PaymentMethod { get; set; } = "bank_transfer";
 
+        [JsonPropertyName("user_voucher_id")]
+        public int? UserVoucherId { get; set; }
+
+        [JsonPropertyName("voucher_id")]
+        public int? VoucherId { get; set; }
+
+        [JsonPropertyName("voucher_code")]
+        public string? VoucherCode { get; set; }
+
         [JsonPropertyName("note")]
         public string? Note { get; set; }
     }
@@ -410,8 +464,23 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
         [JsonPropertyName("total_enrolled")]
         public int TotalEnrolled { get; set; }
 
+        [JsonPropertyName("total_original_amount")]
+        public decimal TotalOriginalAmount { get; set; }
+
+        [JsonPropertyName("total_course_discount_amount")]
+        public decimal TotalCourseDiscountAmount { get; set; }
+
+        [JsonPropertyName("total_voucher_discount_amount")]
+        public decimal TotalVoucherDiscountAmount { get; set; }
+
         [JsonPropertyName("total_amount")]
         public decimal TotalAmount { get; set; }
+
+        [JsonPropertyName("applied_voucher_code")]
+        public string? AppliedVoucherCode { get; set; }
+
+        [JsonPropertyName("applied_voucher_title")]
+        public string? AppliedVoucherTitle { get; set; }
 
         [JsonPropertyName("results")]
         public List<EnrollmentResultDto> Results { get; set; } = new();
@@ -448,6 +517,21 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
 
         [JsonPropertyName("amount")]
         public decimal Amount { get; set; }
+
+        [JsonPropertyName("original_amount")]
+        public decimal OriginalAmount { get; set; }
+
+        [JsonPropertyName("course_discount_amount")]
+        public decimal CourseDiscountAmount { get; set; }
+
+        [JsonPropertyName("voucher_discount_amount")]
+        public decimal VoucherDiscountAmount { get; set; }
+
+        [JsonPropertyName("user_voucher_id")]
+        public int? UserVoucherId { get; set; }
+
+        [JsonPropertyName("voucher_code")]
+        public string? VoucherCode { get; set; }
 
         [JsonPropertyName("payment_method")]
         public string PaymentMethod { get; set; } = "banking";
@@ -508,6 +592,117 @@ namespace CNPM_EnglishLearning.Areas.Student.DTOs
 
         [JsonPropertyName("payment")]
         public PaymentDto? Payment { get; set; }
+    }
+
+    public class StudentVoucherItemDto
+    {
+        [JsonPropertyName("user_voucher_id")]
+        public int? UserVoucherId { get; set; }
+
+        [JsonPropertyName("voucher_id")]
+        public int VoucherId { get; set; }
+
+        [JsonPropertyName("code")]
+        public string Code { get; set; } = string.Empty;
+
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+
+        [JsonPropertyName("description")]
+        public string? Description { get; set; }
+
+        [JsonPropertyName("discount_type")]
+        public string DiscountType { get; set; } = "percentage";
+
+        [JsonPropertyName("discount_value")]
+        public decimal DiscountValue { get; set; }
+
+        [JsonPropertyName("max_discount_amount")]
+        public decimal? MaxDiscountAmount { get; set; }
+
+        [JsonPropertyName("min_order_amount")]
+        public decimal MinOrderAmount { get; set; }
+
+        [JsonPropertyName("is_public")]
+        public bool IsPublic { get; set; }
+
+        [JsonPropertyName("usage_limit")]
+        public int? UsageLimit { get; set; }
+
+        [JsonPropertyName("used_count")]
+        public int UsedCount { get; set; }
+
+        [JsonPropertyName("valid_from")]
+        public DateTime ValidFrom { get; set; }
+
+        [JsonPropertyName("valid_until")]
+        public DateTime ValidUntil { get; set; }
+
+        [JsonPropertyName("assigned_at")]
+        public DateTime? AssignedAt { get; set; }
+
+        [JsonPropertyName("expires_at")]
+        public DateTime ExpiresAt { get; set; }
+
+        [JsonPropertyName("is_active")]
+        public bool IsActive { get; set; }
+
+        [JsonPropertyName("is_claimed")]
+        public bool IsClaimed { get; set; }
+
+        [JsonPropertyName("is_used")]
+        public bool IsUsed { get; set; }
+
+        [JsonPropertyName("used_at")]
+        public DateTime? UsedAt { get; set; }
+
+        [JsonPropertyName("status_code")]
+        public string StatusCode { get; set; } = "valid";
+
+        [JsonPropertyName("is_usable")]
+        public bool IsUsable { get; set; }
+
+        [JsonPropertyName("is_eligible_for_order")]
+        public bool IsEligibleForOrder { get; set; }
+
+        [JsonPropertyName("estimated_discount")]
+        public decimal EstimatedDiscount { get; set; }
+
+        [JsonPropertyName("remaining_days")]
+        public int RemainingDays { get; set; }
+    }
+
+    public class StudentVoucherStatsDto
+    {
+        [JsonPropertyName("active_count")]
+        public int ActiveCount { get; set; }
+
+        [JsonPropertyName("expiring_soon_count")]
+        public int ExpiringSoonCount { get; set; }
+
+        [JsonPropertyName("public_claimable_count")]
+        public int PublicClaimableCount { get; set; }
+
+        [JsonPropertyName("used_count")]
+        public int UsedCount { get; set; }
+
+        [JsonPropertyName("expired_count")]
+        public int ExpiredCount { get; set; }
+    }
+
+    public class StudentVouchersResponseDto
+    {
+        [JsonPropertyName("stats")]
+        public StudentVoucherStatsDto Stats { get; set; } = new();
+
+        [JsonPropertyName("items")]
+        public List<StudentVoucherItemDto> Items { get; set; } = new();
+    }
+
+    public class ClaimVoucherByCodeRequestDto
+    {
+        [JsonPropertyName("code")]
+        public string Code { get; set; } = string.Empty;
     }
 
     // =========================================================================

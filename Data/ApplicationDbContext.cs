@@ -59,6 +59,10 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<UserProgress> UserProgresses { get; set; }
 
+    public virtual DbSet<UserVoucher> UserVouchers { get; set; }
+
+    public virtual DbSet<Voucher> Vouchers { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

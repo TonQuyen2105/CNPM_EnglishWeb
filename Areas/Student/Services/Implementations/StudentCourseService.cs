@@ -61,7 +61,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     c.Title,
                     c.Description,
                     c.ThumbnailUrl,
-                    c.Level
+                    c.Level,
+                    c.DiscountPercent
                 }
             ).Skip(skip).Take(limit).ToListAsync();
 
@@ -112,7 +113,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 var reviewStat = reviewStatsByCourse.GetValueOrDefault(c.Id, (AvgRating: 5.0, Count: 0));
                 var classStat = classStatsByCourse.GetValueOrDefault(c.Id, (OpenCount: 0, TotalCount: 0, TotalPrice: 0m));
                 // Nếu trong danh sách không có lớp nào (TotalCount == 0) thì không hiện tổng giá (Price = null)
-                decimal? calculatedPrice = classStat.TotalCount > 0 ? classStat.TotalPrice : null;
+                decimal? originalPrice = classStat.TotalCount > 0 ? classStat.TotalPrice : null;
+                decimal? discountedPrice = originalPrice.HasValue
+                    ? ComputeCourseDiscount(originalPrice.Value, c.DiscountPercent).AfterCourseAmount
+                    : null;
 
                 return new CourseListItemDto
                 {
@@ -123,7 +127,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     Description = c.Description,
                     ThumbnailUrl = c.ThumbnailUrl,
                     Level = c.Level,
-                    Price = calculatedPrice,
+                    Price = discountedPrice,
+                    OriginalPrice = originalPrice,
+                    DiscountPercent = (int)c.DiscountPercent,
+                    DiscountedPrice = discountedPrice,
                     AverageRating = reviewStat.Count > 0 ? reviewStat.AvgRating : 5.0,
                     ReviewsCount = reviewStat.Count,
                     TotalLessons = lessonCountByCourse.GetValueOrDefault(c.Id, 0),
@@ -153,7 +160,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     c.Title,
                     c.Description,
                     c.ThumbnailUrl,
-                    c.Level
+                    c.Level,
+                    c.DiscountPercent
                 }
             ).FirstOrDefaultAsync();
 
@@ -241,6 +249,7 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 var availableSlots = Math.Max(0, cc.MaxStudents - enrolledCount);
                 var teachers = teachersByClass.GetValueOrDefault(cc.Id, new List<ClassTeacherInfoDto>());
                 var mainTeacher = teachers.FirstOrDefault(t => t.Role == "main") ?? teachers.FirstOrDefault();
+                var (_, classDiscountedPrice) = ComputeCourseDiscount(cc.Price, courseData.DiscountPercent);
 
                 return new CourseOpenClassDto
                 {
@@ -249,7 +258,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     ClassName = cc.ClassName,
                     StartDate = cc.StartDate,
                     EndDate = cc.EndDate,
-                    Price = cc.Price,
+                    Price = classDiscountedPrice,
+                    OriginalPrice = cc.Price,
+                    DiscountPercent = (int)courseData.DiscountPercent,
+                    DiscountedPrice = classDiscountedPrice,
                     Status = cc.Status,
                     MaxStudents = cc.MaxStudents,
                     EnrolledStudents = enrolledCount,
@@ -263,7 +275,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
             // Tính tổng giá từ các lớp thuộc khóa học, nếu không có lớp nào thì Price = null
             var activeClasses = openClasses.Where(cc => cc.Status != "cancelled").ToList();
-            decimal? detailPrice = openClasses.Count > 0 ? activeClasses.Sum(cc => cc.Price) : null;
+            decimal? detailOriginalPrice = openClasses.Count > 0 ? activeClasses.Sum(cc => cc.Price) : null;
+            decimal? detailDiscountedPrice = detailOriginalPrice.HasValue
+                ? ComputeCourseDiscount(detailOriginalPrice.Value, courseData.DiscountPercent).AfterCourseAmount
+                : null;
 
             var detailDto = new CourseDetailDto
             {
@@ -274,7 +289,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 Description = courseData.Description,
                 ThumbnailUrl = courseData.ThumbnailUrl,
                 Level = courseData.Level,
-                Price = detailPrice,
+                Price = detailDiscountedPrice,
+                OriginalPrice = detailOriginalPrice,
+                DiscountPercent = (int)courseData.DiscountPercent,
+                DiscountedPrice = detailDiscountedPrice,
                 AverageRating = reviewSummary != null ? Math.Round(reviewSummary.AvgRating, 1) : 5.0,
                 ReviewsCount = reviewSummary?.Count ?? 0,
                 Syllabus = syllabusDtos,
@@ -297,7 +315,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 select new
                 {
                     Class = cc,
-                    CourseTitle = c.Title
+                    CourseTitle = c.Title,
+                    CourseDiscountPercent = c.DiscountPercent
                 }
             ).FirstOrDefaultAsync();
 
@@ -322,6 +341,24 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
             if (existingEnrollment != null && (existingEnrollment.Status == EnrollmentActive || existingEnrollment.Status == "active"))
             {
                 return ServiceResult<EnrollmentResultDto>.Conflict($"Bạn đã đăng ký tham gia lớp '{targetClass.ClassName}' rồi.");
+            }
+
+            // Ràng buộc 2b: Nếu học sinh đã đăng ký một lớp và đang theo học khóa học này thì không được đăng ký tiếp khóa học này nữa
+            var alreadyStudyingCourseClass = await (
+                from e in Db.Enrollments.AsNoTracking()
+                join cc in Db.CourseClasses.AsNoTracking() on e.ClassId equals cc.Id
+                where e.UserId == studentId
+                      && cc.CourseId == targetClass.CourseId
+                      && (e.Status == EnrollmentActive || e.Status == "active")
+                      && cc.Status != "cancelled"
+                      && cc.Status != "completed"
+                select cc.ClassName
+            ).FirstOrDefaultAsync();
+
+            if (alreadyStudyingCourseClass != null)
+            {
+                return ServiceResult<EnrollmentResultDto>.Conflict(
+                    $"Bạn đã đăng ký lớp '{alreadyStudyingCourseClass}' và đang theo học khóa học này.");
             }
 
             // Ràng buộc 3: Kiểm tra sĩ số tối đa (dựa trên số lượng enrollment active hiện tại)
@@ -393,6 +430,27 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
             using var transaction = await Db.Database.BeginTransactionAsync();
             try
             {
+                var (courseDiscountAmount, afterCourseAmount) = ComputeCourseDiscount(
+                    targetClass.Price,
+                    targetClassInfo.CourseDiscountPercent);
+
+                var voucherCheck = await ResolveAndConsumeVoucherForCheckoutAsync(
+                    studentId,
+                    afterCourseAmount,
+                    request.UserVoucherId,
+                    request.VoucherId,
+                    request.VoucherCode);
+
+                if (!voucherCheck.IsSuccess)
+                {
+                    await transaction.RollbackAsync();
+                    return PropagateVoucherError<EnrollmentResultDto>(voucherCheck);
+                }
+
+                var appliedVoucher = voucherCheck.Data;
+                var voucherDiscountAmount = appliedVoucher?.DiscountAmount ?? 0m;
+                var finalAmount = Math.Max(0m, afterCourseAmount - voucherDiscountAmount);
+
                 Enrollment enrollmentEntity;
                 if (existingEnrollment != null)
                 {
@@ -447,7 +505,11 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     ClassId = targetClass.Id,
                     EnrollmentId = enrollmentEntity.Id,
                     TransactionCode = transactionCode,
-                    Amount = targetClass.Price,
+                    OriginalAmount = targetClass.Price,
+                    CourseDiscountAmount = courseDiscountAmount,
+                    VoucherDiscountAmount = voucherDiscountAmount,
+                    UserVoucherId = appliedVoucher?.UserVoucherId,
+                    Amount = finalAmount,
                     PaymentMethod = normalizedMethod,
                     Status = "completed",
                     PaidAt = DateTime.UtcNow,
@@ -479,6 +541,11 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     EnrollmentId = enrollmentEntity.Id,
                     TransactionCode = paymentEntity.TransactionCode,
                     Amount = paymentEntity.Amount,
+                    OriginalAmount = paymentEntity.OriginalAmount,
+                    CourseDiscountAmount = paymentEntity.CourseDiscountAmount,
+                    VoucherDiscountAmount = paymentEntity.VoucherDiscountAmount,
+                    UserVoucherId = paymentEntity.UserVoucherId,
+                    VoucherCode = appliedVoucher?.VoucherCode,
                     PaymentMethod = paymentEntity.PaymentMethod,
                     Status = paymentEntity.Status,
                     PaidAt = paymentEntity.PaidAt,
@@ -555,6 +622,9 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
             {
                 ClassIds = targetClassIds,
                 PaymentMethod = request.PaymentMethod,
+                UserVoucherId = request.UserVoucherId,
+                VoucherId = request.VoucherId,
+                VoucherCode = request.VoucherCode,
                 Note = request.Note
             });
         }
@@ -585,7 +655,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 select new
                 {
                     Class = cc,
-                    CourseTitle = c.Title
+                    CourseTitle = c.Title,
+                    CourseDiscountPercent = c.DiscountPercent
                 }
             ).ToListAsync();
 
@@ -618,6 +689,31 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
             {
                 var firstCls = targetClassesInfo.First(x => x.Class.Id == existingActiveEnrollments[0]).Class;
                 return ServiceResult<BatchEnrollmentResultDto>.Conflict($"Bạn đã đăng ký tham gia lớp '{firstCls.ClassName}' rồi.");
+            }
+
+            // 3b. Ràng buộc: Học sinh đã đăng ký và đang học khóa học này thì không được đăng ký tiếp lớp khác của khóa học đó
+            var targetCourseIds = targetClassesInfo.Select(x => x.Class.CourseId).Distinct().ToList();
+            if (targetClassesInfo.GroupBy(x => x.Class.CourseId).Any(g => g.Count() > 1))
+            {
+                return ServiceResult<BatchEnrollmentResultDto>.BadRequest("Mỗi khóa học chỉ được đăng ký tối đa một lớp đang mở.");
+            }
+
+            var existingCourseEnrollment = await (
+                from e in Db.Enrollments.AsNoTracking()
+                join cc in Db.CourseClasses.AsNoTracking() on e.ClassId equals cc.Id
+                where e.UserId == studentId
+                      && targetCourseIds.Contains(cc.CourseId)
+                      && (e.Status == EnrollmentActive || e.Status == "active")
+                      && cc.Status != "cancelled"
+                      && cc.Status != "completed"
+                select new { cc.ClassName, cc.CourseId }
+            ).FirstOrDefaultAsync();
+
+            if (existingCourseEnrollment != null)
+            {
+                var courseTitle = targetClassesInfo.First(x => x.Class.CourseId == existingCourseEnrollment.CourseId).CourseTitle;
+                return ServiceResult<BatchEnrollmentResultDto>.Conflict(
+                    $"Bạn đã đăng ký lớp '{existingCourseEnrollment.ClassName}' và đang theo học khóa học '{courseTitle}'.");
             }
 
             // 4. Ràng buộc: Kiểm tra sĩ số tối đa cho từng lớp
@@ -735,6 +831,61 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
             using var transaction = await Db.Database.BeginTransactionAsync();
             try
             {
+                var itemBreakdowns = targetClassesInfo.Select(info =>
+                {
+                    var original = info.Class.Price;
+                    var (courseDisc, afterCourse) = ComputeCourseDiscount(original, info.CourseDiscountPercent);
+                    return (Info: info, Original: original, CourseDiscount: courseDisc, AfterCourse: afterCourse);
+                }).ToList();
+
+                var totalOriginalAmount = itemBreakdowns.Sum(x => x.Original);
+                var totalCourseDiscountAmount = itemBreakdowns.Sum(x => x.CourseDiscount);
+                var totalAfterCourseAmount = itemBreakdowns.Sum(x => x.AfterCourse);
+
+                var voucherCheck = await ResolveAndConsumeVoucherForCheckoutAsync(
+                    studentId,
+                    totalAfterCourseAmount,
+                    request.UserVoucherId,
+                    request.VoucherId,
+                    request.VoucherCode);
+
+                if (!voucherCheck.IsSuccess)
+                {
+                    await transaction.RollbackAsync();
+                    return PropagateVoucherError<BatchEnrollmentResultDto>(voucherCheck);
+                }
+
+                var appliedVoucher = voucherCheck.Data;
+                var totalVoucherDiscountAmount = appliedVoucher?.DiscountAmount ?? 0m;
+
+                // Phân bổ mức giảm voucher theo tỷ lệ trên từng lớp có học phí > 0 để tổng khớp chính xác
+                var voucherAllocations = new decimal[itemBreakdowns.Count];
+                if (totalVoucherDiscountAmount > 0 && totalAfterCourseAmount > 0)
+                {
+                    var positiveIndices = Enumerable.Range(0, itemBreakdowns.Count)
+                        .Where(i => itemBreakdowns[i].AfterCourse > 0)
+                        .ToList();
+                    var remainingVoucherDisc = totalVoucherDiscountAmount;
+                    for (int idx = 0; idx < positiveIndices.Count; idx++)
+                    {
+                        var itemIdx = positiveIndices[idx];
+                        if (idx == positiveIndices.Count - 1)
+                        {
+                            voucherAllocations[itemIdx] = Math.Clamp(remainingVoucherDisc, 0m, itemBreakdowns[itemIdx].AfterCourse);
+                        }
+                        else
+                        {
+                            var share = Math.Round(
+                                totalVoucherDiscountAmount * (itemBreakdowns[itemIdx].AfterCourse / totalAfterCourseAmount),
+                                0,
+                                MidpointRounding.AwayFromZero);
+                            share = Math.Clamp(share, 0m, Math.Min(remainingVoucherDisc, itemBreakdowns[itemIdx].AfterCourse));
+                            voucherAllocations[itemIdx] = share;
+                            remainingVoucherDisc -= share;
+                        }
+                    }
+                }
+
                 var normalizedMethod = "bank_transfer";
                 if (!string.IsNullOrWhiteSpace(request.PaymentMethod))
                 {
@@ -757,10 +908,14 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     .Where(cc => distinctClassIds.Contains(cc.Id))
                     .ToDictionaryAsync(cc => cc.Id, cc => cc);
 
-                foreach (var info in targetClassesInfo)
+                for (int idx = 0; idx < itemBreakdowns.Count; idx++)
                 {
+                    var item = itemBreakdowns[idx];
+                    var info = item.Info;
                     var c = info.Class;
-                    totalAmount += c.Price;
+                    var itemVoucherDiscount = voucherAllocations[idx];
+                    var itemFinalAmount = Math.Max(0m, item.AfterCourse - itemVoucherDiscount);
+                    totalAmount += itemFinalAmount;
 
                     Enrollment enrollmentEntity;
                     if (existingMap.TryGetValue(c.Id, out var existing))
@@ -799,7 +954,11 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                         ClassId = c.Id,
                         EnrollmentId = enrollmentEntity.Id,
                         TransactionCode = transactionCode,
-                        Amount = c.Price,
+                        OriginalAmount = item.Original,
+                        CourseDiscountAmount = item.CourseDiscount,
+                        VoucherDiscountAmount = itemVoucherDiscount,
+                        UserVoucherId = appliedVoucher?.UserVoucherId,
+                        Amount = itemFinalAmount,
                         PaymentMethod = normalizedMethod,
                         Status = "completed",
                         PaidAt = DateTime.UtcNow,
@@ -822,6 +981,11 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                         EnrollmentId = enrollmentEntity.Id,
                         TransactionCode = paymentEntity.TransactionCode,
                         Amount = paymentEntity.Amount,
+                        OriginalAmount = paymentEntity.OriginalAmount,
+                        CourseDiscountAmount = paymentEntity.CourseDiscountAmount,
+                        VoucherDiscountAmount = paymentEntity.VoucherDiscountAmount,
+                        UserVoucherId = paymentEntity.UserVoucherId,
+                        VoucherCode = appliedVoucher?.VoucherCode,
                         PaymentMethod = paymentEntity.PaymentMethod,
                         Status = paymentEntity.Status,
                         PaidAt = paymentEntity.PaidAt,
@@ -848,7 +1012,12 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 var batchResult = new BatchEnrollmentResultDto
                 {
                     TotalEnrolled = results.Count,
+                    TotalOriginalAmount = totalOriginalAmount,
+                    TotalCourseDiscountAmount = totalCourseDiscountAmount,
+                    TotalVoucherDiscountAmount = totalVoucherDiscountAmount,
                     TotalAmount = totalAmount,
+                    AppliedVoucherCode = appliedVoucher?.VoucherCode,
+                    AppliedVoucherTitle = appliedVoucher?.VoucherTitle,
                     Results = results
                 };
 
@@ -889,6 +1058,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 from cc in ccGroup.DefaultIfEmpty()
                 join c in Db.Courses.AsNoTracking() on cc.CourseId equals c.Id into cGroup
                 from c in cGroup.DefaultIfEmpty()
+                join uv in Db.UserVouchers.AsNoTracking() on p.UserVoucherId equals uv.Id into uvGroup
+                from uv in uvGroup.DefaultIfEmpty()
+                join v in Db.Vouchers.AsNoTracking() on uv.VoucherId equals v.Id into vGroup
+                from v in vGroup.DefaultIfEmpty()
                 orderby p.CreatedAt descending, p.Id descending
                 select new PaymentDto
                 {
@@ -902,6 +1075,11 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     EnrollmentId = p.EnrollmentId,
                     TransactionCode = p.TransactionCode,
                     Amount = p.Amount,
+                    OriginalAmount = p.OriginalAmount > 0 ? p.OriginalAmount : p.Amount,
+                    CourseDiscountAmount = p.CourseDiscountAmount,
+                    VoucherDiscountAmount = p.VoucherDiscountAmount,
+                    UserVoucherId = p.UserVoucherId,
+                    VoucherCode = v != null ? v.Code : null,
                     PaymentMethod = p.PaymentMethod,
                     Status = p.Status,
                     PaidAt = p.PaidAt,
@@ -928,6 +1106,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 from cc in ccGroup.DefaultIfEmpty()
                 join c in Db.Courses.AsNoTracking() on cc.CourseId equals c.Id into cGroup
                 from c in cGroup.DefaultIfEmpty()
+                join uv in Db.UserVouchers.AsNoTracking() on p.UserVoucherId equals uv.Id into uvGroup
+                from uv in uvGroup.DefaultIfEmpty()
+                join v in Db.Vouchers.AsNoTracking() on uv.VoucherId equals v.Id into vGroup
+                from v in vGroup.DefaultIfEmpty()
                 select new PaymentDto
                 {
                     Id = p.Id,
@@ -940,6 +1122,11 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     EnrollmentId = p.EnrollmentId,
                     TransactionCode = p.TransactionCode,
                     Amount = p.Amount,
+                    OriginalAmount = p.OriginalAmount > 0 ? p.OriginalAmount : p.Amount,
+                    CourseDiscountAmount = p.CourseDiscountAmount,
+                    VoucherDiscountAmount = p.VoucherDiscountAmount,
+                    UserVoucherId = p.UserVoucherId,
+                    VoucherCode = v != null ? v.Code : null,
                     PaymentMethod = p.PaymentMethod,
                     Status = p.Status,
                     PaidAt = p.PaidAt,
@@ -1079,5 +1266,532 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
             return ServiceResult<List<StudentSubjectListItemDto>>.Ok(subjects, "Lấy danh sách chủ đề thành công.");
         }
+
+        /// <summary>
+        /// 2.9. Lấy danh sách voucher hợp lệ / đang hoạt động của học sinh (bao gồm voucher được cấp &amp; voucher công khai).
+        /// </summary>
+        public async Task<ServiceResult<StudentVouchersResponseDto>> GetStudentVouchersAsync(
+            int studentId,
+            string? status,
+            decimal? orderAmount,
+            string? search)
+        {
+            var now = DateTime.UtcNow;
+
+            var assignedRows = await (
+                from uv in Db.UserVouchers.AsNoTracking()
+                join v in Db.Vouchers.AsNoTracking() on uv.VoucherId equals v.Id
+                where uv.UserId == studentId
+                select new { UserVoucher = uv, Voucher = v }
+            ).ToListAsync();
+
+            var claimedVoucherIds = assignedRows.Select(x => x.Voucher.Id).ToHashSet();
+
+            var publicVouchers = await Db.Vouchers.AsNoTracking()
+                .Where(v => v.IsPublic && !claimedVoucherIds.Contains(v.Id))
+                .ToListAsync();
+
+            var allItems = new List<StudentVoucherItemDto>();
+
+            foreach (var row in assignedRows)
+            {
+                allItems.Add(BuildStudentVoucherDto(row.Voucher, row.UserVoucher, orderAmount, now));
+            }
+
+            foreach (var pv in publicVouchers)
+            {
+                var dto = BuildStudentVoucherDto(pv, null, orderAmount, now);
+                if (dto.StatusCode == "valid" || string.Equals(status, "all", StringComparison.OrdinalIgnoreCase))
+                {
+                    allItems.Add(dto);
+                }
+            }
+
+            var stats = new StudentVoucherStatsDto
+            {
+                ActiveCount = allItems.Count(x => x.StatusCode == "valid"),
+                ExpiringSoonCount = allItems.Count(x => x.StatusCode == "valid" && x.RemainingDays <= 7),
+                PublicClaimableCount = allItems.Count(x => x.StatusCode == "valid" && !x.IsClaimed),
+                UsedCount = allItems.Count(x => x.StatusCode == "used"),
+                ExpiredCount = allItems.Count(x => x.StatusCode is "expired" or "exhausted" or "inactive")
+            };
+
+            var normStatus = string.IsNullOrWhiteSpace(status) ? "active" : status.Trim().ToLowerInvariant();
+            IEnumerable<StudentVoucherItemDto> filtered = normStatus switch
+            {
+                "active" => allItems.Where(x => x.StatusCode == "valid"),
+                "public" => allItems.Where(x => x.StatusCode == "valid" && !x.IsClaimed),
+                "claimed" => allItems.Where(x => x.StatusCode == "valid" && x.IsClaimed),
+                "expiring_soon" => allItems.Where(x => x.StatusCode == "valid" && x.RemainingDays <= 7),
+                "used" => allItems.Where(x => x.StatusCode == "used"),
+                "expired" => allItems.Where(x => x.StatusCode is "expired" or "exhausted" or "inactive"),
+                "all" => allItems,
+                _ => allItems.Where(x => x.StatusCode == "valid")
+            };
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var keyword = search.Trim().ToLowerInvariant();
+                filtered = filtered.Where(x =>
+                    x.Code.ToLowerInvariant().Contains(keyword) ||
+                    x.Title.ToLowerInvariant().Contains(keyword) ||
+                    (x.Description != null && x.Description.ToLowerInvariant().Contains(keyword)));
+            }
+
+            var ordered = filtered
+                .OrderByDescending(x => x.IsUsable)
+                .ThenByDescending(x => x.IsEligibleForOrder)
+                .ThenByDescending(x => x.EstimatedDiscount)
+                .ThenBy(x => x.ExpiresAt)
+                .ToList();
+
+            return ServiceResult<StudentVouchersResponseDto>.Ok(
+                new StudentVouchersResponseDto
+                {
+                    Stats = stats,
+                    Items = ordered
+                },
+                "Lấy danh sách voucher thành công.");
+        }
+
+        /// <summary>
+        /// 2.10. Học sinh lưu voucher công khai về tài khoản.
+        /// </summary>
+        public async Task<ServiceResult<StudentVoucherItemDto>> ClaimPublicVoucherAsync(int studentId, int voucherId)
+        {
+            if (voucherId <= 0)
+            {
+                return ServiceResult<StudentVoucherItemDto>.BadRequest("Mã voucher không hợp lệ.");
+            }
+
+            using var transaction = await Db.Database.BeginTransactionAsync();
+            try
+            {
+                await Db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({800_000_000L + studentId})");
+                var voucher = await Db.Vouchers.FirstOrDefaultAsync(v => v.Id == voucherId);
+                if (voucher == null)
+                {
+                    await transaction.RollbackAsync();
+                    return ServiceResult<StudentVoucherItemDto>.NotFound("Không tìm thấy voucher yêu cầu.");
+                }
+
+                return await ClaimVoucherCoreAsync(studentId, voucher, transaction);
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 2.11. Học sinh lưu voucher công khai bằng mã voucher.
+        /// </summary>
+        public async Task<ServiceResult<StudentVoucherItemDto>> ClaimVoucherByCodeAsync(int studentId, string code)
+        {
+            var normalized = (code ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(normalized))
+            {
+                return ServiceResult<StudentVoucherItemDto>.BadRequest("Vui lòng nhập mã voucher.");
+            }
+
+            using var transaction = await Db.Database.BeginTransactionAsync();
+            try
+            {
+                await Db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({800_000_000L + studentId})");
+                var lowerCode = normalized.ToLowerInvariant();
+                var voucher = await Db.Vouchers.FirstOrDefaultAsync(v => v.Code.ToLower() == lowerCode);
+                if (voucher == null)
+                {
+                    await transaction.RollbackAsync();
+                    return ServiceResult<StudentVoucherItemDto>.NotFound($"Không tìm thấy voucher có mã '{normalized}'.");
+                }
+
+                return await ClaimVoucherCoreAsync(studentId, voucher, transaction);
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        private async Task<ServiceResult<StudentVoucherItemDto>> ClaimVoucherCoreAsync(
+            int studentId,
+            Voucher voucher,
+            Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction)
+        {
+            var now = DateTime.UtcNow;
+
+            var existingRows = await Db.UserVouchers.AsNoTracking()
+                .Where(uv => uv.UserId == studentId && uv.VoucherId == voucher.Id)
+                .ToListAsync();
+
+            if (existingRows.Any(uv => uv.IsUsed))
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult<StudentVoucherItemDto>.Conflict("Bạn đã sử dụng voucher này rồi và không thể lưu hoặc tái sử dụng.");
+            }
+
+            var existingUnused = existingRows.FirstOrDefault(uv => !uv.IsUsed);
+            if (existingUnused != null)
+            {
+                await transaction.CommitAsync();
+                return ServiceResult<StudentVoucherItemDto>.Ok(
+                    BuildStudentVoucherDto(voucher, existingUnused, null, now),
+                    "Voucher này đã có sẵn trong ví voucher của bạn.");
+            }
+
+            if (!voucher.IsPublic)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult<StudentVoucherItemDto>.Forbidden("Voucher này không phải voucher công khai.");
+            }
+
+            if (!voucher.IsActive)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult<StudentVoucherItemDto>.BadRequest("Voucher hiện đang tạm ngưng hoạt động.");
+            }
+
+            if (now < voucher.ValidFrom)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult<StudentVoucherItemDto>.BadRequest("Voucher chưa đến thời gian mở phát hành.");
+            }
+
+            if (now > voucher.ValidUntil)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult<StudentVoucherItemDto>.BadRequest("Voucher đã hết hạn phát hành.");
+            }
+
+            if (voucher.UsageLimit.HasValue && voucher.UsedCount >= voucher.UsageLimit.Value)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult<StudentVoucherItemDto>.BadRequest("Voucher đã hết lượt sử dụng.");
+            }
+
+            var userVoucher = new UserVoucher
+            {
+                UserId = studentId,
+                VoucherId = voucher.Id,
+                AssignedAt = now,
+                ExpiresAt = DateTime.SpecifyKind(voucher.ValidUntil, DateTimeKind.Utc),
+                IsUsed = false,
+                UsedAt = null
+            };
+
+            Db.UserVouchers.Add(userVoucher);
+            await Db.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return ServiceResult<StudentVoucherItemDto>.Created(
+                BuildStudentVoucherDto(voucher, userVoucher, null, now),
+                $"Đã lưu voucher '{voucher.Code}' về ví của bạn.");
+        }
+
+        private sealed record ResolvedVoucherResult(
+            int UserVoucherId,
+            int VoucherId,
+            string VoucherCode,
+            string VoucherTitle,
+            decimal DiscountAmount);
+
+        private static (decimal CourseDiscountAmount, decimal AfterCourseAmount) ComputeCourseDiscount(
+            decimal originalAmount,
+            short discountPercent)
+        {
+            if (originalAmount <= 0) return (0m, 0m);
+            var clampedPct = Math.Clamp((int)discountPercent, 0, 100);
+            if (clampedPct == 0) return (0m, originalAmount);
+            var discount = Math.Round(originalAmount * clampedPct / 100m, 0, MidpointRounding.AwayFromZero);
+            if (discount > originalAmount) discount = originalAmount;
+            return (discount, Math.Max(0m, originalAmount - discount));
+        }
+
+        private static decimal ComputeVoucherDiscount(decimal subtotalAfterCourse, Voucher voucher)
+        {
+            if (subtotalAfterCourse <= 0 || voucher.DiscountValue <= 0) return 0m;
+            if (subtotalAfterCourse < voucher.MinOrderAmount) return 0m;
+
+            decimal discount;
+            if (string.Equals(voucher.DiscountType, "percentage", StringComparison.OrdinalIgnoreCase))
+            {
+                discount = Math.Round(subtotalAfterCourse * voucher.DiscountValue / 100m, 0, MidpointRounding.AwayFromZero);
+                if (voucher.MaxDiscountAmount.HasValue &&
+                    voucher.MaxDiscountAmount.Value > 0 &&
+                    discount > voucher.MaxDiscountAmount.Value)
+                {
+                    discount = voucher.MaxDiscountAmount.Value;
+                }
+            }
+            else
+            {
+                discount = voucher.DiscountValue;
+            }
+
+            return Math.Clamp(discount, 0m, subtotalAfterCourse);
+        }
+
+        private static StudentVoucherItemDto BuildStudentVoucherDto(
+            Voucher voucher,
+            UserVoucher? userVoucher,
+            decimal? orderAmount,
+            DateTime nowUtc)
+        {
+            var effectiveExpiry = userVoucher != null && userVoucher.ExpiresAt < voucher.ValidUntil
+                ? userVoucher.ExpiresAt
+                : voucher.ValidUntil;
+
+            var isClaimed = userVoucher != null;
+            var isUsed = userVoucher?.IsUsed ?? false;
+            var isExhausted = voucher.UsageLimit.HasValue && voucher.UsedCount >= voucher.UsageLimit.Value;
+
+            string statusCode;
+            if (isUsed)
+            {
+                statusCode = "used";
+            }
+            else if (!voucher.IsActive)
+            {
+                statusCode = "inactive";
+            }
+            else if (isExhausted)
+            {
+                statusCode = "exhausted";
+            }
+            else if (nowUtc < voucher.ValidFrom)
+            {
+                statusCode = "upcoming";
+            }
+            else if (nowUtc > effectiveExpiry)
+            {
+                statusCode = "expired";
+            }
+            else
+            {
+                statusCode = "valid";
+            }
+
+            var isUsable = statusCode == "valid";
+            var isEligibleForOrder = isUsable && (!orderAmount.HasValue || (orderAmount.Value > 0m && orderAmount.Value >= voucher.MinOrderAmount));
+            var estimatedDiscount = isUsable && orderAmount.HasValue && orderAmount.Value > 0m
+                ? ComputeVoucherDiscount(orderAmount.Value, voucher)
+                : 0m;
+
+            var diffDays = (int)Math.Ceiling((effectiveExpiry - nowUtc).TotalDays);
+            var remainingDays = effectiveExpiry > nowUtc ? Math.Max(0, diffDays) : 0;
+
+            return new StudentVoucherItemDto
+            {
+                UserVoucherId = userVoucher?.Id,
+                VoucherId = voucher.Id,
+                Code = voucher.Code,
+                Title = voucher.Title,
+                Description = voucher.Description,
+                DiscountType = voucher.DiscountType,
+                DiscountValue = voucher.DiscountValue,
+                MaxDiscountAmount = voucher.MaxDiscountAmount,
+                MinOrderAmount = voucher.MinOrderAmount,
+                IsPublic = voucher.IsPublic,
+                UsageLimit = voucher.UsageLimit,
+                UsedCount = voucher.UsedCount,
+                ValidFrom = voucher.ValidFrom,
+                ValidUntil = voucher.ValidUntil,
+                AssignedAt = userVoucher?.AssignedAt,
+                ExpiresAt = effectiveExpiry,
+                IsActive = voucher.IsActive,
+                IsClaimed = isClaimed,
+                IsUsed = isUsed,
+                UsedAt = userVoucher?.UsedAt,
+                StatusCode = statusCode,
+                IsUsable = isUsable,
+                IsEligibleForOrder = isEligibleForOrder,
+                EstimatedDiscount = estimatedDiscount,
+                RemainingDays = remainingDays
+            };
+        }
+
+        private async Task<ServiceResult<ResolvedVoucherResult?>> ResolveAndConsumeVoucherForCheckoutAsync(
+            int studentId,
+            decimal subtotalAfterCourse,
+            int? userVoucherId,
+            int? voucherId,
+            string? voucherCode)
+        {
+            var hasUserVoucherId = userVoucherId.HasValue && userVoucherId.Value > 0;
+            var hasVoucherId = voucherId.HasValue && voucherId.Value > 0;
+            var normalizedCode = string.IsNullOrWhiteSpace(voucherCode) ? null : voucherCode.Trim();
+            var hasCode = normalizedCode != null;
+
+            if (!hasUserVoucherId && !hasVoucherId && !hasCode)
+            {
+                return ServiceResult<ResolvedVoucherResult?>.Ok(null, "Không sử dụng voucher.");
+            }
+
+            if (subtotalAfterCourse <= 0m)
+            {
+                return ServiceResult<ResolvedVoucherResult?>.BadRequest(
+                    "Học phí sau giảm giá khóa học đã bằng 0 ₫, không cần áp dụng voucher.");
+            }
+
+            // Chặn giao dịch đồng thời sử dụng cùng voucher bởi cùng một học viên
+            await Db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({800_000_000L + studentId})");
+
+            var now = DateTime.UtcNow;
+            UserVoucher? targetUserVoucher = null;
+            Voucher? targetVoucher = null;
+
+            if (hasUserVoucherId)
+            {
+                targetUserVoucher = await Db.UserVouchers.FirstOrDefaultAsync(uv => uv.Id == userVoucherId!.Value && uv.UserId == studentId);
+                if (targetUserVoucher == null)
+                {
+                    return ServiceResult<ResolvedVoucherResult?>.NotFound("Không tìm thấy voucher trong tài khoản của bạn.");
+                }
+
+                targetVoucher = await Db.Vouchers.FirstOrDefaultAsync(v => v.Id == targetUserVoucher.VoucherId);
+                if (targetVoucher == null)
+                {
+                    return ServiceResult<ResolvedVoucherResult?>.NotFound("Thông tin voucher gốc không tồn tại.");
+                }
+
+                if ((hasVoucherId && voucherId!.Value != targetVoucher.Id) ||
+                    (hasCode && !string.Equals(normalizedCode, targetVoucher.Code, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return ServiceResult<ResolvedVoucherResult?>.BadRequest("Mỗi lần đăng ký chỉ được áp dụng tối đa 1 voucher.");
+                }
+            }
+            else
+            {
+                if (hasVoucherId)
+                {
+                    targetVoucher = await Db.Vouchers.FirstOrDefaultAsync(v => v.Id == voucherId!.Value);
+                }
+                else
+                {
+                    var lowerCode = normalizedCode!.ToLowerInvariant();
+                    targetVoucher = await Db.Vouchers.FirstOrDefaultAsync(v => v.Code.ToLower() == lowerCode);
+                }
+
+                if (targetVoucher == null)
+                {
+                    return ServiceResult<ResolvedVoucherResult?>.NotFound("Mã voucher không tồn tại trong hệ thống.");
+                }
+
+                if (hasVoucherId && hasCode && !string.Equals(normalizedCode, targetVoucher.Code, StringComparison.OrdinalIgnoreCase))
+                {
+                    return ServiceResult<ResolvedVoucherResult?>.BadRequest("Mỗi lần đăng ký chỉ được áp dụng tối đa 1 voucher.");
+                }
+
+                var userRows = await Db.UserVouchers
+                    .Where(uv => uv.UserId == studentId && uv.VoucherId == targetVoucher.Id)
+                    .OrderBy(uv => uv.IsUsed)
+                    .ThenBy(uv => uv.ExpiresAt)
+                    .ToListAsync();
+
+                targetUserVoucher = userRows.FirstOrDefault(uv => !uv.IsUsed);
+                if (targetUserVoucher == null)
+                {
+                    if (userRows.Any(uv => uv.IsUsed))
+                    {
+                        return ServiceResult<ResolvedVoucherResult?>.Conflict(
+                            $"Bạn đã sử dụng voucher '{targetVoucher.Code}' rồi và không thể tái sử dụng.");
+                    }
+
+                    if (!targetVoucher.IsPublic)
+                    {
+                        return ServiceResult<ResolvedVoucherResult?>.Forbidden(
+                            "Bạn chưa sở hữu voucher này hoặc voucher chỉ dành cho học viên được chỉ định.");
+                    }
+                }
+            }
+
+            // Lock cấp voucher để bảo toàn usage_limit khi nhiều học viên thanh toán song song
+            await Db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({900_000_000L + targetVoucher.Id})");
+            await Db.Entry(targetVoucher).ReloadAsync();
+
+            if (targetUserVoucher != null)
+            {
+                await Db.Entry(targetUserVoucher).ReloadAsync();
+                if (targetUserVoucher.IsUsed)
+                {
+                    return ServiceResult<ResolvedVoucherResult?>.Conflict(
+                        $"Voucher '{targetVoucher.Code}' đã được sử dụng và không thể tái sử dụng.");
+                }
+            }
+
+            if (!targetVoucher.IsActive)
+            {
+                return ServiceResult<ResolvedVoucherResult?>.BadRequest($"Voucher '{targetVoucher.Code}' hiện đã ngừng hoạt động.");
+            }
+
+            if (now < targetVoucher.ValidFrom)
+            {
+                return ServiceResult<ResolvedVoucherResult?>.BadRequest($"Voucher '{targetVoucher.Code}' chưa đến thời gian áp dụng.");
+            }
+
+            var effectiveExpiry = targetUserVoucher != null && targetUserVoucher.ExpiresAt < targetVoucher.ValidUntil
+                ? targetUserVoucher.ExpiresAt
+                : targetVoucher.ValidUntil;
+
+            if (now > effectiveExpiry)
+            {
+                return ServiceResult<ResolvedVoucherResult?>.BadRequest($"Voucher '{targetVoucher.Code}' đã hết hạn sử dụng.");
+            }
+
+            if (targetVoucher.UsageLimit.HasValue && targetVoucher.UsedCount >= targetVoucher.UsageLimit.Value)
+            {
+                return ServiceResult<ResolvedVoucherResult?>.BadRequest($"Voucher '{targetVoucher.Code}' đã đạt giới hạn lượt sử dụng.");
+            }
+
+            if (subtotalAfterCourse < targetVoucher.MinOrderAmount)
+            {
+                return ServiceResult<ResolvedVoucherResult?>.BadRequest(
+                    $"Đơn đăng ký cần tối thiểu {targetVoucher.MinOrderAmount:N0} ₫ (sau giảm giá khóa học) để áp dụng voucher '{targetVoucher.Code}'.");
+            }
+
+            var discountAmount = ComputeVoucherDiscount(subtotalAfterCourse, targetVoucher);
+
+            if (targetUserVoucher == null)
+            {
+                targetUserVoucher = new UserVoucher
+                {
+                    UserId = studentId,
+                    VoucherId = targetVoucher.Id,
+                    AssignedAt = now,
+                    ExpiresAt = DateTime.SpecifyKind(targetVoucher.ValidUntil, DateTimeKind.Utc),
+                    IsUsed = true,
+                    UsedAt = now
+                };
+                Db.UserVouchers.Add(targetUserVoucher);
+            }
+            else
+            {
+                targetUserVoucher.IsUsed = true;
+                targetUserVoucher.UsedAt = now;
+            }
+
+            targetVoucher.UsedCount += 1;
+            await Db.SaveChangesAsync();
+
+            return ServiceResult<ResolvedVoucherResult?>.Ok(
+                new ResolvedVoucherResult(
+                    targetUserVoucher.Id,
+                    targetVoucher.Id,
+                    targetVoucher.Code,
+                    targetVoucher.Title,
+                    discountAmount),
+                "Áp dụng voucher thành công.");
+        }
+
+        private static ServiceResult<T> PropagateVoucherError<T>(ServiceResult<ResolvedVoucherResult?> err) => err.StatusCode switch
+        {
+            403 => ServiceResult<T>.Forbidden(err.Message),
+            404 => ServiceResult<T>.NotFound(err.Message),
+            409 => ServiceResult<T>.Conflict(err.Message),
+            _ => ServiceResult<T>.BadRequest(err.Message)
+        };
     }
 }
