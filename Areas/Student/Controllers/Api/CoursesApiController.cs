@@ -149,5 +149,44 @@ namespace CNPM_EnglishLearning.Areas.Student.Controllers.Api
             var result = await Services.Courses.GetActiveSubjectsAsync();
             return ToActionResult(result);
         }
+
+        /// <summary>
+        /// 2.9. Lấy danh sách voucher khả dụng / đã dùng / hết hạn của học sinh.
+        /// Endpoint: GET /api/v1/student/vouchers?status=active&amp;order_amount=2400000&amp;search=
+        /// </summary>
+        [HttpGet("vouchers")]
+        public async Task<IActionResult> GetVouchers(
+            [FromQuery(Name = "status")] string? status = "active",
+            [FromQuery(Name = "order_amount")] decimal? orderAmount = null,
+            [FromQuery(Name = "search")] string? search = null)
+        {
+            var studentId = await ResolveStudentIdAsync();
+            var result = await Services.Courses.GetStudentVouchersAsync(studentId, status, orderAmount, search);
+            return ToActionResult(result);
+        }
+
+        /// <summary>
+        /// 2.10. Học sinh lưu (nhận) một voucher công khai đang hoạt động về tài khoản.
+        /// Endpoint: POST /api/v1/student/vouchers/{voucherId}/claim
+        /// </summary>
+        [HttpPost("vouchers/{voucherId:int}/claim")]
+        public async Task<IActionResult> ClaimVoucher([FromRoute] int voucherId)
+        {
+            var studentId = await ResolveStudentIdAsync();
+            var result = await Services.Courses.ClaimPublicVoucherAsync(studentId, voucherId);
+            return ToActionResult(result);
+        }
+
+        /// <summary>
+        /// 2.11. Học sinh lưu voucher công khai theo mã voucher.
+        /// Endpoint: POST /api/v1/student/vouchers/claim-by-code
+        /// </summary>
+        [HttpPost("vouchers/claim-by-code")]
+        public async Task<IActionResult> ClaimVoucherByCode([FromBody] ClaimVoucherByCodeRequestDto? request)
+        {
+            var studentId = await ResolveStudentIdAsync();
+            var result = await Services.Courses.ClaimVoucherByCodeAsync(studentId, request?.Code ?? string.Empty);
+            return ToActionResult(result);
+        }
     }
 }

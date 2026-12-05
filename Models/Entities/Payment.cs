@@ -50,6 +50,18 @@ namespace CNPM_EnglishLearning.Models.Entities
         [Column("paid_at")]
         public DateTime? PaidAt { get; set; }
 
+        [Column("original_amount")]
+        public decimal OriginalAmount { get; set; } = 0;
+
+        [Column("course_discount_amount")]
+        public decimal CourseDiscountAmount { get; set; } = 0;
+
+        [Column("voucher_discount_amount")]
+        public decimal VoucherDiscountAmount { get; set; } = 0;
+
+        [Column("user_voucher_id")]
+        public int? UserVoucherId { get; set; }
+
         [Column("note")]
         public string? Note { get; set; }
 
