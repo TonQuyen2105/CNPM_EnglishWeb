@@ -52,7 +52,7 @@ function openGradebookClasses() {
       const card = panel('');
       const top = element('div', null, 'teacher-split'); top.append(badge(item.classCode), statusBadge(item.status));
       card.append(top, element('h2', item.className, 'teacher-copy'), element('p', item.students + ' học viên', 'teacher-muted'),
-        gradingButton('Xem sổ điểm', () => openGradebookRoster(item.id), true));
+        teacherCardButton(card, item.className, 'Xem sổ điểm', () => openGradebookRoster(item.id)));
       grid.append(card);
     }
     teacherContent.replaceChildren(classes.length ? grid : element('p', 'Bạn chưa được phân công lớp học.', 'card teacher-empty'));

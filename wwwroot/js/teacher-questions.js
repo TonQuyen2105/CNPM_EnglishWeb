@@ -29,7 +29,7 @@ function openQuestionCourses() {
     for (const course of courses) {
       const card = panel(course.title);
       card.append(element('p', course.questions + ' câu hỏi', 'teacher-muted'),
-        gradingButton('Mở ngân hàng câu hỏi', () => openQuestionCourse(course.id), true)); grid.append(card);
+        teacherCardButton(card, course.title, 'Mở ngân hàng câu hỏi', () => openQuestionCourse(course.id))); grid.append(card);
     }
     teacherContent.replaceChildren(courses.length ? grid : element('p', 'Chưa có khóa học được phân công.', 'card teacher-empty'));
   });

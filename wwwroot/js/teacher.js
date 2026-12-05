@@ -71,8 +71,18 @@ function schedule(rows) {
 function weeklySchedule(rows) {
   const current = new Date(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }) + 'T00:00:00Z');
   current.setUTCDate(current.getUTCDate() - (current.getUTCDay() + 6) % 7);
-  const navigation = element('div', null, 'teacher-toolbar');
-  const label = element('p');
+  const navigation = element('div', null, 'teacher-toolbar schedule-toolbar');
+  const label = element('label', null, 'schedule-picker');
+  const caption = element('span', 'Tìm theo tuần:');
+  const select = element('select');
+  select.setAttribute('aria-label', 'Tìm theo tuần');
+  label.append(caption, select);
+  const actions = element('div', null, 'schedule-actions');
+  navigation.append(label, actions);
+  select.addEventListener('change', () => {
+    current.setTime(Number(select.value));
+    show();
+  });
   const list = element('div', null, 'teacher-calendar');
   for (const [title, step] of [['Tuần trước', -7], ['Tuần này', 0], ['Tuần sau', 7]]) {
     const button = element('button', title, 'btn btn-secondary');
@@ -81,13 +91,31 @@ function weeklySchedule(rows) {
       else current.setUTCDate(current.getUTCDate() + step);
       show();
     });
-    navigation.append(button);
+    actions.append(button);
   }
   const weekStart = current.getTime();
+  const dayMs = 86400000;
+  const weekMs = 7 * dayMs;
+  const formatDate = new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'
+  }).format;
+  function weekOption(start) {
+    const range = formatDate(start) + ' – ' + formatDate(start + 6 * dayMs);
+    return new Option(start === weekStart ? 'Tuần này (' + range + ')' : range, String(start));
+  }
+  let first = weekStart, last = weekStart;
+  select.append(weekOption(weekStart));
   function show() {
-    const end = new Date(current);
-    end.setUTCDate(end.getUTCDate() + 6);
-    label.textContent = date(current) + ' – ' + date(end);
+    const selected = current.getTime();
+    while (first > selected - 52 * weekMs) {
+      first -= weekMs;
+      select.prepend(weekOption(first));
+    }
+    while (last < selected + 52 * weekMs) {
+      last += weekMs;
+      select.append(weekOption(last));
+    }
+    select.value = String(selected);
     const ordered = [];
     for (let offset = 0; offset < 7; offset++) {
       const day = new Date(current);
@@ -101,7 +129,7 @@ function weeklySchedule(rows) {
   }
   show();
   const card = element('div', null, 'card');
-  card.append(navigation, label, list);
+  card.append(navigation, list);
   teacherContent.append(card);
 }
 
@@ -341,14 +369,15 @@ function render(page, data, profile) {
   if (page === 'classes') {
     const grid = element('div', null, 'grid grid-cols-3 gap-6');
     for (const item of data) {
-      const card = panel('', 'card-hover');
+      const card = link('', '/Teacher/class-detail.html?id=' + item.id);
+      card.className = 'card card-hover teacher-class-link';
       const top = element('div', null, 'teacher-split');
       top.append(badge(item.classCode), badge(statusLabel(item.status), item.status === 'ongoing' ? 'success' : 'neutral'));
       const title = element('h3', item.className);
       title.style.cssText = 'font-size:1.125rem;font-weight:700;margin:1rem 0';
       const detail = element('div', 'Sĩ số: ' + item.students + ' / ' + item.maxStudents, 'teacher-muted');
       detail.style.cssText += ';border-top:1px dashed var(--border-color);padding-top:1rem';
-      const action = link('Chi tiết lớp', '/Teacher/class-detail.html?id=' + item.id);
+      const action = element('span', 'Chi tiết lớp');
       action.className = 'btn btn-sm btn-primary';
       action.style.cssText = 'width:100%;margin-top:1.25rem';
       const progress = element('div', null, 'teacher-progress');
@@ -509,6 +538,33 @@ function initializeTeacherShell() {
   const avatar = document.getElementById('avatar-dropdown-btn');
   const dropdown = document.getElementById('avatar-dropdown-menu');
 
+  // Keep desktop collapse independent of the shared mobile drawer.
+  const desktopMenu = menu.cloneNode(true);
+  desktopMenu.removeAttribute('id');
+  desktopMenu.className = 'btn-icon teacher-desktop-menu';
+  menu.after(desktopMenu);
+  const preference = 'teacher.sidebar.compact';
+  function setCompact(compact) {
+    document.documentElement.classList.toggle('teacher-compact', compact);
+    desktopMenu.title = compact ? 'Mở rộng menu' : 'Thu gọn menu';
+    desktopMenu.setAttribute('aria-label', desktopMenu.title);
+    desktopMenu.setAttribute('aria-expanded', String(!compact));
+    sidebar.querySelectorAll('a').forEach(link => {
+      const name = link.matches('.brand-logo') ? 'EnglishLearning – Bảng điều khiển' : link.textContent.trim();
+      link.setAttribute('aria-label', name);
+      if (compact) link.title = name;
+      else link.removeAttribute('title');
+    });
+  }
+  let savedCompact = false;
+  try { savedCompact = localStorage.getItem(preference) === 'true'; } catch {}
+  setCompact(savedCompact);
+  desktopMenu.addEventListener('click', () => {
+    const compact = !document.documentElement.classList.contains('teacher-compact');
+    setCompact(compact);
+    try { localStorage.setItem(preference, String(compact)); } catch {}
+  });
+
   // Shared site.js handles pointer toggles. Keep accessible states synchronized.
   new MutationObserver(() => {
     menu.setAttribute('aria-expanded', String(sidebar.classList.contains('sidebar-open')));
@@ -553,6 +609,16 @@ function gradingButton(label, action, primary = false) {
   return button;
 }
 
+function teacherCardButton(card, name, label, action) {
+  const button = gradingButton(label, action, true);
+  button.setAttribute('aria-label', label + ' – ' + name);
+  card.classList.add('card-hover', 'teacher-action-card');
+  card.addEventListener('click', event => {
+    if (!button.contains(event.target)) button.click();
+  });
+  return button;
+}
+
 function gradingActionIcon(button, icon, label) {
   button.classList.add('teacher-grading-icon');
   button.setAttribute('aria-label', label);
@@ -592,7 +658,7 @@ function openGradingClasses() {
       const top = element('div', null, 'teacher-split');
       top.append(badge(item.classCode), statusBadge(item.status));
       card.append(top, element('h2', item.className, 'teacher-copy'), element('p', item.students + ' học viên', 'teacher-muted'),
-        gradingButton('Xem danh sách học viên', () => openGradingRoster(item.id), true));
+        teacherCardButton(card, item.className, 'Xem danh sách học viên', () => openGradingRoster(item.id)));
       grid.append(card);
     }
     teacherContent.replaceChildren(classes.length ? grid : element('p', 'Bạn chưa được phân công lớp học.', 'card teacher-empty'));

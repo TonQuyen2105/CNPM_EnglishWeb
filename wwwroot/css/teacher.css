@@ -433,3 +433,40 @@ summary { cursor:pointer; font-size:12px; color:#4f46e5; font-weight:600; paddin
 .gradebook-history-table-wrap .table :is(th, td):first-child {
   width: 60px;
 }
+
+.teacher-toolbar.schedule-toolbar { flex-direction:row; flex-wrap:wrap; }
+.schedule-picker { display:flex; align-items:center; flex-wrap:wrap; gap:10px; max-width:100%; margin:0; font-weight:600; }
+.schedule-picker span::before { content:""; display:inline-block; width:1em; height:1em; margin-right:8px; vertical-align:-.1em; border:2px solid currentColor; border-radius:3px; background:linear-gradient(currentColor,currentColor) center 30% / 100% 2px no-repeat; }
+.schedule-picker select { width:330px; max-width:100%; min-width:0; padding:9px 6px; border:1px solid var(--border,#cbd5e1); border-radius:8px; font:inherit; font-size:14px; color:inherit; }
+.schedule-actions { display:flex; gap:8px; margin-left:auto; max-width:100%; }
+.schedule-actions .btn:first-child::before { content:"◀"; font-size:.7em; }
+.schedule-actions .btn:last-child::after { content:"▶"; font-size:.7em; }
+@media(max-width:600px) {
+  .schedule-picker, .schedule-picker select, .schedule-actions { width:100%; }
+  .schedule-picker select { font-size:12px; }
+  .schedule-actions { gap:4px; }
+  .schedule-actions .btn { flex:1; min-width:0; padding:10px 3px; font-size:12px; white-space:normal; }
+  .schedule-actions .btn::before, .schedule-actions .btn::after { display:none; }
+}
+
+a.teacher-class-link, a.teacher-class-link:hover { padding:1.5rem; color:inherit; text-decoration:none; cursor:pointer; }
+.teacher-classes-back { margin-bottom:1rem; }
+.teacher-action-card { cursor:pointer; }
+
+.teacher-desktop-menu { display:none; }
+@media (width > 900px) {
+  .teacher-desktop-menu { display:inline-flex; flex-shrink:0; cursor:pointer; }
+  .teacher-compact { --sidebar-width:72px; }
+  .teacher-compact .app-sidebar { width:72px; }
+  .teacher-compact .app-main { margin-left:72px; }
+  .teacher-compact .sidebar-header { padding:0; justify-content:center; }
+  .teacher-compact .app-sidebar .brand-logo > span,
+  .teacher-compact .app-sidebar .nav-section-title,
+  .teacher-compact .app-sidebar .nav-item > span:not(.nav-icon) { display:none; }
+  .teacher-compact .app-sidebar .nav-item { justify-content:center; padding-inline:0; }
+  .teacher-compact .sidebar-nav { padding-inline:10px; }
+}
+@media (width > 900px) and (prefers-reduced-motion:no-preference) {
+  .app-sidebar { transition:width .18s ease; overflow-x:hidden; }
+  .app-main { transition:margin-left .18s ease; }
+}

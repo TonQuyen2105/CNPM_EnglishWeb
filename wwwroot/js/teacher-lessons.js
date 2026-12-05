@@ -33,7 +33,7 @@ function openLessonClasses() {
       const card = panel(classroom.className);
       card.append(badge(classroom.classCode), badge(statusLabel(classroom.status)),
         element('p', classroom.course, 'teacher-muted'), element('p', classroom.lessons + ' bài giảng', 'teacher-muted'),
-        gradingButton('Mở bài giảng', () => openLessonClass(classroom.id), true)); grid.append(card);
+        teacherCardButton(card, classroom.className, 'Mở bài giảng', () => openLessonClass(classroom.id))); grid.append(card);
     }
     teacherContent.replaceChildren(classes.length ? grid : element('p', 'Chưa có lớp được phân công. Lớp sẽ xuất hiện khi admin phân công cho bạn.', 'card teacher-empty'));
   });
@@ -111,8 +111,7 @@ function openLessonDetail(data, id, success) {
 }
 function lessonMediaPanel(lesson) {
   const section = panel('Video và tài liệu PDF');
-  section.append(element('p', lesson.canEdit === false ? 'Tài liệu chỉ được xem.' : 'Nhấn “Sửa bài giảng” để thay video hoặc PDF.', 'teacher-muted'));
-  const studentLink = link('Xem trang học', '/Student/learn.html?lessonId=' + lesson.id + '&classId=' + lesson.classId); studentLink.target = '_blank'; studentLink.rel = 'noopener'; section.append(studentLink);
+  if (lesson.canEdit === false) section.append(element('p', 'Tài liệu chỉ được xem.', 'teacher-muted'));
   for (const kind of ['video', 'pdf']) {
     const asset = lesson[kind];
     const block = element('section', null, 'teacher-row');
@@ -171,7 +170,33 @@ function showLessonForm(data, lesson = null) {
     input.addEventListener('change', renderMedia);
     mediaButtons.push(toggle);
     renderMedia();
-    form.append(status, toggle);
+    const mediaActions = element('div', null, 'teacher-grading-actions lesson-actions');
+    form.append(status, mediaActions);
+    if (kind === 'video') {
+      const preview = element('div');
+      preview.hidden = true;
+      const video = element('video', null, 'lesson-video');
+      video.controls = true;
+      video.preload = 'none';
+      video.src = current.url;
+      preview.append(video);
+      const view = gradingButton('Xem video hiện tại', () => {
+        preview.hidden = !preview.hidden;
+        if (preview.hidden) video.pause();
+        view.textContent = preview.hidden ? 'Xem video hiện tại' : 'Ẩn video';
+        view.setAttribute('aria-expanded', String(!preview.hidden));
+      });
+      view.setAttribute('aria-expanded', 'false');
+      mediaActions.append(view);
+      form.append(preview);
+    } else {
+      const view = link('Xem PDF hiện tại', current.url);
+      view.className = 'btn btn-secondary';
+      view.target = '_blank';
+      view.rel = 'noopener';
+      mediaActions.append(view);
+    }
+    mediaActions.append(toggle);
   }
   form.append(element('p', 'Video, PDF và nội dung sẽ được lưu khi bạn nhấn nút bên dưới.', 'teacher-muted'));
   const error = element('p', null, 'lesson-form-error'); error.setAttribute('role', 'alert');
