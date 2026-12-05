@@ -1300,11 +1300,7 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
             foreach (var pv in publicVouchers)
             {
-                var dto = BuildStudentVoucherDto(pv, null, orderAmount, now);
-                if (dto.StatusCode == "valid" || string.Equals(status, "all", StringComparison.OrdinalIgnoreCase))
-                {
-                    allItems.Add(dto);
-                }
+                allItems.Add(BuildStudentVoucherDto(pv, null, orderAmount, now));
             }
 
             var stats = new StudentVoucherStatsDto
