@@ -136,6 +136,13 @@
     .rep-cell-active-q {
       background: rgba(239, 246, 255, 0.55);
     }
+    .rep-row-active-month {
+      background-color: #EFF6FF !important;
+      box-shadow: inset 3px 0 0 #2563EB;
+    }
+    .rep-row-active-month td {
+      color: #1E3A8A;
+    }
     .rep-tfoot-row {
       background: #F8FAFC;
       border-top: 2px solid #CBD5E1;
@@ -253,6 +260,60 @@
       font-size: 0.78rem;
       font-weight: 700;
       color: #1E293B;
+    }
+    .rep-vbar-monthly {
+      height: 250px;
+      gap: 4px;
+      padding: 20px 6px 0 6px;
+      overflow-x: auto;
+    }
+    .rep-vbar-m-group {
+      flex: 1 1 0;
+      min-width: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .rep-vbar-m-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      height: 195px;
+    }
+    .rep-vbar-m-val {
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rep-vbar-m-rect {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 5px 5px 0 0;
+      min-height: 4px;
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+    .rep-vbar-m-col.rep-hoverable:hover .rep-vbar-m-rect {
+      opacity: 0.86;
+      transform: translateY(-2px);
+    }
+    .rep-vbar-m-label {
+      margin-top: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #334155;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .rep-vbar-m-label.is-active {
+      background: #DBEAFE;
+      color: #1D4ED8;
     }
 
     /* Biểu đồ thanh ngang (Top 10 / GV / HV) */
@@ -831,6 +892,21 @@
               <option value="3">Quý 3 (T7 - T9)</option>
               <option value="4">Quý 4 (T10 - T12)</option>
             </select>
+            <select id="report-month-filter" class="form-control" style="width: auto; min-width: 135px;" title="Chọn tháng thống kê">
+              <option value="0">Tất cả tháng</option>
+              <option value="1">Tháng 1</option>
+              <option value="2">Tháng 2</option>
+              <option value="3">Tháng 3</option>
+              <option value="4">Tháng 4</option>
+              <option value="5">Tháng 5</option>
+              <option value="6">Tháng 6</option>
+              <option value="7">Tháng 7</option>
+              <option value="8">Tháng 8</option>
+              <option value="9">Tháng 9</option>
+              <option value="10">Tháng 10</option>
+              <option value="11">Tháng 11</option>
+              <option value="12">Tháng 12</option>
+            </select>
             <button type="button" class="btn btn-secondary" id="btn-header-manage-expenses">Quản lý Khoản chi</button>
             <button type="button" class="btn btn-secondary" id="btn-export-reports">Xuất Excel (.xlsx)</button>
             <button type="button" class="btn btn-primary" id="btn-print-report-pdf">
@@ -904,6 +980,10 @@
                 <span>Môn học theo Quý</span>
                 <span class="rep-subtab-count" id="subtab-count-courses">0</span>
               </button>
+              <button type="button" class="rep-subtab" data-rev-subtab="monthly" role="tab" aria-selected="false">
+                <span>Theo Tháng</span>
+                <span class="rep-subtab-count" id="subtab-count-monthly">12</span>
+              </button>
               <button type="button" class="rep-subtab" data-rev-subtab="top10" role="tab" aria-selected="false">
                 <span>Top 10 Môn học</span>
                 <span class="rep-subtab-count" id="subtab-count-top10">0</span>
@@ -960,6 +1040,48 @@
                   </div>
                   <div id="quarterly-courses-chart" class="rep-vbar-stage">
                     <div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Đang tải biểu đồ quý...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subpane 1b: Thống kê theo Tháng (T1 - T12) -->
+            <div id="rev-subpane-monthly" class="rep-subpane" role="tabpanel">
+              <div class="rep-subblock-bar is-first">
+                <div>
+                  <strong style="font-size: 0.86rem; color: #0F172A;">Thống kê Doanh thu, Chi phí &amp; Ghi danh theo Tháng</strong>
+                </div>
+                <div class="rep-section-controls">
+                  <span class="badge badge-primary" id="monthly-summary-badge">12 tháng</span>
+                </div>
+              </div>
+
+              <div class="rep-split-56-44">
+                <div class="rep-pane-left table-container" style="overflow-x: auto;">
+                  <table class="table rep-matrix-table">
+                    <thead>
+                      <tr>
+                        <th>Tháng</th>
+                        <th class="text-right">Ghi danh</th>
+                        <th class="text-right">Doanh thu</th>
+                        <th class="text-right">Tổng chi</th>
+                        <th class="text-right">Thu - Chi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="monthly-breakdown-tbody">
+                      <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Đang tải thống kê theo tháng...</td></tr>
+                    </tbody>
+                    <tfoot id="monthly-breakdown-tfoot"></tfoot>
+                  </table>
+                </div>
+
+                <div class="rep-pane-right">
+                  <div class="rep-chart-head">
+                    <span class="rep-chart-title" id="monthly-chart-title">Biểu đồ doanh thu 12 Tháng</span>
+                    <span class="badge badge-neutral" id="monthly-chart-total-badge">Tổng: 0 ₫</span>
+                  </div>
+                  <div id="monthly-revenue-chart" class="rep-vbar-stage rep-vbar-monthly">
+                    <div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Đang tải biểu đồ tháng...</div>
                   </div>
                 </div>
               </div>
@@ -1659,6 +1781,7 @@
 
       let stateYear = null;     // null = mặc định server lần đầu; 0 = tất cả các năm; YYYY = năm cụ thể
       let stateQuarter = 0;     // 0 = cả năm, 1..4 = Quý
+      let stateMonth = 0;       // 0 = tất cả tháng, 1..12 = Tháng cụ thể
       let stateTopMonths = 0;   // 0 = All, 3 / 6 / 9
       let stateTopScope = 'year';
 
@@ -1694,7 +1817,7 @@
 
       function switchRevenueSubtab(subName) {
         hideHoverPopoverImmediate();
-        const valid = ['courses', 'top10', 'teachers', 'students'];
+        const valid = ['courses', 'monthly', 'top10', 'teachers', 'students'];
         activeRevenueSubtab = valid.includes(subName) ? subName : 'courses';
 
         document.querySelectorAll('#revenue-subtabs [data-rev-subtab]').forEach(btn => {
@@ -1827,8 +1950,10 @@
 
         const selYear = Number(data.selectedYear ?? 2026);
         const selQuarter = Number(data.selectedQuarter ?? 0);
+        const selMonth = Number(data.selectedMonth ?? 0);
         stateYear = selYear;
         stateQuarter = selQuarter;
+        stateMonth = selMonth;
 
         const yearOptionsHtml =
           '<option value="0">Tất cả các năm</option>' +
@@ -1864,8 +1989,12 @@
         const periodBadge = document.getElementById('rev-active-period-badge');
         if (periodBadge) {
           const pText = selYear === 0
-            ? (selQuarter > 0 ? `Quý ${selQuarter} • Tất cả năm` : 'Tất cả các năm')
-            : (selQuarter > 0 ? `Quý ${selQuarter} / ${selYear}` : `Năm ${selYear}`);
+            ? (selMonth > 0
+                ? `Tháng ${selMonth} • Tất cả năm`
+                : (selQuarter > 0 ? `Quý ${selQuarter} • Tất cả năm` : 'Tất cả các năm'))
+            : (selMonth > 0
+                ? `Tháng ${selMonth} / ${selYear}`
+                : (selQuarter > 0 ? `Quý ${selQuarter} / ${selYear}` : `Năm ${selYear}`));
           periodBadge.textContent = `Kỳ đang lọc: ${pText}`;
         }
 
@@ -1873,6 +2002,9 @@
           const el = document.getElementById(id);
           if (el) el.value = String(selQuarter);
         });
+
+        const monthSel = document.getElementById('report-month-filter');
+        if (monthSel) monthSel.value = String(selMonth);
 
         const scopeEl = document.getElementById('top10-scope-select');
         if (scopeEl) {
@@ -1896,10 +2028,15 @@
         const totals = data.yearlyTotals || { totalRevenue: 0, totalExpense: 0, netBalance: 0 };
         const selYear = Number(data.selectedYear ?? 0);
         const selQuarter = Number(data.selectedQuarter ?? 0);
+        const selMonth = Number(data.selectedMonth ?? 0);
 
         const periodLabel = selYear === 0
-          ? (selQuarter > 0 ? `Quý ${selQuarter} • Tất cả năm` : 'Tất cả các năm')
-          : (selQuarter > 0 ? `Quý ${selQuarter} / ${selYear}` : `Năm ${selYear}`);
+          ? (selMonth > 0
+              ? `Tháng ${selMonth} • Tất cả năm`
+              : (selQuarter > 0 ? `Quý ${selQuarter} • Tất cả năm` : 'Tất cả các năm'))
+          : (selMonth > 0
+              ? `Tháng ${selMonth} / ${selYear}`
+              : (selQuarter > 0 ? `Quý ${selQuarter} / ${selYear}` : `Năm ${selYear}`));
 
         document.getElementById('rep-revenue-label').textContent = `Tổng thu (${periodLabel})`;
         document.getElementById('rep-revenue').textContent = formatCurrency(kpi.periodRevenue ?? 0);
@@ -2049,9 +2186,63 @@
         const kpiRevCard = document.getElementById('kpi-card-revenue');
         const kpiExpCard = document.getElementById('kpi-card-expense');
         const kpiNetCard = document.getElementById('kpi-card-net');
-        const activeRevHover = selYear > 0 ? revKeyByYear[selYear] : totalRevKey;
-        const activeExpHover = selYear > 0 ? expKeyByYear[selYear] : totalExpKey;
-        const activeNetHover = selYear > 0 ? netKeyByYear[selYear] : totalNetKey;
+        let activeRevHover = selYear > 0 ? revKeyByYear[selYear] : totalRevKey;
+        let activeExpHover = selYear > 0 ? expKeyByYear[selYear] : totalExpKey;
+        let activeNetHover = selYear > 0 ? netKeyByYear[selYear] : totalNetKey;
+
+        if (selMonth > 0 && Array.isArray(data.monthlyTrend)) {
+          const activeMonthRow = data.monthlyTrend.find(m => Number(m.month) === selMonth);
+          if (activeMonthRow) {
+            const mRevItems = Array.isArray(activeMonthRow.revenueItems) ? activeMonthRow.revenueItems : [];
+            const mExpItems = (Array.isArray(activeMonthRow.expenseItems) ? activeMonthRow.expenseItems : []).map(e => ({
+              ...e,
+              title: e.targetName ? `${e.title} (${e.targetName})` : e.title
+            }));
+            activeRevHover = mRevItems.length > 0
+              ? registerHoverEntry(`kpi-m-rev-${selMonth}`, {
+                  title: `Chi tiết Tổng thu (${periodLabel})`,
+                  subtitle: `${mRevItems.length} giao dịch thu học phí`,
+                  totalAmount: activeMonthRow.revenue,
+                  columns: REVENUE_COLUMNS,
+                  rows: mRevItems
+                })
+              : '';
+            activeExpHover = mExpItems.length > 0
+              ? registerHoverEntry(`kpi-m-exp-${selMonth}`, {
+                  title: `Chi tiết Khoản chi (${periodLabel})`,
+                  subtitle: `${mExpItems.length} phiếu chi trong tháng`,
+                  totalAmount: activeMonthRow.expense,
+                  columns: EXPENSE_COLUMNS,
+                  rows: mExpItems
+                })
+              : '';
+            const mCombined = [
+              ...mRevItems.map(r => ({
+                typeLabel: 'Thu (+)',
+                code: r.code,
+                description: `${r.studentName} • ${r.classCode}`,
+                date: r.date,
+                signedAmount: Number(r.amount) || 0
+              })),
+              ...mExpItems.map(e => ({
+                typeLabel: 'Chi (-)',
+                code: e.code,
+                description: e.title,
+                date: e.date,
+                signedAmount: -(Number(e.amount) || 0)
+              }))
+            ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+            activeNetHover = mCombined.length > 0
+              ? registerHoverEntry(`kpi-m-net-${selMonth}`, {
+                  title: `Đối soát Thu - Chi (${periodLabel})`,
+                  subtitle: `${mRevItems.length} khoản thu & ${mExpItems.length} khoản chi`,
+                  totalAmount: activeMonthRow.netBalance,
+                  columns: NET_COLUMNS,
+                  rows: mCombined
+                })
+              : '';
+          }
+        }
 
         [
           [kpiRevCard, activeRevHover],
@@ -2744,10 +2935,241 @@
         }
       }
 
+      // =========================================================================
+      // RENDER SUB-TAB THEO THÁNG (T1 - T12)
+      // =========================================================================
+      function renderMonthlySection(data) {
+        const monthly = Array.isArray(data.monthlyTrend) ? data.monthlyTrend : [];
+        const selYear = Number(data.selectedYear ?? 0);
+        const selQuarter = Number(data.selectedQuarter ?? 0);
+        const selMonth = Number(data.selectedMonth ?? 0);
+
+        const yearTitle = selYear === 0 ? 'Tất cả năm' : `Năm ${selYear}`;
+        const scopeTitle = (selMonth === 0 && selQuarter > 0)
+          ? `Quý ${selQuarter} (${yearTitle})`
+          : yearTitle;
+
+        const countBadge = document.getElementById('subtab-count-monthly');
+        if (countBadge) countBadge.textContent = String(monthly.length);
+
+        const summaryBadge = document.getElementById('monthly-summary-badge');
+        if (summaryBadge) {
+          summaryBadge.textContent = selMonth > 0
+            ? `Đang lọc Tháng ${selMonth} • ${yearTitle}`
+            : `${scopeTitle} • ${monthly.length} tháng`;
+        }
+
+        const tbody = document.getElementById('monthly-breakdown-tbody');
+        const tfoot = document.getElementById('monthly-breakdown-tfoot');
+        const chartBox = document.getElementById('monthly-revenue-chart');
+        const chartTitle = document.getElementById('monthly-chart-title');
+        const chartTotalBadge = document.getElementById('monthly-chart-total-badge');
+
+        if (monthly.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Chưa có dữ liệu thống kê theo tháng.</td></tr>';
+          tfoot.innerHTML = '';
+          if (chartTitle) chartTitle.textContent = `Biểu đồ doanh thu theo Tháng (${scopeTitle})`;
+          if (chartTotalBadge) chartTotalBadge.textContent = 'Tổng: 0 ₫';
+          chartBox.innerHTML = '<div style="width: 100%; text-align: center; color: var(--text-muted); align-self: center;">Chưa có dữ liệu biểu đồ.</div>';
+          return;
+        }
+
+        const revKeyByMonth = {};
+        const allRevItems = [];
+        const allExpItems = [];
+
+        tbody.innerHTML = monthly.map(m => {
+          const monthNum = Number(m.month) || 0;
+          const rev = Number(m.revenue) || 0;
+          const exp = Number(m.expense) || 0;
+          const net = Number(m.netBalance ?? (rev - exp));
+          const isSelectedM = selMonth > 0 && selMonth === monthNum;
+
+          const rItems = Array.isArray(m.revenueItems) ? m.revenueItems : [];
+          const eItems = (Array.isArray(m.expenseItems) ? m.expenseItems : []).map(e => ({
+            ...e,
+            title: e.targetName ? `${e.title} (${e.targetName})` : e.title
+          }));
+          allRevItems.push(...rItems);
+          allExpItems.push(...eItems);
+
+          const revKey = rItems.length > 0
+            ? registerHoverEntry(`mo-rev-${monthNum}`, {
+                title: `Chi tiết Doanh thu Tháng ${monthNum} (${yearTitle})`,
+                subtitle: `${rItems.length} giao dịch thu học phí`,
+                totalAmount: rev,
+                columns: REVENUE_COLUMNS,
+                rows: rItems
+              })
+            : '';
+          if (revKey) revKeyByMonth[monthNum] = revKey;
+
+          const expKey = eItems.length > 0
+            ? registerHoverEntry(`mo-exp-${monthNum}`, {
+                title: `Chi tiết Khoản chi Tháng ${monthNum} (${yearTitle})`,
+                subtitle: `${eItems.length} phiếu chi trong tháng`,
+                totalAmount: exp,
+                columns: EXPENSE_COLUMNS,
+                rows: eItems
+              })
+            : '';
+
+          let netKey = '';
+          if (rItems.length > 0 || eItems.length > 0) {
+            const combined = [
+              ...rItems.map(r => ({
+                typeLabel: 'Thu (+)',
+                code: r.code,
+                description: `${r.studentName} • ${r.classCode}`,
+                date: r.date,
+                signedAmount: Number(r.amount) || 0
+              })),
+              ...eItems.map(e => ({
+                typeLabel: 'Chi (-)',
+                code: e.code,
+                description: e.title,
+                date: e.date,
+                signedAmount: -(Number(e.amount) || 0)
+              }))
+            ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+            netKey = registerHoverEntry(`mo-net-${monthNum}`, {
+              title: `Đối soát Thu - Chi Tháng ${monthNum} (${yearTitle})`,
+              subtitle: `${rItems.length} khoản thu & ${eItems.length} khoản chi`,
+              totalAmount: net,
+              columns: NET_COLUMNS,
+              rows: combined
+            });
+          }
+
+          const revCell = revKey
+            ? `<td class="text-right rep-hoverable" data-hover-key="${revKey}" style="font-weight: 600; color: #1D4ED8;"><span class="rep-hover-num">${formatCurrency(rev)}</span></td>`
+            : `<td class="text-right text-muted">${formatCurrency(rev)}</td>`;
+          const expCell = expKey
+            ? `<td class="text-right rep-hoverable" data-hover-key="${expKey}" style="font-weight: 600; color: #B45309;"><span class="rep-hover-num">${formatCurrency(exp)}</span></td>`
+            : `<td class="text-right text-muted">${formatCurrency(exp)}</td>`;
+          const netColor = net >= 0 ? '#059669' : '#DC2626';
+          const netCell = netKey
+            ? `<td class="text-right rep-hoverable" data-hover-key="${netKey}" style="font-weight: 700; color: ${netColor};"><span class="rep-hover-num">${formatCurrency(net)}</span></td>`
+            : `<td class="text-right text-muted" style="font-weight: 600;">${formatCurrency(net)}</td>`;
+
+          const enrollTitle = `${m.enrollments ?? 0} lượt (${m.completed ?? 0} hoàn thành)`;
+
+          return `
+            <tr class="${isSelectedM ? 'rep-row-active-month' : ''}">
+              <td style="white-space: nowrap;">
+                <strong style="color: ${isSelectedM ? '#1D4ED8' : '#0F172A'};">Tháng ${monthNum}</strong>
+                <span class="badge badge-neutral" style="font-size: 0.68rem; margin-left: 4px;">${escapeHtml(m.label || ('T' + monthNum))}</span>
+              </td>
+              <td class="text-right" title="${escapeHtml(enrollTitle)}" style="white-space: nowrap;">
+                <strong>${m.enrollments ?? 0}</strong>
+                <span style="font-size: 0.72rem; color: #64748B;"> (${m.completed ?? 0})</span>
+              </td>
+              ${revCell}
+              ${expCell}
+              ${netCell}
+            </tr>
+          `;
+        }).join('');
+
+        const sumEnroll = monthly.reduce((s, x) => s + (Number(x.enrollments) || 0), 0);
+        const sumComp = monthly.reduce((s, x) => s + (Number(x.completed) || 0), 0);
+        const sumRev = monthly.reduce((s, x) => s + (Number(x.revenue) || 0), 0);
+        const sumExp = monthly.reduce((s, x) => s + (Number(x.expense) || 0), 0);
+        const sumNet = sumRev - sumExp;
+
+        const sumRevKey = allRevItems.length > 0
+          ? registerHoverEntry('mo-rev-sum', {
+              title: `Tổng doanh thu các tháng (${scopeTitle})`,
+              subtitle: `${allRevItems.length} giao dịch thu học phí`,
+              totalAmount: sumRev,
+              columns: REVENUE_COLUMNS,
+              rows: allRevItems
+            })
+          : '';
+        const sumExpKey = allExpItems.length > 0
+          ? registerHoverEntry('mo-exp-sum', {
+              title: `Tổng khoản chi các tháng (${scopeTitle})`,
+              subtitle: `${allExpItems.length} phiếu chi trung tâm`,
+              totalAmount: sumExp,
+              columns: EXPENSE_COLUMNS,
+              rows: allExpItems
+            })
+          : '';
+        let sumNetKey = '';
+        if (allRevItems.length > 0 || allExpItems.length > 0) {
+          const allCombined = [
+            ...allRevItems.map(r => ({
+              typeLabel: 'Thu (+)',
+              code: r.code,
+              description: `${r.studentName} • ${r.classCode}`,
+              date: r.date,
+              signedAmount: Number(r.amount) || 0
+            })),
+            ...allExpItems.map(e => ({
+              typeLabel: 'Chi (-)',
+              code: e.code,
+              description: e.title,
+              date: e.date,
+              signedAmount: -(Number(e.amount) || 0)
+            }))
+          ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+          sumNetKey = registerHoverEntry('mo-net-sum', {
+            title: `Tổng đối soát Thu - Chi (${scopeTitle})`,
+            subtitle: `${allRevItems.length} khoản thu & ${allExpItems.length} khoản chi`,
+            totalAmount: sumNet,
+            columns: NET_COLUMNS,
+            rows: allCombined
+          });
+        }
+
+        const renderSumCell = (val, key, style) => key
+          ? `<td class="text-right rep-hoverable" data-hover-key="${key}" style="${style}"><span class="rep-hover-num">${formatCurrency(val)}</span></td>`
+          : `<td class="text-right" style="${style}">${formatCurrency(val)}</td>`;
+
+        tfoot.innerHTML = `
+          <tr class="rep-tfoot-row">
+            <td>Tổng cộng (${monthly.length} tháng)</td>
+            <td class="text-right">${sumEnroll} <span style="font-size: 0.72rem; color: #64748B; font-weight: 500;">(${sumComp})</span></td>
+            ${renderSumCell(sumRev, sumRevKey, 'color: #1D4ED8; font-weight: 800;')}
+            ${renderSumCell(sumExp, sumExpKey, 'color: #B45309; font-weight: 800;')}
+            ${renderSumCell(sumNet, sumNetKey, `color: ${sumNet >= 0 ? '#059669' : '#DC2626'}; font-weight: 800;`)}
+          </tr>
+        `;
+
+        // Biểu đồ cột đứng 12 Tháng
+        if (chartTitle) chartTitle.textContent = `Biểu đồ Doanh thu theo Tháng (${scopeTitle})`;
+        if (chartTotalBadge) chartTotalBadge.textContent = `Tổng: ${formatCurrency(sumRev)}`;
+
+        const maxMonthRev = Math.max(1, ...monthly.map(m => Number(m.revenue) || 0));
+        chartBox.innerHTML = monthly.map(m => {
+          const monthNum = Number(m.month) || 0;
+          const rev = Number(m.revenue) || 0;
+          const h = rev > 0 ? Math.max(12, Math.round((rev / maxMonthRev) * 165)) : 4;
+          const isSelectedM = selMonth > 0 && selMonth === monthNum;
+          const barColor = isSelectedM ? '#1D4ED8' : (rev > 0 ? '#3B82F6' : '#CBD5E1');
+          const key = revKeyByMonth[monthNum] || '';
+          const colAttr = key
+            ? `class="rep-vbar-m-col rep-hoverable" data-hover-key="${key}"`
+            : 'class="rep-vbar-m-col"';
+          return `
+            <div class="rep-vbar-m-group">
+              <div ${colAttr}>
+                <span class="rep-vbar-m-val" style="${isSelectedM ? 'color: #1D4ED8; font-weight: 700;' : ''}">${rev > 0 ? escapeHtml(formatCompactCurrency(rev)) : '0'}</span>
+                <div class="rep-vbar-m-rect" style="height: ${h}px; background: ${barColor};"></div>
+              </div>
+              <div class="rep-vbar-m-label${isSelectedM ? ' is-active' : ''}">${escapeHtml(m.label || ('T' + monthNum))}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderAllSections(data) {
         resetHoverRegistry();
         renderKpiAndYearlyOverview(data);
         renderQuarterlyCoursesSection(data);
+        renderMonthlySection(data);
         renderTeacherAndStudentSection(data);
       }
 
@@ -2760,12 +3182,13 @@
         loadController = controller;
 
         let url;
-        if (!hasInitializedOnce && !forceRefresh && stateYear === null && stateQuarter === 0 && stateTopMonths === 0) {
+        if (!hasInitializedOnce && !forceRefresh && stateYear === null && stateQuarter === 0 && stateMonth === 0 && stateTopMonths === 0) {
           url = '/Admin/api/Reports/Summary?quarter=0';
         } else {
           const qs = new URLSearchParams();
           if (stateYear !== null) qs.set('year', String(stateYear));
           qs.set('quarter', String(stateQuarter || 0));
+          qs.set('month', String(stateMonth || 0));
           if (stateTopMonths > 0) qs.set('topMonths', String(stateTopMonths));
           if (stateTopScope) qs.set('topScope', stateTopScope);
           if (forceRefresh) qs.set('refresh', 'true');
@@ -3053,6 +3476,26 @@
 
         const handleQuarterChange = (newVal) => {
           stateQuarter = Number(newVal) || 0;
+          if (stateQuarter > 0) {
+            stateMonth = 0;
+            const monthEl = document.getElementById('report-month-filter');
+            if (monthEl) monthEl.value = '0';
+          }
+          pageState.courses = 1;
+          pageState.teachers = 1;
+          pageState.students = 1;
+          loadReports(false);
+        };
+
+        const handleMonthChange = (newVal) => {
+          stateMonth = Number(newVal) || 0;
+          if (stateMonth > 0) {
+            stateQuarter = 0;
+            ['report-quarter-filter', 'block3-quarter-select'].forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.value = '0';
+            });
+          }
           pageState.courses = 1;
           pageState.teachers = 1;
           pageState.students = 1;
@@ -3065,6 +3508,7 @@
 
         document.getElementById('report-quarter-filter').addEventListener('change', (e) => handleQuarterChange(e.target.value));
         document.getElementById('block3-quarter-select').addEventListener('change', (e) => handleQuarterChange(e.target.value));
+        document.getElementById('report-month-filter').addEventListener('change', (e) => handleMonthChange(e.target.value));
 
         document.getElementById('top10-months-radio-group').addEventListener('change', (e) => {
           if (e.target && e.target.name === 'top10-months') {
@@ -3104,6 +3548,7 @@
           const qs = new URLSearchParams();
           if (stateYear !== null) qs.set('year', String(stateYear));
           qs.set('quarter', String(stateQuarter || 0));
+          qs.set('month', String(stateMonth || 0));
           if (stateTopMonths > 0) qs.set('topMonths', String(stateTopMonths));
           if (stateTopScope) qs.set('topScope', stateTopScope);
           window.location.href = `/Admin/api/Reports/ExportCsv?${qs.toString()}`;

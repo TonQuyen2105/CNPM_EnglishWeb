@@ -66,18 +66,19 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 }
 
                 var normScope = NormalizeTopScope(topScope);
-                var cacheKey = AdminReadCache.BuildKey("reports:summary:v2", year, quarter, topMonths, normScope);
+                var cacheKey = AdminReadCache.BuildKey("reports:summary:v2", year, quarter, month, topMonths, normScope);
                 if (!refresh && _cache.TryGetValue(cacheKey, out CachedJsonResponse? cached) && cached != null)
                 {
                     return File(cached.Body, cached.ContentType);
                 }
 
-                var report = await BuildReportDataAsync(year, quarter, topMonths, normScope, cancellationToken);
+                var report = await BuildReportDataAsync(year, quarter, month, topMonths, normScope, cancellationToken);
                 var payload = new
                 {
                     success = true,
                     selectedYear = report.SelectedYear,
                     selectedQuarter = report.SelectedQuarter,
+                    selectedMonth = report.SelectedMonth,
                     selectedTopMonths = report.SelectedTopMonths,
                     selectedTopScope = report.SelectedTopScope,
                     availableYears = report.AvailableYears,
@@ -617,20 +618,27 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         public async Task<IActionResult> ExportPdf(
             int? year,
             int? quarter,
+            int? month,
             int? topMonths,
             string? topScope,
             CancellationToken cancellationToken = default)
         {
             try
             {
-                var report = await BuildReportDataAsync(year, quarter, topMonths, NormalizeTopScope(topScope), cancellationToken);
+                var report = await BuildReportDataAsync(year, quarter, month, topMonths, NormalizeTopScope(topScope), cancellationToken);
                 var yearText = report.SelectedYear == 0 ? "Tất cả các năm" : $"Năm {report.SelectedYear}";
-                var periodDisplay = report.SelectedQuarter > 0
-                    ? $"Quý {report.SelectedQuarter} — {yearText}"
-                    : yearText;
+                var periodDisplay = report.SelectedMonth > 0
+                    ? $"Tháng {report.SelectedMonth} — {yearText}"
+                    : (report.SelectedQuarter > 0
+                        ? $"Quý {report.SelectedQuarter} — {yearText}"
+                        : yearText);
                 var fileSlug = report.SelectedYear == 0
-                    ? (report.SelectedQuarter > 0 ? $"Quy-{report.SelectedQuarter}-Tat-Ca-Nam" : "Tat-Ca-Nam")
-                    : (report.SelectedQuarter > 0 ? $"Quy-{report.SelectedQuarter}-Nam-{report.SelectedYear}" : $"Nam-{report.SelectedYear}");
+                    ? (report.SelectedMonth > 0
+                        ? $"Thang-{report.SelectedMonth}-Tat-Ca-Nam"
+                        : (report.SelectedQuarter > 0 ? $"Quy-{report.SelectedQuarter}-Tat-Ca-Nam" : "Tat-Ca-Nam"))
+                    : (report.SelectedMonth > 0
+                        ? $"Thang-{report.SelectedMonth}-Nam-{report.SelectedYear}"
+                        : (report.SelectedQuarter > 0 ? $"Quy-{report.SelectedQuarter}-Nam-{report.SelectedYear}" : $"Nam-{report.SelectedYear}"));
 
                 var pdfModel = new AdminPdfReportBuilder.FinancialReportPdfModel(
                     periodDisplay,
@@ -695,17 +703,20 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         public async Task<IActionResult> ExportCsv(
             int? year,
             int? quarter,
+            int? month,
             int? topMonths,
             string? topScope,
             CancellationToken cancellationToken = default)
         {
             try
             {
-                var report = await BuildReportDataAsync(year, quarter, topMonths, NormalizeTopScope(topScope), cancellationToken);
+                var report = await BuildReportDataAsync(year, quarter, month, topMonths, NormalizeTopScope(topScope), cancellationToken);
                 var yearLabel = report.SelectedYear == 0 ? "Tat-Ca-Nam" : $"Nam-{report.SelectedYear}";
-                var periodLabel = report.SelectedQuarter > 0
-                    ? $"Quy-{report.SelectedQuarter}-{yearLabel}"
-                    : yearLabel;
+                var periodLabel = report.SelectedMonth > 0
+                    ? $"Thang-{report.SelectedMonth}-{yearLabel}"
+                    : (report.SelectedQuarter > 0
+                        ? $"Quy-{report.SelectedQuarter}-{yearLabel}"
+                        : yearLabel);
 
                 // Sheet 1: Thu - Chi Nam
                 var overviewHeaders = new List<string> { "Chỉ tiêu" };
@@ -821,12 +832,42 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     e.Note ?? ""
                 ]).ToList();
 
+                // Sheet 6: ThongKe_TheoThang
+                var monthlyHeaders = new[]
+                {
+                    "Tháng", "Lượt ghi danh", "Hoàn thành",
+                    "Doanh thu (VND)", "Tổng chi (VND)", "Thu - Chi (VND)"
+                };
+                var monthlyRows = report.MonthlyTrend.Select(m => (IReadOnlyList<object?>)
+                [
+                    m.label,
+                    m.enrollments,
+                    m.completed,
+                    m.revenue,
+                    m.expense,
+                    m.netBalance
+                ]).ToList();
+                monthlyRows.Add(
+                [
+                    "TỔNG CỘNG",
+                    report.MonthlyTrend.Sum(m => m.enrollments),
+                    report.MonthlyTrend.Sum(m => m.completed),
+                    report.MonthlyTrend.Sum(m => m.revenue),
+                    report.MonthlyTrend.Sum(m => m.expense),
+                    report.MonthlyTrend.Sum(m => m.netBalance)
+                ]);
+
                 var bytes = AdminCoreHelpers.BuildXlsxWorkbook(
                     new AdminCoreHelpers.ExcelSheetSpec(
                         "Thu - Chi Nam",
                         "TỔNG HỢP THU - CHI - CHÊNH LỆCH THEO NĂM",
                         overviewHeaders,
                         overviewRows),
+                    new AdminCoreHelpers.ExcelSheetSpec(
+                        "ThongKe_TheoThang",
+                        $"THỐNG KÊ DOANH THU, CHI PHÍ & GHI DANH THEO THÁNG ({periodLabel})",
+                        monthlyHeaders,
+                        monthlyRows),
                     new AdminCoreHelpers.ExcelSheetSpec(
                         "Mon Hoc Theo Quy",
                         $"DOANH THU MÔN HỌC THEO QUÝ ({periodLabel})",
@@ -864,6 +905,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         private async Task<ReportSummaryResult> BuildReportDataAsync(
             int? year,
             int? quarter,
+            int? month,
             int? topMonths,
             string normalizedTopScope,
             CancellationToken cancellationToken)
@@ -981,9 +1023,13 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     : allReconciled.Max(r => r.Year);
             }
 
-            var selectedQuarter = quarter.HasValue && quarter.Value is >= 1 and <= 4
-                ? quarter.Value
+            var selectedMonth = month.HasValue && month.Value is >= 1 and <= 12
+                ? month.Value
                 : 0;
+
+            var selectedQuarter = selectedMonth > 0
+                ? 0
+                : (quarter.HasValue && quarter.Value is >= 1 and <= 4 ? quarter.Value : 0);
 
             var selectedTopMonths = topMonths.HasValue && (topMonths.Value is 3 or 6 or 9)
                 ? topMonths.Value
@@ -1431,17 +1477,28 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 .ToList();
 
             // =================================================================================
-            // Giữ tương thích 100% KPI & các bảng phân tích kỳ báo cáo (Year + Quarter)
+            // Giữ tương thích 100% KPI & các bảng phân tích kỳ báo cáo (Year + Quarter / Month)
             // =================================================================================
-            var validEnrollments = selectedQuarter > 0
-                ? yearScopedRows.Where(r => r.Quarter == selectedQuarter).ToList()
-                : yearScopedRows;
+            var validEnrollments = selectedMonth > 0
+                ? yearScopedRows.Where(r => r.Month == selectedMonth).ToList()
+                : (selectedQuarter > 0
+                    ? yearScopedRows.Where(r => r.Quarter == selectedQuarter).ToList()
+                    : yearScopedRows);
 
-            var periodRevenue = validEnrollments.Sum(x => x.Revenue);
-            var periodExpenses = (selectedYear > 0
+            var yearScopedExpenses = (selectedYear > 0
                     ? allExpenses.Where(e => ParseExpenseDate(e.ExpenseDate).Year == selectedYear)
                     : allExpenses)
-                .Where(e => selectedQuarter == 0 || ((ParseExpenseDate(e.ExpenseDate).Month - 1) / 3 + 1) == selectedQuarter)
+                .ToList();
+
+            var periodRevenue = validEnrollments.Sum(x => x.Revenue);
+            var periodExpenses = yearScopedExpenses
+                .Where(e =>
+                {
+                    var expMonth = ParseExpenseDate(e.ExpenseDate).Month;
+                    if (selectedMonth > 0) return expMonth == selectedMonth;
+                    if (selectedQuarter > 0) return ((expMonth - 1) / 3 + 1) == selectedQuarter;
+                    return true;
+                })
                 .Sum(e => e.Amount);
 
             var completedCount = validEnrollments.Count(x => x.IsCompleted);
@@ -1453,11 +1510,24 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             double? revenueGrowthPercent = null;
             if (selectedYear > 0)
             {
-                var startMonth = selectedQuarter > 0 ? (selectedQuarter - 1) * 3 + 1 : 1;
-                var monthCount = selectedQuarter > 0 ? 3 : 12;
-                var rangeStart = new DateTime(selectedYear, startMonth, 1);
-                var prevStart = rangeStart.AddMonths(-monthCount);
-                var prevEnd = rangeStart;
+                DateTime rangeStart;
+                DateTime prevStart;
+                DateTime prevEnd;
+                if (selectedMonth > 0)
+                {
+                    rangeStart = new DateTime(selectedYear, selectedMonth, 1);
+                    prevStart = rangeStart.AddMonths(-1);
+                    prevEnd = rangeStart;
+                }
+                else
+                {
+                    var startMonth = selectedQuarter > 0 ? (selectedQuarter - 1) * 3 + 1 : 1;
+                    var monthCount = selectedQuarter > 0 ? 3 : 12;
+                    rangeStart = new DateTime(selectedYear, startMonth, 1);
+                    prevStart = rangeStart.AddMonths(-monthCount);
+                    prevEnd = rangeStart;
+                }
+
                 previousRevenue = allReconciled
                     .Where(r => r.TxDate >= prevStart && r.TxDate < prevEnd)
                     .Sum(r => r.Revenue);
@@ -1468,9 +1538,11 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             }
 
             var retentionCutoff = selectedYear > 0
-                ? (selectedQuarter > 0
-                    ? new DateTime(selectedYear, (selectedQuarter - 1) * 3 + 1, 1).AddMonths(3)
-                    : new DateTime(selectedYear + 1, 1, 1))
+                ? (selectedMonth > 0
+                    ? new DateTime(selectedYear, selectedMonth, 1).AddMonths(1)
+                    : (selectedQuarter > 0
+                        ? new DateTime(selectedYear, (selectedQuarter - 1) * 3 + 1, 1).AddMonths(3)
+                        : new DateTime(selectedYear + 1, 1, 1)))
                 : DateTime.MaxValue;
 
             var studentClassCounts = allReconciled
@@ -1498,20 +1570,60 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 ? Math.Round(reviewStats.Values.Sum(x => x.Avg * x.Count) / totalReviewCount, 1)
                 : 0.0;
 
-            var trendStartMonth = selectedQuarter > 0 ? (selectedQuarter - 1) * 3 + 1 : 1;
-            var trendMonthCount = selectedQuarter > 0 ? 3 : 12;
+            var trendStartMonth = (selectedMonth == 0 && selectedQuarter > 0) ? (selectedQuarter - 1) * 3 + 1 : 1;
+            var trendMonthCount = (selectedMonth == 0 && selectedQuarter > 0) ? 3 : 12;
+
+            var periodStartMonth = selectedMonth > 0
+                ? selectedMonth
+                : (selectedQuarter > 0 ? (selectedQuarter - 1) * 3 + 1 : 1);
+            var periodMonthCount = selectedMonth > 0
+                ? 1
+                : (selectedQuarter > 0 ? 3 : 12);
+
             var monthlyTrend = Enumerable.Range(trendStartMonth, trendMonthCount)
                 .Select(m =>
                 {
-                    var monthRows = validEnrollments.Where(x => x.Month == m).ToList();
-                    return (object)new
-                    {
-                        month = m,
-                        label = $"T{m}",
-                        enrollments = monthRows.Count,
-                        completed = monthRows.Count(x => x.IsCompleted),
-                        revenue = monthRows.Sum(x => x.Revenue)
-                    };
+                    var monthRows = yearScopedRows.Where(x => x.Month == m).ToList();
+                    var monthPosRows = monthRows
+                        .Where(r => r.Revenue > 0)
+                        .OrderByDescending(r => r.TxDate)
+                        .ThenByDescending(r => r.EnrollmentId)
+                        .ToList();
+                    var monthExpRows = yearScopedExpenses
+                        .Where(e => ParseExpenseDate(e.ExpenseDate).Month == m && e.Amount > 0)
+                        .OrderByDescending(e => ParseExpenseDate(e.ExpenseDate))
+                        .ThenByDescending(e => e.Id)
+                        .ToList();
+
+                    var mRev = monthPosRows.Sum(x => x.Revenue);
+                    var mExp = monthExpRows.Sum(e => e.Amount);
+
+                    var revDetails = monthPosRows.Select(r => new YearlyRevenueDetailDto(
+                        r.Code,
+                        r.StudentName,
+                        r.CourseTitle,
+                        r.ClassCode,
+                        r.TxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                        r.Revenue)).ToList();
+
+                    var expDetails = monthExpRows.Select(e => new YearlyExpenseDetailDto(
+                        e.ExpenseCode,
+                        FormatExpenseCategoryVi(e.Category),
+                        BuildExpenseTargetLabel(e),
+                        e.Title,
+                        e.ExpenseDate,
+                        e.Amount)).ToList();
+
+                    return new MonthlyTrendItemDto(
+                        m,
+                        $"T{m}",
+                        monthRows.Count,
+                        monthRows.Count(x => x.IsCompleted),
+                        mRev,
+                        mExp,
+                        mRev - mExp,
+                        revDetails,
+                        expDetails);
                 })
                 .ToList();
 
@@ -1521,8 +1633,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 {
                     if (enrolledClassIdsInPeriod.Contains(cc.Id)) return true;
                     if (selectedYear <= 0) return true;
-                    var pStart = new DateTime(selectedYear, trendStartMonth, 1);
-                    var pEnd = pStart.AddMonths(trendMonthCount);
+                    var pStart = new DateTime(selectedYear, periodStartMonth, 1);
+                    var pEnd = pStart.AddMonths(periodMonthCount);
                     return cc.StartDate < pEnd && cc.EndDate >= pStart;
                 })
                 .Select(cc => cc.Id)
@@ -1717,6 +1829,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             return new ReportSummaryResult(
                 selectedYear,
                 selectedQuarter,
+                selectedMonth,
                 selectedTopMonths,
                 effectiveTopScope,
                 availableYears,
@@ -2278,9 +2391,21 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             double revenueSharePercent,
             decimal revenue);
 
+        private sealed record MonthlyTrendItemDto(
+            int month,
+            string label,
+            int enrollments,
+            int completed,
+            decimal revenue,
+            decimal expense,
+            decimal netBalance,
+            List<YearlyRevenueDetailDto> revenueItems,
+            List<YearlyExpenseDetailDto> expenseItems);
+
         private sealed record ReportSummaryResult(
             int SelectedYear,
             int SelectedQuarter,
+            int SelectedMonth,
             int SelectedTopMonths,
             string SelectedTopScope,
             List<int> AvailableYears,
@@ -2292,7 +2417,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             List<TopCourseItemDto> Top10Courses,
             List<ByTeacherItemDto> ByTeacher,
             List<ByStudentItemDto> ByStudent,
-            List<object> MonthlyTrend,
+            List<MonthlyTrendItemDto> MonthlyTrend,
             List<CourseBreakdownRow> CourseBreakdown,
             List<SubjectBreakdownRow> SubjectBreakdown,
             List<TeacherBreakdownRow> TeacherBreakdown);
