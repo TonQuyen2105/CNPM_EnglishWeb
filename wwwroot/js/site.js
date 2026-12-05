@@ -758,6 +758,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '/Admin/classes.html': '/Admin/api/Classes/List',
       '/Admin/schedules.html': '/Admin/api/Schedules/Weekly',
       '/Admin/facilities.html': '/Admin/api/Facilities/List',
+      '/Admin/vouchers.html': '/Admin/api/Vouchers/List?search=&scope=all&status=all&page=1&pageSize=10',
       '/Admin/enrollments.html': '/Admin/api/Enrollments/Invoices',
       '/Admin/teachers.html': '/Admin/api/Teachers/List?search=&verified=all',
       '/Admin/users.html': '/Admin/api/Users/List?search=&role=all&status=all&page=1&pageSize=10',

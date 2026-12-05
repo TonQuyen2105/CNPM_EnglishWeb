@@ -17,6 +17,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         private const long ClassLockOffset = 100_000_000L;
         private const long TimeSlotLockKey = 700_000_000L;
         private const long StudentLockOffset = 800_000_000L;
+        private const long VoucherLockOffset = 900_000_000L;
 
         private readonly ApplicationDbContext _context;
         private readonly ILogger<EnrollmentsController> _logger;
@@ -1166,7 +1167,22 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 .Where(p => (p.EnrollmentId != null && enrollmentIds.Contains(p.EnrollmentId.Value))
                             || (userIds.Contains(p.UserId) && classIds.Contains(p.ClassId)))
                 .OrderByDescending(p => p.Id)
-                .Select(p => new PaymentSummaryRow(p.Id, p.EnrollmentId, p.UserId, p.ClassId, p.Status, p.PaymentMethod, p.Amount, p.TransactionCode, p.PaidAt, p.CreatedAt, p.Note))
+                .Select(p => new PaymentSummaryRow(
+                    p.Id,
+                    p.EnrollmentId,
+                    p.UserId,
+                    p.ClassId,
+                    p.Status,
+                    p.PaymentMethod,
+                    p.Amount,
+                    p.OriginalAmount,
+                    p.CourseDiscountAmount,
+                    p.VoucherDiscountAmount,
+                    p.UserVoucherId,
+                    p.TransactionCode,
+                    p.PaidAt,
+                    p.CreatedAt,
+                    p.Note))
                 .ToListAsync(cancellationToken);
 
             var byEnrollment = rawPayments
@@ -1221,6 +1237,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             string Status,
             string PaymentMethod,
             decimal Amount,
+            decimal OriginalAmount,
+            decimal CourseDiscountAmount,
+            decimal VoucherDiscountAmount,
+            int? UserVoucherId,
             string TransactionCode,
             DateTime? PaidAt,
             DateTime? CreatedAt,
@@ -1432,9 +1452,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 if (qty < 1)
                 {
-                    if (unitPrice > 0 && pay.Amount > 0)
+                    var basisAmount = pay.OriginalAmount > 0 ? pay.OriginalAmount : pay.Amount;
+                    if (unitPrice > 0 && basisAmount > 0)
                     {
-                        var inferred = (int)Math.Round(pay.Amount / unitPrice, MidpointRounding.AwayFromZero);
+                        var inferred = (int)Math.Round(basisAmount / unitPrice, MidpointRounding.AwayFromZero);
                         qty = inferred >= 1 ? inferred : 1;
                     }
                     else
@@ -1538,6 +1559,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         cc.EndDate,
                         cc.Status,
                         cc.Price,
+                        CourseDiscountPercent = c.DiscountPercent,
                         cc.MaxStudents
                     };
 
@@ -1613,6 +1635,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 {
                     var active = activeCounts.GetValueOrDefault(cc.Id);
                     var remaining = Math.Max(0, cc.MaxStudents - active);
+                    var clampedPct = Math.Clamp((int)cc.CourseDiscountPercent, 0, 100);
+                    var discountedPrice = Math.Round(cc.Price * (100m - clampedPct) / 100m, 0, MidpointRounding.AwayFromZero);
                     return new
                     {
                         id = cc.Id,
@@ -1626,6 +1650,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         endDate = cc.EndDate,
                         status = cc.Status,
                         price = cc.Price,
+                        courseDiscountPercent = clampedPct,
+                        discountedPrice,
                         activeStudents = active,
                         maxStudents = cc.MaxStudents,
                         remainingSeats = remaining,
@@ -1643,6 +1669,115 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             {
                 _logger.LogError(ex, "Không thể tra cứu danh sách lớp học.");
                 return this.ApiServerError("Không thể tra cứu danh sách lớp học.");
+            }
+        }
+
+        [HttpGet("/Admin/api/Enrollments/LookupStudentVouchers")]
+        public async Task<IActionResult> LookupStudentVouchers(int studentId, CancellationToken cancellationToken = default)
+        {
+            if (studentId <= 0)
+            {
+                return this.ApiBadRequest("Mã học viên không hợp lệ.");
+            }
+
+            try
+            {
+                var nowUtc = DateTime.UtcNow;
+
+                var studentWalletRows = await (
+                    from uv in _context.UserVouchers.AsNoTracking()
+                    join v in _context.Vouchers.AsNoTracking() on uv.VoucherId equals v.Id
+                    where uv.UserId == studentId
+                    select new { UserVoucher = uv, Voucher = v }
+                ).ToListAsync(cancellationToken);
+
+                var ownedOrUsedVoucherIds = studentWalletRows
+                    .Select(x => x.Voucher.Id)
+                    .ToHashSet();
+
+                var usableItems = new List<object>();
+
+                foreach (var row in studentWalletRows
+                    .Where(x => !x.UserVoucher.IsUsed)
+                    .OrderBy(x => x.UserVoucher.ExpiresAt)
+                    .ThenByDescending(x => x.UserVoucher.Id))
+                {
+                    var uv = row.UserVoucher;
+                    var v = row.Voucher;
+                    if (!v.IsActive || nowUtc < v.ValidFrom)
+                    {
+                        continue;
+                    }
+
+                    var effectiveExpiry = uv.ExpiresAt < v.ValidUntil ? uv.ExpiresAt : v.ValidUntil;
+                    if (nowUtc > effectiveExpiry)
+                    {
+                        continue;
+                    }
+
+                    if (v.UsageLimit.HasValue && v.UsedCount >= v.UsageLimit.Value)
+                    {
+                        continue;
+                    }
+
+                    usableItems.Add(new
+                    {
+                        userVoucherId = (int?)uv.Id,
+                        voucherId = v.Id,
+                        code = v.Code,
+                        title = v.Title,
+                        description = v.Description,
+                        discountType = v.DiscountType,
+                        discountValue = v.DiscountValue,
+                        maxDiscountAmount = v.MaxDiscountAmount,
+                        minOrderAmount = v.MinOrderAmount,
+                        isPublic = v.IsPublic,
+                        isInWallet = true,
+                        expiresAt = effectiveExpiry
+                    });
+                }
+
+                var unclaimedPublic = await _context.Vouchers
+                    .AsNoTracking()
+                    .Where(v => v.IsPublic
+                                && v.IsActive
+                                && v.ValidFrom <= nowUtc
+                                && v.ValidUntil >= nowUtc
+                                && (!v.UsageLimit.HasValue || v.UsedCount < v.UsageLimit.Value)
+                                && !ownedOrUsedVoucherIds.Contains(v.Id))
+                    .OrderBy(v => v.ValidUntil)
+                    .ThenByDescending(v => v.Id)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var v in unclaimedPublic)
+                {
+                    usableItems.Add(new
+                    {
+                        userVoucherId = (int?)null,
+                        voucherId = v.Id,
+                        code = v.Code,
+                        title = v.Title,
+                        description = v.Description,
+                        discountType = v.DiscountType,
+                        discountValue = v.DiscountValue,
+                        maxDiscountAmount = v.MaxDiscountAmount,
+                        minOrderAmount = v.MinOrderAmount,
+                        isPublic = true,
+                        isInWallet = false,
+                        expiresAt = v.ValidUntil
+                    });
+                }
+
+                return Ok(new { success = true, items = usableItems });
+            }
+            catch (OperationCanceledException)
+            {
+                return this.ApiCancelled();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Không thể tải danh sách voucher khả dụng cho học viên {StudentId}.", studentId);
+                return this.ApiServerError("Không thể tải danh sách voucher khả dụng của học viên.");
             }
         }
 
@@ -1733,6 +1868,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         x.StudentName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
                         x.StudentEmail.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
                         x.StudentPhone.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                        (!string.IsNullOrWhiteSpace(x.AppliedVoucherCode) && x.AppliedVoucherCode.Contains(keyword, StringComparison.OrdinalIgnoreCase)) ||
                         x.Items.Any(i =>
                             i.ClassCode.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
                             i.ClassName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
@@ -1988,8 +2124,208 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 }
 
                 var nowUtc = DateTime.UtcNow;
+                var courseIds = targetClasses.Values.Select(cc => cc.CourseId).Distinct().ToList();
+                var courseDiscountMap = await _context.Courses
+                    .AsNoTracking()
+                    .Where(c => courseIds.Contains(c.Id))
+                    .Select(c => new { c.Id, c.DiscountPercent })
+                    .ToDictionaryAsync(x => x.Id, x => x.DiscountPercent, cancellationToken);
+
+                var pricedLines = new List<(int ClassId, int Quantity, decimal OriginalLine, decimal CourseDiscount, decimal AfterCourse)>(requestedItems.Count);
+                foreach (var (classId, quantity) in requestedItems)
+                {
+                    var cc = targetClasses[classId];
+                    var originalLine = cc.Price * quantity;
+                    var coursePct = courseDiscountMap.GetValueOrDefault(cc.CourseId, (short)0);
+                    var (courseDiscount, afterCourse) = ComputeCourseDiscount(originalLine, coursePct);
+                    pricedLines.Add((classId, quantity, originalLine, courseDiscount, afterCourse));
+                }
+
+                var totalOriginalAmount = pricedLines.Sum(x => x.OriginalLine);
+                var totalCourseDiscount = pricedLines.Sum(x => x.CourseDiscount);
+                var totalAfterCourse = pricedLines.Sum(x => x.AfterCourse);
+
+                UserVoucher? appliedUserVoucher = null;
+                Voucher? appliedVoucher = null;
+                var totalVoucherDiscount = 0m;
+                var itemVoucherDiscounts = new decimal[pricedLines.Count];
+
+                var hasVoucherRequest = dto.UserVoucherId.GetValueOrDefault() > 0 || !string.IsNullOrWhiteSpace(dto.VoucherCode);
+                if (hasVoucherRequest)
+                {
+                    int targetVoucherId;
+                    if (dto.UserVoucherId.GetValueOrDefault() > 0)
+                    {
+                        var uvProbe = await _context.UserVouchers
+                            .AsNoTracking()
+                            .Where(uv => uv.Id == dto.UserVoucherId!.Value && uv.UserId == studentId)
+                            .Select(uv => new { uv.Id, uv.VoucherId })
+                            .FirstOrDefaultAsync(cancellationToken);
+
+                        if (uvProbe == null)
+                        {
+                            await transaction.RollbackAsync(CancellationToken.None);
+                            return this.ApiBadRequest("Voucher được chọn không tồn tại trong ví của học viên này.");
+                        }
+
+                        targetVoucherId = uvProbe.VoucherId;
+                    }
+                    else
+                    {
+                        var normCode = dto.VoucherCode!.Trim().ToUpperInvariant();
+                        var lowerCode = normCode.ToLowerInvariant();
+                        var vProbe = await _context.Vouchers
+                            .AsNoTracking()
+                            .Where(v => v.Code.ToLower() == lowerCode)
+                            .Select(v => new { v.Id })
+                            .FirstOrDefaultAsync(cancellationToken);
+
+                        if (vProbe == null)
+                        {
+                            await transaction.RollbackAsync(CancellationToken.None);
+                            return this.ApiBadRequest($"Không tìm thấy mã voucher \"{normCode}\".");
+                        }
+
+                        targetVoucherId = vProbe.Id;
+                    }
+
+                    // Khóa voucher (900M + voucherId) SAU các khóa lớp (100M), ca học (700M) và học viên (800M)
+                    await _context.Database.ExecuteSqlInterpolatedAsync(
+                        $"SELECT pg_advisory_xact_lock({VoucherLockOffset + targetVoucherId})",
+                        cancellationToken);
+
+                    appliedVoucher = await _context.Vouchers
+                        .FirstOrDefaultAsync(v => v.Id == targetVoucherId, cancellationToken);
+                    if (appliedVoucher == null)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest("Mã voucher không tồn tại.");
+                    }
+
+                    if (dto.UserVoucherId.GetValueOrDefault() > 0)
+                    {
+                        appliedUserVoucher = await _context.UserVouchers
+                            .FirstOrDefaultAsync(uv => uv.Id == dto.UserVoucherId!.Value && uv.UserId == studentId, cancellationToken);
+                        if (appliedUserVoucher == null)
+                        {
+                            await transaction.RollbackAsync(CancellationToken.None);
+                            return this.ApiBadRequest("Voucher được chọn không thuộc ví của học viên này.");
+                        }
+                    }
+                    else
+                    {
+                        appliedUserVoucher = await _context.UserVouchers
+                            .FirstOrDefaultAsync(uv => uv.UserId == studentId && uv.VoucherId == appliedVoucher.Id, cancellationToken);
+                        if (appliedUserVoucher == null && !appliedVoucher.IsPublic)
+                        {
+                            await transaction.RollbackAsync(CancellationToken.None);
+                            return this.ApiBadRequest($"Mã voucher \"{appliedVoucher.Code}\" là mã riêng tư và chưa được cấp vào ví của học viên này.");
+                        }
+                    }
+
+                    if (appliedUserVoucher != null && appliedUserVoucher.IsUsed)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest($"Học viên đã sử dụng mã voucher \"{appliedVoucher.Code}\" trước đó.");
+                    }
+
+                    if (!appliedVoucher.IsActive)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest($"Mã voucher \"{appliedVoucher.Code}\" hiện đang tạm ngưng hoạt động.");
+                    }
+
+                    if (nowUtc < appliedVoucher.ValidFrom)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest($"Mã voucher \"{appliedVoucher.Code}\" chưa đến thời gian có hiệu lực.");
+                    }
+
+                    var effectiveExpiry = appliedUserVoucher != null && appliedUserVoucher.ExpiresAt < appliedVoucher.ValidUntil
+                        ? appliedUserVoucher.ExpiresAt
+                        : appliedVoucher.ValidUntil;
+                    if (nowUtc > effectiveExpiry)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest($"Mã voucher \"{appliedVoucher.Code}\" đã hết hạn sử dụng.");
+                    }
+
+                    if (appliedVoucher.UsageLimit.HasValue && appliedVoucher.UsedCount >= appliedVoucher.UsageLimit.Value)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest($"Mã voucher \"{appliedVoucher.Code}\" đã hết lượt sử dụng.");
+                    }
+
+                    if (totalAfterCourse <= 0m)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest("Tổng học phí sau khuyến mãi môn học bằng 0 ₫ nên không cần áp dụng thêm voucher.");
+                    }
+
+                    if (totalAfterCourse < appliedVoucher.MinOrderAmount)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return this.ApiBadRequest(
+                            $"Đơn tối thiểu để áp dụng mã \"{appliedVoucher.Code}\" là {appliedVoucher.MinOrderAmount:N0} ₫ (tạm tính sau giảm môn học hiện tại: {totalAfterCourse:N0} ₫).");
+                    }
+
+                    totalVoucherDiscount = ComputeVoucherDiscount(totalAfterCourse, appliedVoucher);
+                    if (totalVoucherDiscount > 0m)
+                    {
+                        var positiveIndices = new List<int>();
+                        for (var idx = 0; idx < pricedLines.Count; idx++)
+                        {
+                            if (pricedLines[idx].AfterCourse > 0m)
+                            {
+                                positiveIndices.Add(idx);
+                            }
+                        }
+
+                        var remainingVoucher = totalVoucherDiscount;
+                        for (var pIdx = 0; pIdx < positiveIndices.Count; pIdx++)
+                        {
+                            var lineIdx = positiveIndices[pIdx];
+                            var lineAfterCourse = pricedLines[lineIdx].AfterCourse;
+                            if (pIdx == positiveIndices.Count - 1)
+                            {
+                                itemVoucherDiscounts[lineIdx] = Math.Clamp(remainingVoucher, 0m, lineAfterCourse);
+                            }
+                            else
+                            {
+                                var share = Math.Round(totalVoucherDiscount * (lineAfterCourse / totalAfterCourse), 0, MidpointRounding.AwayFromZero);
+                                share = Math.Clamp(share, 0m, Math.Min(remainingVoucher, lineAfterCourse));
+                                itemVoucherDiscounts[lineIdx] = share;
+                                remainingVoucher -= share;
+                            }
+                        }
+                    }
+
+                    if (appliedUserVoucher == null)
+                    {
+                        appliedUserVoucher = new UserVoucher
+                        {
+                            UserId = studentId,
+                            VoucherId = appliedVoucher.Id,
+                            AssignedAt = nowUtc,
+                            ExpiresAt = appliedVoucher.ValidUntil.Kind == DateTimeKind.Utc
+                                ? appliedVoucher.ValidUntil
+                                : DateTime.SpecifyKind(appliedVoucher.ValidUntil, DateTimeKind.Utc),
+                            IsUsed = true,
+                            UsedAt = nowUtc
+                        };
+                        _context.UserVouchers.Add(appliedUserVoucher);
+                    }
+                    else
+                    {
+                        appliedUserVoucher.IsUsed = true;
+                        appliedUserVoucher.UsedAt = nowUtc;
+                    }
+
+                    appliedVoucher.UsedCount += 1;
+                }
+
                 var invoiceCode = $"HD-{nowUtc.AddHours(7):yyyyMMdd-HHmmss}-{studentId:D3}";
-                var createdEnrollments = new List<(Enrollment Enrollment, CourseClass CourseClass, int Quantity)>();
+                var createdEnrollments = new List<(Enrollment Enrollment, CourseClass CourseClass, int Quantity)>(requestedItems.Count);
 
                 foreach (var (classId, quantity) in requestedItems)
                 {
@@ -2022,19 +2358,25 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 await _context.SaveChangesAsync(cancellationToken);
 
-                var lineIndex = 1;
                 var totalInvoiceAmount = 0m;
-                foreach (var (enrollment, cc, quantity) in createdEnrollments)
+                for (var idx = 0; idx < createdEnrollments.Count; idx++)
                 {
-                    var lineAmount = cc.Price * quantity;
+                    var (enrollment, cc, quantity) = createdEnrollments[idx];
+                    var lineInfo = pricedLines[idx];
+                    var itemVoucherDiscount = itemVoucherDiscounts[idx];
+                    var lineAmount = Math.Max(0m, lineInfo.AfterCourse - itemVoucherDiscount);
                     totalInvoiceAmount += lineAmount;
-                    var txCode = $"{invoiceCode}-{lineIndex:D2}-{enrollment.Id}";
+                    var txCode = $"{invoiceCode}-{idx + 1:D2}-{enrollment.Id}";
                     _context.Payments.Add(new Payment
                     {
                         UserId = studentId,
                         ClassId = cc.Id,
                         EnrollmentId = enrollment.Id,
                         TransactionCode = txCode,
+                        OriginalAmount = lineInfo.OriginalLine,
+                        CourseDiscountAmount = lineInfo.CourseDiscount,
+                        VoucherDiscountAmount = itemVoucherDiscount,
+                        UserVoucherId = appliedUserVoucher?.Id,
                         Amount = lineAmount,
                         PaymentMethod = paymentMethod,
                         Status = "completed",
@@ -2043,7 +2385,6 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         CreatedAt = nowUtc,
                         UpdatedAt = nowUtc
                     });
-                    lineIndex++;
                 }
 
                 await _context.SaveChangesAsync(cancellationToken);
@@ -2061,9 +2402,15 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 return Ok(new
                 {
                     success = true,
-                    message = $"Đã lập hóa đơn {invoiceCode} cho học viên {student.FullName} ({createdEnrollments.Count} lớp • Tổng: {totalInvoiceAmount:N0} ₫).",
+                    message = appliedVoucher != null
+                        ? $"Đã lập hóa đơn {invoiceCode} cho học viên {student.FullName} ({createdEnrollments.Count} lớp • Áp mã {appliedVoucher.Code} • Thực thu: {totalInvoiceAmount:N0} ₫)."
+                        : $"Đã lập hóa đơn {invoiceCode} cho học viên {student.FullName} ({createdEnrollments.Count} lớp • Tổng: {totalInvoiceAmount:N0} ₫).",
                     invoiceKey = $"{studentId}:{invoiceCode}",
                     invoiceCode,
+                    originalTotal = totalOriginalAmount,
+                    courseDiscountTotal = totalCourseDiscount,
+                    voucherDiscountTotal = totalVoucherDiscount,
+                    appliedVoucherCode = appliedVoucher?.Code,
                     totalAmount = totalInvoiceAmount
                 });
             }
@@ -2176,11 +2523,12 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     .OrderByDescending(p => p.Id)
                     .FirstOrDefaultAsync(cancellationToken);
 
-                var courseClass = await _context.CourseClasses
-                    .AsNoTracking()
-                    .Where(cc => cc.Id == enrollment.ClassId)
-                    .Select(cc => new { cc.Id, cc.ClassCode, cc.Price, cc.Status })
-                    .FirstOrDefaultAsync(cancellationToken);
+                var courseClass = await (
+                    from cc in _context.CourseClasses.AsNoTracking()
+                    join c in _context.Courses.AsNoTracking() on cc.CourseId equals c.Id
+                    where cc.Id == enrollment.ClassId
+                    select new { cc.Id, cc.ClassCode, cc.Price, cc.Status, CourseDiscountPercent = c.DiscountPercent }
+                ).FirstOrDefaultAsync(cancellationToken);
                 if (courseClass == null)
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
@@ -2195,7 +2543,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 }
 
                 var nowUtc = DateTime.UtcNow;
-                var newLineTotal = courseClass.Price * dto.Quantity;
+                var newOriginalLine = courseClass.Price * dto.Quantity;
+                var (newCourseDiscount, newAfterCourse) = ComputeCourseDiscount(newOriginalLine, courseClass.CourseDiscountPercent);
+                var preservedVoucherDiscount = Math.Clamp(payment?.VoucherDiscountAmount ?? 0m, 0m, newAfterCourse);
+                var newLineTotal = Math.Max(0m, newAfterCourse - preservedVoucherDiscount);
                 string invoiceCode;
 
                 if (payment != null)
@@ -2208,6 +2559,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         payment.Status,
                         payment.PaymentMethod,
                         payment.Amount,
+                        payment.OriginalAmount,
+                        payment.CourseDiscountAmount,
+                        payment.VoucherDiscountAmount,
+                        payment.UserVoucherId,
                         payment.TransactionCode,
                         payment.PaidAt,
                         payment.CreatedAt,
@@ -2216,6 +2571,9 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     invoiceCode = parsed.InvoiceCode;
 
                     payment.EnrollmentId ??= enrollment.Id;
+                    payment.OriginalAmount = newOriginalLine;
+                    payment.CourseDiscountAmount = newCourseDiscount;
+                    payment.VoucherDiscountAmount = preservedVoucherDiscount;
                     payment.Amount = newLineTotal;
                     payment.Note = BuildInvoicePaymentNote(invoiceCode, dto.Quantity, parsed.CleanNote);
                     payment.UpdatedAt = nowUtc;
@@ -2229,6 +2587,9 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         ClassId = enrollment.ClassId,
                         EnrollmentId = enrollment.Id,
                         TransactionCode = $"{invoiceCode}-01-{enrollment.Id}",
+                        OriginalAmount = newOriginalLine,
+                        CourseDiscountAmount = newCourseDiscount,
+                        VoucherDiscountAmount = 0m,
                         Amount = newLineTotal,
                         PaymentMethod = "bank_transfer",
                         Status = "completed",
@@ -2390,6 +2751,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                                         || (p.EnrollmentId == null && userIdList.Contains(p.UserId) && classIdList.Contains(p.ClassId)))
                             .ToListAsync(cancellationToken);
 
+                        var refundedUserVoucherIds = new HashSet<int>();
                         foreach (var pay in payments)
                         {
                             var matchingEnr = enrollments.FirstOrDefault(e =>
@@ -2398,10 +2760,65 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                             pay.EnrollmentId ??= matchingEnr.Id;
                             pay.Status = "refunded";
                             pay.UpdatedAt = nowUtc;
+                            if (pay.UserVoucherId.HasValue && pay.UserVoucherId.Value > 0)
+                            {
+                                refundedUserVoucherIds.Add(pay.UserVoucherId.Value);
+                            }
                         }
 
                         cancelledCount = enrollments.Count;
                         await _context.SaveChangesAsync(cancellationToken);
+
+                        // Nếu hóa đơn hủy có gắn UserVoucherId và không còn Payment hợp lệ nào khác tham chiếu UserVoucherId đó -> hoàn trả voucher
+                        if (refundedUserVoucherIds.Count > 0)
+                        {
+                            var uvProbes = await _context.UserVouchers
+                                .AsNoTracking()
+                                .Where(uv => refundedUserVoucherIds.Contains(uv.Id))
+                                .Select(uv => new { uv.Id, uv.VoucherId })
+                                .ToListAsync(cancellationToken);
+
+                            foreach (var vid in uvProbes.Select(x => x.VoucherId).Distinct().OrderBy(x => x))
+                            {
+                                await _context.Database.ExecuteSqlInterpolatedAsync(
+                                    $"SELECT pg_advisory_xact_lock({VoucherLockOffset + vid})",
+                                    cancellationToken);
+                            }
+
+                            var trackedUserVouchers = await _context.UserVouchers
+                                .Where(uv => refundedUserVoucherIds.Contains(uv.Id))
+                                .ToListAsync(cancellationToken);
+
+                            var targetVoucherIds = trackedUserVouchers.Select(uv => uv.VoucherId).Distinct().ToList();
+                            var trackedVouchers = await _context.Vouchers
+                                .Where(v => targetVoucherIds.Contains(v.Id))
+                                .ToDictionaryAsync(v => v.Id, cancellationToken);
+
+                            var voucherRestored = false;
+                            foreach (var uv in trackedUserVouchers)
+                            {
+                                var stillReferenced = await _context.Payments
+                                    .AsNoTracking()
+                                    .AnyAsync(p => p.UserVoucherId == uv.Id && p.Status != "refunded" && p.Status != "failed", cancellationToken);
+
+                                if (!stillReferenced && uv.IsUsed)
+                                {
+                                    uv.IsUsed = false;
+                                    uv.UsedAt = null;
+                                    if (trackedVouchers.TryGetValue(uv.VoucherId, out var parentVoucher))
+                                    {
+                                        parentVoucher.UsedCount = Math.Max(0, parentVoucher.UsedCount - 1);
+                                    }
+                                    voucherRestored = true;
+                                }
+                            }
+
+                            if (voucherRestored)
+                            {
+                                await _context.SaveChangesAsync(cancellationToken);
+                            }
+                        }
+
                         await transaction.CommitAsync(cancellationToken);
                     }
                     catch
@@ -2458,6 +2875,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     cc.ClassCode,
                     cc.ClassName,
                     CourseTitle = c.Title,
+                    CourseDiscountPercent = c.DiscountPercent,
                     UnitPrice = cc.Price,
                     ClassStatus = cc.Status,
                     cc.MaxStudents,
@@ -2497,6 +2915,23 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
             var paymentLookup = await LoadLatestPaymentsAsync(enrollmentRowsForLookup, cancellationToken);
 
+            var allUserVoucherIds = paymentLookup.ByEnrollment.Values
+                .Concat(paymentLookup.ByPair.Values)
+                .Where(p => p.UserVoucherId.HasValue && p.UserVoucherId.Value > 0)
+                .Select(p => p.UserVoucherId!.Value)
+                .Distinct()
+                .ToList();
+
+            var voucherCodeByUserVoucherId = allUserVoucherIds.Count == 0
+                ? new Dictionary<int, string>()
+                : (await (
+                    from uv in _context.UserVouchers.AsNoTracking()
+                    join v in _context.Vouchers.AsNoTracking() on uv.VoucherId equals v.Id
+                    where allUserVoucherIds.Contains(uv.Id)
+                    select new { uv.Id, v.Code }
+                ).ToListAsync(cancellationToken))
+                .ToDictionary(x => x.Id, x => x.Code);
+
             var lineItemsWithGroup = new List<(string GroupKey, string InvoiceCode, int StudentId, string StudentName, string StudentEmail, string StudentPhone, string PaymentMethod, DateTime CreatedAt, string CleanNote, int SortId, InvoiceSubItemVm SubItem)>();
 
             foreach (var row in rawEnrollments)
@@ -2517,7 +2952,20 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     ? "refunded"
                     : (pay != null ? (pay.Status ?? "completed").ToLowerInvariant() : "pending");
 
-                var lineTotal = pay != null ? pay.Amount : (row.UnitPrice * quantity);
+                var originalLine = pay != null && pay.OriginalAmount > 0m
+                    ? pay.OriginalAmount
+                    : (row.UnitPrice * quantity);
+                var courseDiscount = pay?.CourseDiscountAmount ?? 0m;
+                var voucherDiscount = pay?.VoucherDiscountAmount ?? 0m;
+                var lineTotal = pay != null
+                    ? pay.Amount
+                    : Math.Max(0m, originalLine - courseDiscount - voucherDiscount);
+                string? appliedCode = null;
+                if (pay?.UserVoucherId is > 0 && voucherCodeByUserVoucherId.TryGetValue(pay.UserVoucherId.Value, out var resolvedCode))
+                {
+                    appliedCode = resolvedCode;
+                }
+
                 var activeInClass = activeCounts.GetValueOrDefault(row.ClassId);
                 var method = pay?.PaymentMethod ?? "bank_transfer";
                 var createdAt = pay?.PaidAt ?? pay?.CreatedAt ?? row.EnrolledAt;
@@ -2531,8 +2979,14 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     ClassCode = row.ClassCode,
                     ClassName = row.ClassName,
                     CourseTitle = row.CourseTitle,
+                    CourseDiscountPercent = Math.Clamp((int)row.CourseDiscountPercent, 0, 100),
                     UnitPrice = row.UnitPrice,
                     Quantity = quantity,
+                    OriginalAmount = originalLine,
+                    CourseDiscountAmount = courseDiscount,
+                    VoucherDiscountAmount = voucherDiscount,
+                    UserVoucherId = pay?.UserVoucherId,
+                    VoucherCode = appliedCode,
                     LineTotal = lineTotal,
                     EnrollmentStatus = row.EnrollmentStatus,
                     PaymentStatus = payStatus,
@@ -2582,6 +3036,11 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                                     && !string.Equals(i.PaymentStatus, "refunded", StringComparison.OrdinalIgnoreCase))
                         .ToList();
 
+                    var summarySource = activeSubItems.Count > 0 ? activeSubItems : subItems;
+                    var appliedVoucherCode = subItems
+                        .Select(i => i.VoucherCode)
+                        .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c));
+
                     return new InvoiceMainVm
                     {
                         InvoiceKey = first.GroupKey,
@@ -2591,8 +3050,12 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         StudentEmail = first.StudentEmail,
                         StudentPhone = first.StudentPhone,
                         ItemCount = subItems.Count,
-                        TotalQuantity = activeSubItems.Count > 0 ? activeSubItems.Sum(i => i.Quantity) : subItems.Sum(i => i.Quantity),
-                        TotalAmount = activeSubItems.Count > 0 ? activeSubItems.Sum(i => i.LineTotal) : subItems.Sum(i => i.LineTotal),
+                        TotalQuantity = summarySource.Sum(i => i.Quantity),
+                        OriginalTotal = summarySource.Sum(i => i.OriginalAmount),
+                        CourseDiscountTotal = summarySource.Sum(i => i.CourseDiscountAmount),
+                        VoucherDiscountTotal = summarySource.Sum(i => i.VoucherDiscountAmount),
+                        AppliedVoucherCode = appliedVoucherCode,
+                        TotalAmount = summarySource.Sum(i => i.LineTotal),
                         PaymentMethod = first.PaymentMethod,
                         Status = invoiceStatus,
                         CreatedAt = first.CreatedAt,
@@ -2608,6 +3071,40 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             return invoices;
         }
 
+        private static (decimal CourseDiscount, decimal AfterCourse) ComputeCourseDiscount(decimal originalAmount, short discountPercent)
+        {
+            var clampedPct = Math.Clamp((int)discountPercent, 0, 100);
+            var courseDiscount = clampedPct == 0
+                ? 0m
+                : Math.Round(originalAmount * clampedPct / 100m, 0, MidpointRounding.AwayFromZero);
+            var afterCourse = Math.Max(0m, originalAmount - courseDiscount);
+            return (courseDiscount, afterCourse);
+        }
+
+        private static decimal ComputeVoucherDiscount(decimal subtotalAfterCourse, Voucher voucher)
+        {
+            if (subtotalAfterCourse <= 0m || subtotalAfterCourse < voucher.MinOrderAmount)
+            {
+                return 0m;
+            }
+
+            decimal discount;
+            if (string.Equals(voucher.DiscountType, "percentage", StringComparison.OrdinalIgnoreCase))
+            {
+                discount = Math.Round(subtotalAfterCourse * voucher.DiscountValue / 100m, 0, MidpointRounding.AwayFromZero);
+                if (voucher.MaxDiscountAmount.HasValue && voucher.MaxDiscountAmount.Value > 0m)
+                {
+                    discount = Math.Min(discount, voucher.MaxDiscountAmount.Value);
+                }
+            }
+            else
+            {
+                discount = voucher.DiscountValue;
+            }
+
+            return Math.Clamp(discount, 0m, subtotalAfterCourse);
+        }
+
         public sealed class InvoiceMainVm
         {
             public string InvoiceKey { get; set; } = string.Empty;
@@ -2618,6 +3115,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             public string StudentPhone { get; set; } = string.Empty;
             public int ItemCount { get; set; }
             public int TotalQuantity { get; set; }
+            public decimal OriginalTotal { get; set; }
+            public decimal CourseDiscountTotal { get; set; }
+            public decimal VoucherDiscountTotal { get; set; }
+            public string? AppliedVoucherCode { get; set; }
             public decimal TotalAmount { get; set; }
             public string PaymentMethod { get; set; } = "bank_transfer";
             public string Status { get; set; } = "completed";
@@ -2635,8 +3136,14 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             public string ClassCode { get; set; } = string.Empty;
             public string ClassName { get; set; } = string.Empty;
             public string CourseTitle { get; set; } = string.Empty;
+            public int CourseDiscountPercent { get; set; }
             public decimal UnitPrice { get; set; }
             public int Quantity { get; set; } = 1;
+            public decimal OriginalAmount { get; set; }
+            public decimal CourseDiscountAmount { get; set; }
+            public decimal VoucherDiscountAmount { get; set; }
+            public int? UserVoucherId { get; set; }
+            public string? VoucherCode { get; set; }
             public decimal LineTotal { get; set; }
             public string EnrollmentStatus { get; set; } = "active";
             public string PaymentStatus { get; set; } = "completed";
@@ -2651,6 +3158,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             public int UserId { get; set; }
             public string? PaymentMethod { get; set; }
             public string? Note { get; set; }
+            public int? UserVoucherId { get; set; }
+            public string? VoucherCode { get; set; }
             public List<InvoiceCreateItemDto> Items { get; set; } = [];
         }
 

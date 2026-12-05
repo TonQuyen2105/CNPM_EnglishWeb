@@ -86,6 +86,10 @@
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span>
             <span>Phòng học</span>
           </a>
+          <a href="/Admin/vouchers.html" class="nav-item">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span>
+            <span>Khuyến mãi</span>
+          </a>
           </div>
         </div>
         <div class="nav-group" data-nav-group="people">
@@ -304,10 +308,14 @@
               </select>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
+          <div class="grid grid-cols-3 gap-4" style="margin-bottom: 0.5rem;">
             <div class="form-group">
               <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Học phí (VNĐ) <span class="required" style="color:red;">*</span></label>
               <input type="number" id="ec-price" class="form-control" min="0" max="99999999.99" step="1000" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Khuyến mãi (%)</label>
+              <input type="number" id="ec-discount-percent" class="form-control" min="0" max="100" step="1" value="0" placeholder="0 - 100">
             </div>
             <div class="form-group">
               <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Trạng thái tuyển sinh</label>
@@ -316,6 +324,9 @@
                 <option value="false">Bản nháp</option>
               </select>
             </div>
+          </div>
+          <div id="ec-discounted-preview" style="margin-bottom: 1rem; padding: 0.5rem 0.75rem; border-radius: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; font-size: 0.8125rem; color: #1E40AF;">
+            Giá sau giảm: <strong>0 ₫</strong> (Không áp dụng khuyến mãi)
           </div>
           <div class="form-group" style="margin-bottom: 0.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.375rem;">
@@ -415,6 +426,36 @@
 
       function formatCurrency(val) {
         return new Intl.NumberFormat('vi-VN').format(Number(val) || 0) + ' ₫';
+      }
+
+      function calcDiscountedPrice(price, discountPercent) {
+        const p = Math.max(0, Number(price) || 0);
+        const pct = Math.max(0, Math.min(100, Number(discountPercent) || 0));
+        return Math.round(p * (100 - pct) / 100);
+      }
+
+      function updateEditDiscountPreview() {
+        const previewEl = document.getElementById('ec-discounted-preview');
+        if (!previewEl) return;
+        const price = Math.max(0, Number(document.getElementById('ec-price')?.value) || 0);
+        const rawPct = Number(document.getElementById('ec-discount-percent')?.value || 0);
+        const pct = Math.max(0, Math.min(100, isNaN(rawPct) ? 0 : rawPct));
+        const finalPrice = calcDiscountedPrice(price, pct);
+        if (pct > 0) {
+          const saved = Math.max(0, price - finalPrice);
+          previewEl.style.background = '#ECFDF5';
+          previewEl.style.borderColor = '#A7F3D0';
+          previewEl.style.color = '#065F46';
+          previewEl.innerHTML =
+            `Giá sau giảm (-${pct}%): <strong style="font-size: 0.9rem;">${formatCurrency(finalPrice)}</strong> ` +
+            `<span style="text-decoration: line-through; opacity: 0.75; margin-left: 4px;">${formatCurrency(price)}</span> ` +
+            `&bull; Tiết kiệm <strong>${formatCurrency(saved)}</strong>`;
+        } else {
+          previewEl.style.background = '#EFF6FF';
+          previewEl.style.borderColor = '#BFDBFE';
+          previewEl.style.color = '#1E40AF';
+          previewEl.innerHTML = `Giá sau giảm: <strong>${formatCurrency(price)}</strong> (Không áp dụng khuyến mãi)`;
+        }
       }
 
       function formatDate(value) {
@@ -535,7 +576,21 @@
           ? escapeHtml(courseData.description).replace(/\n/g, '<br>')
           : '<span style="color: var(--text-muted); font-style: italic;">Chưa có mô tả chung cho môn học này.</span>';
 
-        document.getElementById('cd-price').textContent = formatCurrency(courseData.price);
+        const discountPct = Number(courseData.discountPercent) || 0;
+        const discountedPrice = courseData.discountedPrice ?? calcDiscountedPrice(courseData.price, discountPct);
+        const priceEl = document.getElementById('cd-price');
+        if (discountPct > 0) {
+          priceEl.innerHTML =
+            `<span style="display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.25;">` +
+            `<span style="display: inline-flex; align-items: center; gap: 5px;">` +
+            `<span class="badge badge-danger" style="font-size: 0.7rem; padding: 1px 6px;">-${discountPct}%</span>` +
+            `<span style="font-size: 0.8rem; color: var(--text-muted); text-decoration: line-through; font-weight: 500;">${formatCurrency(courseData.price)}</span>` +
+            `</span>` +
+            `<strong style="color: #DC2626; font-size: 1.125rem;">${formatCurrency(discountedPrice)}</strong>` +
+            `</span>`;
+        } else {
+          priceEl.textContent = formatCurrency(courseData.price);
+        }
         document.getElementById('cd-subject').textContent = courseData.subjectName || '--';
         document.getElementById('cd-level').textContent = levelLabel(courseData.level);
         document.getElementById('cd-lesson-count').textContent = `${courseData.lessonCount ?? lessonsCache.length} bài học`;
@@ -618,8 +673,10 @@
         document.getElementById('ec-title').value = courseData.title || '';
         document.getElementById('ec-level').value = (courseData.level || 'beginner').toLowerCase();
         document.getElementById('ec-price').value = courseData.price ?? 0;
+        document.getElementById('ec-discount-percent').value = courseData.discountPercent ?? 0;
         document.getElementById('ec-published').value = courseData.isPublished ? 'true' : 'false';
         document.getElementById('ec-description').value = courseData.description || '';
+        updateEditDiscountPreview();
         showBoxError('edit-course-error', '');
         openModal('modal-edit-course');
       }
@@ -639,6 +696,8 @@
         loadCourseDetail();
 
         document.getElementById('btn-edit-course').addEventListener('click', openEditCourseModal);
+        document.getElementById('ec-price').addEventListener('input', updateEditDiscountPreview);
+        document.getElementById('ec-discount-percent').addEventListener('input', updateEditDiscountPreview);
 
         document.getElementById('btn-suggest-edit-desc').addEventListener('click', () => {
           const title = document.getElementById('ec-title').value.trim() || courseData?.title || '';
@@ -665,11 +724,18 @@
           if (!currentCourseId) return;
           showBoxError('edit-course-error', '');
 
+          const rawDiscount = Number(document.getElementById('ec-discount-percent').value || 0);
+          if (!Number.isInteger(rawDiscount) || rawDiscount < 0 || rawDiscount > 100) {
+            showBoxError('edit-course-error', 'Khuyến mãi (%) phải là số nguyên từ 0 đến 100.');
+            return;
+          }
+
           const payload = {
             title: document.getElementById('ec-title').value.trim(),
             subjectId: Number(document.getElementById('ec-subject-id').value) || 0,
             level: document.getElementById('ec-level').value,
             price: Number(document.getElementById('ec-price').value) || 0,
+            discountPercent: rawDiscount,
             isPublished: document.getElementById('ec-published').value === 'true',
             description: document.getElementById('ec-description').value.trim()
           };

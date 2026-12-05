@@ -83,6 +83,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         thumbnailUrl = c.ThumbnailUrl,
                         level = c.Level ?? "beginner",
                         price = c.Price,
+                        discountPercent = c.DiscountPercent,
                         isPublished = c.IsPublished,
                         createdAt = c.CreatedAt,
                         updatedAt = c.UpdatedAt,
@@ -139,6 +140,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         c.SubjectId,
                         c.Title,
                         c.Price,
+                        c.DiscountPercent,
                         c.Level,
                         c.IsPublished
                     })
@@ -152,6 +154,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 {
                     var subjCourses = coursesBySubject.TryGetValue(x.subjectId, out var cList) ? cList : [];
                     var subjectTotalPrice = subjCourses.Sum(c => c.Price);
+                    var discountedPrice = ComputeDiscountedPrice(x.price, x.discountPercent);
                     return new
                     {
                         x.id,
@@ -162,6 +165,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         x.thumbnailUrl,
                         x.level,
                         x.price,
+                        x.discountPercent,
+                        discountedPrice,
                         subjectTotalPrice,
                         subjectCourseCount = subjCourses.Count,
                         x.isPublished,
@@ -192,12 +197,15 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         name = s.Name,
                         isActive = s.IsActive,
                         courseCount = subjCourses.Count,
-                        totalPrice = subjCourses.Sum(c => c.Price),
+                        totalPrice = subjCourses.Sum(c => ComputeDiscountedPrice(c.Price, c.DiscountPercent)),
+                        originalTotalPrice = subjCourses.Sum(c => c.Price),
                         courses = subjCourses.Select(c => new
                         {
                             id = c.Id,
                             title = c.Title,
                             price = c.Price,
+                            discountPercent = c.DiscountPercent,
+                            discountedPrice = ComputeDiscountedPrice(c.Price, c.DiscountPercent),
                             level = c.Level,
                             isPublished = c.IsPublished
                         }).ToList()
@@ -260,6 +268,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     ThumbnailUrl = thumbnailUrl,
                     Level = level,
                     Price = targetDto.Price,
+                    DiscountPercent = targetDto.DiscountPercent,
                     IsPublished = targetDto.IsPublished ?? true,
                     CreatedAt = now,
                     UpdatedAt = now
@@ -328,6 +337,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         thumbnailUrl = c.ThumbnailUrl,
                         level = c.Level ?? "beginner",
                         price = c.Price,
+                        discountPercent = c.DiscountPercent,
                         isPublished = c.IsPublished,
                         createdAt = c.CreatedAt,
                         updatedAt = c.UpdatedAt
@@ -440,6 +450,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         course.thumbnailUrl,
                         course.level,
                         course.price,
+                        course.discountPercent,
+                        discountedPrice = ComputeDiscountedPrice(course.price, course.discountPercent),
                         course.isPublished,
                         course.createdAt,
                         course.updatedAt,
@@ -518,6 +530,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 }
                 course.Level = level;
                 course.Price = dto.Price;
+                course.DiscountPercent = dto.DiscountPercent;
                 if (dto.IsPublished.HasValue)
                 {
                     course.IsPublished = dto.IsPublished.Value;
@@ -666,12 +679,22 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 return $"Học phí phải nằm trong khoảng 0 - {MaxPrice:N0} ₫.";
             }
 
+            if (dto.DiscountPercent < 0 || dto.DiscountPercent > 100)
+            {
+                return "Khuyến mãi (%) phải nằm trong khoảng từ 0 đến 100.";
+            }
+
             if (description != null && description.Length > MaxDescriptionLength)
             {
                 return $"Mô tả và mục tiêu môn học không được vượt quá {MaxDescriptionLength} ký tự.";
             }
 
             return null;
+        }
+
+        private static decimal ComputeDiscountedPrice(decimal price, short discountPercent)
+        {
+            return Math.Round(price * (100m - discountPercent) / 100m, 0, MidpointRounding.AwayFromZero);
         }
 
         private string ResolveSupabaseBaseUrl()
@@ -1027,6 +1050,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             public string? Title { get; set; }
             public string? Level { get; set; }
             public decimal Price { get; set; }
+            public short DiscountPercent { get; set; } = 0;
             public int? LessonCount { get; set; }
             public string? Description { get; set; }
             public string? ThumbnailUrl { get; set; }

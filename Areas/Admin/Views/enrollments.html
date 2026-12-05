@@ -199,6 +199,10 @@
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span>
             <span>Phòng học</span>
           </a>
+          <a href="/Admin/vouchers.html" class="nav-item">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span>
+            <span>Khuyến mãi</span>
+          </a>
           </div>
         </div>
         <div class="nav-group is-open" data-nav-group="people">
@@ -386,7 +390,7 @@
                 <div id="inv-student-meta" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Chưa chọn học viên</div>
               </div>
 
-              <div class="grid grid-cols-2 gap-4" style="margin-bottom: 0.875rem;">
+              <div class="grid grid-cols-2 gap-4" style="margin-bottom: 0.75rem;">
                 <div class="form-group" style="margin-bottom: 0;">
                   <label class="form-label" for="inv-payment-method">Phương thức thanh toán</label>
                   <select id="inv-payment-method" class="form-control">
@@ -399,6 +403,28 @@
                   <input type="text" id="inv-note" class="form-control" maxlength="300" placeholder="VD: Thu học phí đợt 1...">
                 </div>
               </div>
+
+              <!-- Khối Khuyến mãi & Voucher -->
+              <div id="inv-voucher-draft-box" style="margin-bottom: 0.875rem; padding: 0.7rem 0.85rem; border-radius: 9px; background: #F8FAFC; border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+                  <label class="form-label" for="inv-voucher-select" style="margin: 0; font-size: 0.8rem; font-weight: 700;">Mã giảm giá / Voucher áp dụng</label>
+                  <a href="/Admin/vouchers.html" style="font-size: 0.74rem; color: var(--primary-600); text-decoration: none; font-weight: 600;">Quản lý Voucher →</a>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <select id="inv-voucher-select" class="form-control" style="font-size: 0.8125rem;">
+                      <option value="">-- Chọn học viên để tải voucher --</option>
+                    </select>
+                  </div>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="text" id="inv-voucher-code" class="form-control" maxlength="50" placeholder="Hoặc nhập mã trực tiếp..." style="text-transform: uppercase; font-weight: 600; font-size: 0.8125rem;">
+                    <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-inv-voucher" style="display: none; flex-shrink: 0;">Bỏ mã</button>
+                  </div>
+                </div>
+                <div id="inv-voucher-hint" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 5px;">Chọn học viên để tự động nạp ví voucher và các mã công khai khả dụng.</div>
+              </div>
+
+              <div id="inv-voucher-readonly-box" style="display: none; margin-bottom: 0.875rem; padding: 0.65rem 0.85rem; border-radius: 9px; background: #EFF6FF; border: 1px solid #BFDBFE; font-size: 0.8rem; color: #1E3A8A;"></div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
                 <button type="button" class="btn btn-secondary" id="btn-reset-new-invoice">+ Hóa đơn mới</button>
@@ -541,16 +567,33 @@
               </table>
             </div>
 
-            <!-- Chân cột Sub: Tổng số lớp, Tổng số lượng, TỔNG TIỀN HÓA ĐƠN -->
-            <div class="sub-summary-footer">
-              <div style="display: inline-flex; gap: 1rem; align-items: center; flex-wrap: wrap; font-size: 0.84rem; color: var(--text-secondary);">
-                <span>Tổng số lớp: <strong id="sub-summary-count" style="color: var(--text-primary);">0</strong></span>
-                <span>•</span>
-                <span>Tổng số lượng: <strong id="sub-summary-qty" style="color: var(--text-primary);">0</strong></span>
+            <!-- Chân cột Sub: 4 dòng tóm tắt Tạm tính - Giảm khóa học - Giảm voucher - Tổng thanh toán thực thu -->
+            <div class="sub-summary-footer" style="flex-direction: column; align-items: stretch; gap: 0.55rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8125rem; color: var(--text-secondary); padding-bottom: 0.45rem; border-bottom: 1px dashed var(--border-color);">
+                <div style="display: inline-flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                  <span>Tổng số lớp: <strong id="sub-summary-count" style="color: var(--text-primary);">0</strong></span>
+                  <span>•</span>
+                  <span>Tổng số lượng: <strong id="sub-summary-qty" style="color: var(--text-primary);">0</strong></span>
+                </div>
+                <span id="sub-summary-voucher-badge" class="badge badge-primary" style="display: none;"></span>
               </div>
-              <div style="display: inline-flex; align-items: baseline; gap: 8px;">
-                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.03em;">TỔNG TIỀN HÓA ĐƠN:</span>
-                <strong id="sub-summary-total" style="font-size: 1.25rem; font-weight: 800; color: var(--primary-700, #1D4ED8);">0 ₫</strong>
+              <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="color: var(--text-secondary);">Tạm tính (giá gốc):</span>
+                  <strong id="sub-summary-original" style="color: var(--text-primary);">0 ₫</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="color: var(--text-secondary);">Giảm theo khóa học:</span>
+                  <strong id="sub-summary-course-discount" style="color: #059669;">0 ₫</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="color: var(--text-secondary);">Giảm voucher:</span>
+                  <strong id="sub-summary-voucher-discount" style="color: #DC2626;">0 ₫</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 0.5rem; margin-top: 2px; border-top: 1px solid var(--border-color);">
+                  <span style="font-size: 0.84rem; font-weight: 800; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.02em;">Tổng thanh toán thực thu:</span>
+                  <strong id="sub-summary-total" style="font-size: 1.25rem; font-weight: 800; color: var(--primary-700, #1D4ED8);">0 ₫</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -810,10 +853,220 @@
       let pickedLookupClass = null;
       let studentLookupCache = [];
       let classLookupCache = [];
+      let studentVouchersCache = [];
       let loadInvoicesController = null;
       let lookupStudentController = null;
       let lookupClassController = null;
+      let lookupStudentVouchersController = null;
       let isExportingCsv = false;
+
+      function computeCourseDiscountPair(originalAmount, discountPercent) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(discountPercent) || 0)));
+        const courseDiscount = pct === 0 ? 0 : Math.round(originalAmount * pct / 100);
+        const afterCourse = Math.max(0, originalAmount - courseDiscount);
+        return { courseDiscount, afterCourse };
+      }
+
+      function computeVoucherDiscountValue(subtotalAfterCourse, voucher) {
+        if (!voucher || subtotalAfterCourse <= 0) return 0;
+        const minOrder = Number(voucher.minOrderAmount || 0);
+        if (subtotalAfterCourse < minOrder) return 0;
+
+        let disc = 0;
+        if (String(voucher.discountType || '').toLowerCase() === 'percentage') {
+          disc = Math.round(subtotalAfterCourse * (Number(voucher.discountValue) || 0) / 100);
+          const maxCap = Number(voucher.maxDiscountAmount || 0);
+          if (voucher.maxDiscountAmount != null && maxCap > 0) {
+            disc = Math.min(disc, maxCap);
+          }
+        } else {
+          disc = Number(voucher.discountValue) || 0;
+        }
+        return Math.max(0, Math.min(subtotalAfterCourse, disc));
+      }
+
+      function resolveSelectedDraftVoucher() {
+        const selVal = document.getElementById('inv-voucher-select')?.value || '';
+        const typedCode = (document.getElementById('inv-voucher-code')?.value || '').trim().toUpperCase();
+
+        if (selVal.startsWith('uv:')) {
+          const uvId = Number(selVal.slice(3));
+          const found = studentVouchersCache.find(v => Number(v.userVoucherId) === uvId);
+          if (found) return { voucher: found, userVoucherId: uvId, code: found.code };
+        } else if (selVal.startsWith('vid:')) {
+          const vId = Number(selVal.slice(4));
+          const found = studentVouchersCache.find(v => Number(v.voucherId) === vId && !v.userVoucherId);
+          if (found) return { voucher: found, userVoucherId: null, code: found.code };
+        }
+
+        if (typedCode) {
+          const byCode = studentVouchersCache.find(v => String(v.code || '').toUpperCase() === typedCode);
+          if (byCode) {
+            return { voucher: byCode, userVoucherId: byCode.userVoucherId || null, code: byCode.code };
+          }
+          return { voucher: null, userVoucherId: null, code: typedCode };
+        }
+
+        return { voucher: null, userVoucherId: null, code: '' };
+      }
+
+      function calculateDraftBreakdown() {
+        const lines = draftSubItems.map(item => {
+          const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+          const unitPrice = Number(item.unitPrice) || 0;
+          const originalLine = unitPrice * qty;
+          const pct = Math.max(0, Math.min(100, Number(item.courseDiscountPercent) || 0));
+          const { courseDiscount, afterCourse } = computeCourseDiscountPair(originalLine, pct);
+          return { originalLine, courseDiscount, afterCourse, voucherDiscount: 0, finalLine: afterCourse };
+        });
+
+        const originalTotal = lines.reduce((s, x) => s + x.originalLine, 0);
+        const courseDiscountTotal = lines.reduce((s, x) => s + x.courseDiscount, 0);
+        const totalAfterCourse = lines.reduce((s, x) => s + x.afterCourse, 0);
+
+        const picked = resolveSelectedDraftVoucher();
+        let voucherDiscountTotal = 0;
+        let voucherHintText = '';
+        let voucherHintTone = 'muted';
+
+        if (picked.voucher) {
+          const minOrder = Number(picked.voucher.minOrderAmount || 0);
+          if (totalAfterCourse <= 0 && draftSubItems.length > 0) {
+            voucherHintText = 'Tổng học phí sau khuyến mãi môn học bằng 0 ₫ nên chưa tính giảm voucher.';
+          } else if (draftSubItems.length > 0 && totalAfterCourse < minOrder) {
+            voucherHintText = `Mã ${picked.voucher.code} yêu cầu đơn tối thiểu ${formatCurrency(minOrder)} (hiện tại sau giảm môn học: ${formatCurrency(totalAfterCourse)}).`;
+            voucherHintTone = 'warning';
+          } else {
+            voucherDiscountTotal = computeVoucherDiscountValue(totalAfterCourse, picked.voucher);
+            const isPct = String(picked.voucher.discountType || '').toLowerCase() === 'percentage';
+            const descPart = isPct
+              ? `-${picked.voucher.discountValue}%` + (picked.voucher.maxDiscountAmount ? ` (tối đa ${formatCurrency(picked.voucher.maxDiscountAmount)})` : '')
+              : `-${formatCurrency(picked.voucher.discountValue)}`;
+            voucherHintText = draftSubItems.length > 0
+              ? `Đang áp mã ${picked.voucher.code} (${descPart}) → Giảm trực tiếp ${formatCurrency(voucherDiscountTotal)}.`
+              : `Đã chọn mã ${picked.voucher.code} (${descPart}). Hãy thêm lớp học để tính mức giảm.`;
+            voucherHintTone = 'success';
+          }
+        } else if (picked.code) {
+          voucherHintText = `Sẽ kiểm tra và áp dụng mã "${picked.code}" trên máy chủ khi lưu hóa đơn.`;
+          voucherHintTone = 'info';
+        }
+
+        if (voucherDiscountTotal > 0 && totalAfterCourse > 0) {
+          const posIndices = [];
+          lines.forEach((ln, idx) => {
+            if (ln.afterCourse > 0) posIndices.push(idx);
+          });
+          let remaining = voucherDiscountTotal;
+          posIndices.forEach((lineIdx, pIdx) => {
+            const ac = lines[lineIdx].afterCourse;
+            let share;
+            if (pIdx === posIndices.length - 1) {
+              share = Math.max(0, Math.min(remaining, ac));
+            } else {
+              share = Math.round(voucherDiscountTotal * (ac / totalAfterCourse));
+              share = Math.max(0, Math.min(Math.min(remaining, ac), share));
+              remaining -= share;
+            }
+            lines[lineIdx].voucherDiscount = share;
+            lines[lineIdx].finalLine = Math.max(0, ac - share);
+          });
+        }
+
+        const totalAmount = lines.reduce((s, x) => s + x.finalLine, 0);
+        return {
+          lines,
+          originalTotal,
+          courseDiscountTotal,
+          voucherDiscountTotal,
+          totalAmount,
+          picked,
+          voucherHintText,
+          voucherHintTone
+        };
+      }
+
+      function populateStudentVoucherDropdown() {
+        const sel = document.getElementById('inv-voucher-select');
+        const codeInput = document.getElementById('inv-voucher-code');
+        const clearBtn = document.getElementById('btn-clear-inv-voucher');
+        const hintEl = document.getElementById('inv-voucher-hint');
+        const studentId = Number(document.getElementById('inv-student-id')?.value || 0);
+        if (!sel) return;
+
+        if (studentId <= 0) {
+          sel.innerHTML = '<option value="">-- Chọn học viên để tải voucher --</option>';
+          if (codeInput) codeInput.value = '';
+          if (clearBtn) clearBtn.style.display = 'none';
+          if (hintEl) {
+            hintEl.style.color = 'var(--text-muted)';
+            hintEl.textContent = 'Chọn học viên để tự động nạp ví voucher và các mã công khai khả dụng.';
+          }
+          return;
+        }
+
+        if (studentVouchersCache.length === 0) {
+          sel.innerHTML = '<option value="">-- Không có voucher khả dụng trong ví / công khai --</option>';
+          if (hintEl && !(codeInput && codeInput.value.trim())) {
+            hintEl.style.color = 'var(--text-muted)';
+            hintEl.textContent = 'Học viên hiện chưa có voucher khả dụng (vẫn có thể nhập mã trực tiếp nếu có).';
+          }
+          return;
+        }
+
+        const optionsHtml = studentVouchersCache.map(v => {
+          const valKey = v.userVoucherId ? `uv:${v.userVoucherId}` : `vid:${v.voucherId}`;
+          const isPct = String(v.discountType || '').toLowerCase() === 'percentage';
+          const discLabel = isPct
+            ? `-${v.discountValue}%` + (v.maxDiscountAmount ? ` tối đa ${formatCurrency(v.maxDiscountAmount)}` : '')
+            : `-${formatCurrency(v.discountValue)}`;
+          const srcLabel = v.isInWallet ? 'Ví HV' : 'Công khai';
+          const minLabel = Number(v.minOrderAmount) > 0 ? ` • ĐH ≥ ${formatCurrency(v.minOrderAmount)}` : '';
+          return `<option value="${escapeHtml(valKey)}">[${escapeHtml(v.code)}] ${escapeHtml(discLabel)} (${srcLabel}${escapeHtml(minLabel)}) — ${escapeHtml(v.title)}</option>`;
+        }).join('');
+
+        sel.innerHTML = `<option value="">-- Chọn nhanh voucher (${studentVouchersCache.length} mã khả dụng) --</option>` + optionsHtml;
+        if (hintEl && !(codeInput && codeInput.value.trim())) {
+          hintEl.style.color = 'var(--primary-700, #1D4ED8)';
+          hintEl.textContent = `Tìm thấy ${studentVouchersCache.length} voucher khả dụng cho học viên này.`;
+        }
+      }
+
+      async function loadStudentVouchersForDraft(studentId) {
+        if (lookupStudentVouchersController) lookupStudentVouchersController.abort();
+        studentVouchersCache = [];
+
+        const sel = document.getElementById('inv-voucher-select');
+        const codeInput = document.getElementById('inv-voucher-code');
+        const clearBtn = document.getElementById('btn-clear-inv-voucher');
+        if (codeInput) codeInput.value = '';
+        if (clearBtn) clearBtn.style.display = 'none';
+
+        if (!studentId || studentId <= 0) {
+          populateStudentVoucherDropdown();
+          renderSubItemsTable();
+          return;
+        }
+
+        if (sel) sel.innerHTML = '<option value="">Đang tải ví voucher của học viên...</option>';
+        const controller = new AbortController();
+        lookupStudentVouchersController = controller;
+
+        try {
+          const data = await fetchJson(`/Admin/api/Enrollments/LookupStudentVouchers?studentId=${encodeURIComponent(studentId)}`, {
+            signal: controller.signal
+          });
+          studentVouchersCache = Array.isArray(data.items) ? data.items : [];
+          populateStudentVoucherDropdown();
+          renderSubItemsTable();
+        } catch (err) {
+          if (isAbortError(err)) return;
+          studentVouchersCache = [];
+          populateStudentVoucherDropdown();
+        } finally {
+          if (lookupStudentVouchersController === controller) lookupStudentVouchersController = null;
+        }
+      }
 
       function updateKpiDisplay(stats) {
         if (!stats) return;
@@ -837,6 +1090,9 @@
           ? invoicesCache.find(x => x.invoiceKey === selectedInvoiceKey)
           : null;
 
+        const draftVoucherBox = document.getElementById('inv-voucher-draft-box');
+        const readonlyVoucherBox = document.getElementById('inv-voucher-readonly-box');
+
         if (!selectedInv) {
           selectedInvoiceKey = '';
           activeKeyEl.value = '';
@@ -847,6 +1103,8 @@
           saveBtn.disabled = false;
           cancelBtn.style.display = 'none';
           if (exportPdfBtn) exportPdfBtn.style.display = 'none';
+          if (draftVoucherBox) draftVoucherBox.style.display = '';
+          if (readonlyVoucherBox) readonlyVoucherBox.style.display = 'none';
         } else {
           activeKeyEl.value = selectedInv.invoiceKey;
           modeBadge.className = selectedInv.status === 'refunded'
@@ -859,6 +1117,22 @@
           saveBtn.style.display = 'none';
           cancelBtn.style.display = selectedInv.status !== 'refunded' ? 'inline-flex' : 'none';
           if (exportPdfBtn) exportPdfBtn.style.display = 'inline-flex';
+          if (draftVoucherBox) draftVoucherBox.style.display = 'none';
+          if (readonlyVoucherBox) {
+            readonlyVoucherBox.style.display = 'block';
+            const cDisc = Number(selectedInv.courseDiscountTotal || 0);
+            const vDisc = Number(selectedInv.voucherDiscountTotal || 0);
+            const vCode = selectedInv.appliedVoucherCode || '';
+            if (vCode || cDisc > 0 || vDisc > 0) {
+              const parts = [];
+              if (vCode) parts.push(`Mã voucher đã áp: <strong>${escapeHtml(vCode)}</strong>`);
+              if (cDisc > 0) parts.push(`Giảm khóa học: <strong>-${formatCurrency(cDisc)}</strong>`);
+              if (vDisc > 0) parts.push(`Giảm voucher: <strong>-${formatCurrency(vDisc)}</strong>`);
+              readonlyVoucherBox.innerHTML = parts.join(' &bull; ');
+            } else {
+              readonlyVoucherBox.innerHTML = '<span style="color: var(--text-secondary);">Hóa đơn này không áp dụng khuyến mãi môn học hoặc mã voucher.</span>';
+            }
+          }
         }
       }
 
@@ -892,9 +1166,15 @@
           document.getElementById('inv-student-meta').textContent = 'Chưa chọn học viên';
           setInvoicePaymentMethodSelect('bank_transfer', false);
           document.getElementById('inv-note').value = '';
+          studentVouchersCache = [];
+          populateStudentVoucherDropdown();
         } else {
           const curMethod = document.getElementById('inv-payment-method')?.value;
           setInvoicePaymentMethodSelect(curMethod, false);
+          const curStudentId = Number(document.getElementById('inv-student-id')?.value || 0);
+          if (curStudentId > 0) {
+            loadStudentVouchersForDraft(curStudentId);
+          }
         }
         syncMainFormModeUI();
         renderInvoicesMainTable();
@@ -932,11 +1212,16 @@
         tbody.innerHTML = invoicesCache.map(inv => {
           const isSelected = inv.invoiceKey === selectedInvoiceKey;
           const classCodes = (Array.isArray(inv.items) ? inv.items : []).map(i => i.classCode).join(', ');
+          const hasDiscounts = (Number(inv.courseDiscountTotal || 0) + Number(inv.voucherDiscountTotal || 0)) > 0;
+          const voucherPill = inv.appliedVoucherCode
+            ? `<div style="margin-top: 2px;"><span class="badge badge-primary" style="font-size: 0.65rem; padding: 1px 5px;">Mã: ${escapeHtml(inv.appliedVoucherCode)}</span></div>`
+            : '';
           return `
             <tr class="${isSelected ? 'is-selected-invoice' : ''}" data-select-invoice="${escapeHtml(inv.invoiceKey)}">
               <td style="white-space: nowrap;">
                 <strong style="color: var(--primary-700, #1D4ED8);">${escapeHtml(inv.invoiceCode)}</strong>
                 <div style="font-size: 0.72rem; color: var(--text-muted);">${formatDateTime(inv.createdAt)}</div>
+                ${voucherPill}
               </td>
               <td>
                 <div style="font-weight: 600;">${escapeHtml(inv.studentName)}</div>
@@ -946,6 +1231,7 @@
                 <span class="badge badge-primary" title="${escapeHtml(classCodes)}">${inv.itemCount} lớp (SL: ${inv.totalQuantity})</span>
               </td>
               <td class="text-right" style="white-space: nowrap;">
+                ${hasDiscounts ? `<div style="font-size: 0.7rem; color: var(--text-muted); text-decoration: line-through;">${formatCurrency(inv.originalTotal)}</div>` : ''}
                 <strong>${formatCurrency(inv.totalAmount)}</strong>
               </td>
               <td style="white-space: nowrap;">${renderInvoiceStatusBadge(inv.status)}</td>
@@ -960,7 +1246,12 @@
         const titleEl = document.getElementById('sub-panel-title');
         const sumCountEl = document.getElementById('sub-summary-count');
         const sumQtyEl = document.getElementById('sub-summary-qty');
+        const sumOriginalEl = document.getElementById('sub-summary-original');
+        const sumCourseDiscEl = document.getElementById('sub-summary-course-discount');
+        const sumVoucherDiscEl = document.getElementById('sub-summary-voucher-discount');
+        const sumVoucherBadgeEl = document.getElementById('sub-summary-voucher-badge');
         const sumTotalEl = document.getElementById('sub-summary-total');
+        const hintEl = document.getElementById('inv-voucher-hint');
 
         const selectedInv = selectedInvoiceKey
           ? invoicesCache.find(x => x.invoiceKey === selectedInvoiceKey)
@@ -981,17 +1272,58 @@
           badgeEl.textContent = `${items.length} dòng lớp`;
         }
 
-        const activeItems = isDraftMode
+        let originalTotal = 0;
+        let courseDiscountTotal = 0;
+        let voucherDiscountTotal = 0;
+        let totalAmt = 0;
+        let appliedCodeLabel = '';
+        let draftCalc = null;
+
+        if (isDraftMode) {
+          draftCalc = calculateDraftBreakdown();
+          originalTotal = draftCalc.originalTotal;
+          courseDiscountTotal = draftCalc.courseDiscountTotal;
+          voucherDiscountTotal = draftCalc.voucherDiscountTotal;
+          totalAmt = draftCalc.totalAmount;
+          appliedCodeLabel = draftCalc.picked.code || '';
+
+          if (hintEl && draftCalc.voucherHintText) {
+            hintEl.textContent = draftCalc.voucherHintText;
+            hintEl.style.color = draftCalc.voucherHintTone === 'warning'
+              ? '#B45309'
+              : (draftCalc.voucherHintTone === 'success' ? '#047857' : 'var(--primary-700, #1D4ED8)');
+          }
+        } else {
+          const activeItems = items.filter(i => i.enrollmentStatus !== 'cancelled' && i.paymentStatus !== 'refunded');
+          const summarySource = activeItems.length > 0 ? activeItems : items;
+          originalTotal = Number(selectedInv.originalTotal ?? summarySource.reduce((s, i) => s + (Number(i.originalAmount) || (Number(i.unitPrice) || 0) * (Number(i.quantity) || 1)), 0));
+          courseDiscountTotal = Number(selectedInv.courseDiscountTotal ?? summarySource.reduce((s, i) => s + (Number(i.courseDiscountAmount) || 0), 0));
+          voucherDiscountTotal = Number(selectedInv.voucherDiscountTotal ?? summarySource.reduce((s, i) => s + (Number(i.voucherDiscountAmount) || 0), 0));
+          totalAmt = Number(selectedInv.totalAmount ?? summarySource.reduce((s, i) => s + (Number(i.lineTotal) || 0), 0));
+          appliedCodeLabel = selectedInv.appliedVoucherCode || '';
+        }
+
+        const activeForCount = isDraftMode
           ? items
           : items.filter(i => i.enrollmentStatus !== 'cancelled' && i.paymentStatus !== 'refunded');
-        const summarySource = activeItems.length > 0 ? activeItems : items;
-
-        const totalCount = summarySource.length;
-        const totalQty = summarySource.reduce((acc, i) => acc + (Number(i.quantity) || 1), 0);
-        const totalAmt = summarySource.reduce((acc, i) => acc + (Number(i.lineTotal) || 0), 0);
+        const countSource = activeForCount.length > 0 ? activeForCount : items;
+        const totalCount = countSource.length;
+        const totalQty = countSource.reduce((acc, i) => acc + (Number(i.quantity) || 1), 0);
 
         if (sumCountEl) sumCountEl.textContent = String(totalCount);
         if (sumQtyEl) sumQtyEl.textContent = String(totalQty);
+        if (sumOriginalEl) sumOriginalEl.textContent = formatCurrency(originalTotal);
+        if (sumCourseDiscEl) sumCourseDiscEl.textContent = courseDiscountTotal > 0 ? `-${formatCurrency(courseDiscountTotal)}` : '0 ₫';
+        if (sumVoucherDiscEl) sumVoucherDiscEl.textContent = voucherDiscountTotal > 0 ? `-${formatCurrency(voucherDiscountTotal)}` : '0 ₫';
+        if (sumVoucherBadgeEl) {
+          if (appliedCodeLabel) {
+            sumVoucherBadgeEl.style.display = 'inline-flex';
+            sumVoucherBadgeEl.textContent = `Voucher: ${appliedCodeLabel}`;
+          } else {
+            sumVoucherBadgeEl.style.display = 'none';
+            sumVoucherBadgeEl.textContent = '';
+          }
+        }
         if (sumTotalEl) sumTotalEl.textContent = formatCurrency(totalAmt);
 
         if (items.length === 0) {
@@ -1015,6 +1347,11 @@
             ? `<span class="badge badge-danger">${item.quantity} (Đã hủy)</span>`
             : `<input type="number" class="form-control sub-qty-input" min="1" max="100" value="${Number(item.quantity) || 1}" data-sub-qty-row="${idx}">`;
 
+          const lineCalc = isDraftMode && draftCalc ? draftCalc.lines[idx] : null;
+          const lineOrig = lineCalc ? lineCalc.originalLine : Number(item.originalAmount || (Number(item.unitPrice) || 0) * (Number(item.quantity) || 1));
+          const lineFinal = lineCalc ? lineCalc.finalLine : Number(item.lineTotal || 0);
+          const coursePct = Number(item.courseDiscountPercent || 0);
+
           let actionsHtml = '';
           if (isDraftMode) {
             actionsHtml = `
@@ -1036,7 +1373,10 @@
             <tr style="${isCancelled ? 'opacity: 0.62; background: #FEF2F2;' : ''}">
               <td>
                 <div style="font-weight: 700; color: var(--primary-700, #1D4ED8);">${escapeHtml(item.classCode)} — ${escapeHtml(item.className)}</div>
-                <div style="font-size: 0.74rem; color: var(--text-secondary);">${escapeHtml(item.courseTitle)}</div>
+                <div style="font-size: 0.74rem; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+                  <span>${escapeHtml(item.courseTitle)}</span>
+                  ${coursePct > 0 ? `<span class="badge badge-danger" style="font-size: 0.65rem; padding: 1px 5px;">-${coursePct}%</span>` : ''}
+                </div>
               </td>
               <td style="white-space: nowrap;">
                 <div style="font-weight: 600; font-size: 0.8rem;">${Number(item.activeStudents) || 0} / ${Number(item.maxStudents) || 0}</div>
@@ -1045,7 +1385,8 @@
               <td class="text-right" style="white-space: nowrap;">${formatCurrency(item.unitPrice)}</td>
               <td style="text-align: center; white-space: nowrap;">${qtyInputHtml}</td>
               <td class="text-right" style="white-space: nowrap;">
-                <strong style="color: var(--text-primary);">${formatCurrency(item.lineTotal)}</strong>
+                ${lineOrig > lineFinal ? `<div style="font-size: 0.7rem; color: var(--text-muted); text-decoration: line-through;">${formatCurrency(lineOrig)}</div>` : ''}
+                <strong style="color: var(--text-primary);">${formatCurrency(lineFinal)}</strong>
               </td>
               <td class="text-right" style="white-space: nowrap;">${actionsHtml}</td>
             </tr>
@@ -1156,6 +1497,11 @@
             const seatBadge = c.isFull
               ? '<span class="badge badge-danger">Hết chỗ</span>'
               : `<span class="badge badge-success">Trống ${c.remainingSeats} chỗ</span>`;
+            const pct = Number(c.courseDiscountPercent || 0);
+            const discPrice = c.discountedPrice ?? Math.round((Number(c.price) || 0) * (100 - pct) / 100);
+            const priceCellHtml = pct > 0
+              ? `<div><span class="badge badge-danger" style="font-size: 0.65rem; padding: 1px 5px; margin-right: 4px;">-${pct}%</span><span style="font-size: 0.74rem; color: var(--text-muted); text-decoration: line-through;">${formatCurrency(c.price)}</span></div><strong style="color: #DC2626;">${formatCurrency(discPrice)}</strong>`
+              : `<strong>${formatCurrency(c.price)}</strong>`;
             return `
               <tr>
                 <td>
@@ -1175,7 +1521,7 @@
                   ${seatBadge}
                 </td>
                 <td class="text-right" style="white-space: nowrap;">
-                  <strong>${formatCurrency(c.price)}</strong>
+                  ${priceCellHtml}
                 </td>
                 <td class="text-right">
                   <button type="button" class="btn btn-sm ${c.isFull ? 'btn-secondary' : 'btn-primary'}" data-pick-class="${c.id}" ${c.isFull ? 'disabled title="Lớp đã đủ sĩ số tối đa"' : ''}>${c.isFull ? 'Đầy' : 'Chọn'}</button>
@@ -1274,6 +1620,56 @@
             `Mã HV: #${student.id} • Email: ${student.email} • SĐT: ${student.phoneNumber || 'Chưa cập nhật'} • Đang theo học: ${student.activeClassesCount} lớp`;
           showFormError('');
           closeModal('modal-lookup-student');
+          loadStudentVouchersForDraft(student.id);
+        });
+
+        // Tương tác chọn nhanh Voucher / nhập mã trực tiếp
+        document.getElementById('inv-voucher-select').addEventListener('change', (e) => {
+          const val = e.target.value;
+          const codeInput = document.getElementById('inv-voucher-code');
+          const clearBtn = document.getElementById('btn-clear-inv-voucher');
+          if (val.startsWith('uv:')) {
+            const uvId = Number(val.slice(3));
+            const found = studentVouchersCache.find(x => Number(x.userVoucherId) === uvId);
+            if (codeInput) codeInput.value = found ? found.code : '';
+          } else if (val.startsWith('vid:')) {
+            const vId = Number(val.slice(4));
+            const found = studentVouchersCache.find(x => Number(x.voucherId) === vId && !x.userVoucherId);
+            if (codeInput) codeInput.value = found ? found.code : '';
+          } else if (codeInput) {
+            codeInput.value = '';
+          }
+          if (clearBtn) clearBtn.style.display = (val || (codeInput && codeInput.value.trim())) ? 'inline-flex' : 'none';
+          if (!val) populateStudentVoucherDropdown();
+          renderSubItemsTable();
+        });
+
+        document.getElementById('inv-voucher-code').addEventListener('input', (e) => {
+          const cleanCode = e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+          e.target.value = cleanCode;
+          const sel = document.getElementById('inv-voucher-select');
+          const clearBtn = document.getElementById('btn-clear-inv-voucher');
+          const matched = cleanCode
+            ? studentVouchersCache.find(x => String(x.code || '').toUpperCase() === cleanCode)
+            : null;
+          if (sel) {
+            if (matched) {
+              sel.value = matched.userVoucherId ? `uv:${matched.userVoucherId}` : `vid:${matched.voucherId}`;
+            } else {
+              sel.value = '';
+            }
+          }
+          if (clearBtn) clearBtn.style.display = cleanCode ? 'inline-flex' : 'none';
+          if (!cleanCode) populateStudentVoucherDropdown();
+          renderSubItemsTable();
+        });
+
+        document.getElementById('btn-clear-inv-voucher').addEventListener('click', () => {
+          document.getElementById('inv-voucher-select').value = '';
+          document.getElementById('inv-voucher-code').value = '';
+          document.getElementById('btn-clear-inv-voucher').style.display = 'none';
+          populateStudentVoucherDropdown();
+          renderSubItemsTable();
         });
 
         // Mở Modal tìm Lớp học (nút [...])
@@ -1302,8 +1698,13 @@
           pickedLookupClass = cls;
           document.getElementById('sub-picked-class-id').value = String(cls.id);
           document.getElementById('sub-picked-class-display').value = `[${cls.classCode}] ${cls.className} — ${cls.courseTitle}`;
+          const pct = Number(cls.courseDiscountPercent || 0);
+          const discPrice = cls.discountedPrice ?? Math.round((Number(cls.price) || 0) * (100 - pct) / 100);
+          const priceMeta = pct > 0
+            ? `Đơn giá: <span style="text-decoration: line-through; color: var(--text-muted);">${formatCurrency(cls.price)}</span> <strong style="color: #DC2626;">${formatCurrency(discPrice)} (-${pct}%)</strong>`
+            : `Đơn giá: <strong style="color: var(--primary-700, #1D4ED8);">${formatCurrency(cls.price)}</strong>`;
           document.getElementById('sub-picked-class-meta').innerHTML =
-            `Đơn giá: <strong style="color: var(--primary-700, #1D4ED8);">${formatCurrency(cls.price)}</strong> • Sĩ số: <strong>${cls.activeStudents}/${cls.maxStudents}</strong> (Trống <strong>${cls.remainingSeats}</strong> chỗ) • ${escapeHtml(cls.scheduleSummary)}`;
+            `${priceMeta} • Sĩ số: <strong>${cls.activeStudents}/${cls.maxStudents}</strong> (Trống <strong>${cls.remainingSeats}</strong> chỗ) • ${escapeHtml(cls.scheduleSummary)}`;
           closeModal('modal-lookup-class');
         });
 
@@ -1335,6 +1736,7 @@
               classCode: pickedLookupClass.classCode,
               className: pickedLookupClass.className,
               courseTitle: pickedLookupClass.courseTitle,
+              courseDiscountPercent: Number(pickedLookupClass.courseDiscountPercent) || 0,
               unitPrice: Number(pickedLookupClass.price) || 0,
               quantity: qty,
               lineTotal: (Number(pickedLookupClass.price) || 0) * qty,
@@ -1451,10 +1853,13 @@
             return;
           }
 
+          const pickedVoucher = resolveSelectedDraftVoucher();
           const payload = {
             studentId,
             paymentMethod: document.getElementById('inv-payment-method').value,
             note: document.getElementById('inv-note').value.trim(),
+            userVoucherId: pickedVoucher.userVoucherId || null,
+            voucherCode: pickedVoucher.code || null,
             items: draftSubItems.map(x => ({
               classId: x.classId,
               quantity: Math.max(1, parseInt(x.quantity, 10) || 1)
@@ -1467,6 +1872,9 @@
             const res = await postJson('/Admin/api/Enrollments/Invoices/Create', payload);
             showToast(res.message || 'Đã lập hóa đơn mới thành công.');
             draftSubItems = [];
+            document.getElementById('inv-voucher-select').value = '';
+            document.getElementById('inv-voucher-code').value = '';
+            document.getElementById('btn-clear-inv-voucher').style.display = 'none';
             selectedInvoiceKey = res.invoiceKey || '';
             await loadInvoices(true);
           } catch (err) {

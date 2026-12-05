@@ -16,6 +16,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         private const int MaxEmailLength = 150;
         private const int MaxQualificationLength = 200;
         private const int MaxBioLength = 2000;
+        private const decimal MaxSalaryAmount = 9_999_999_999m;
         private const long TeacherLockOffset = 300_000_000L;
 
         private readonly ApplicationDbContext _context;
@@ -68,6 +69,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         avatarUrl = u.AvatarUrl,
                         isUserActive = u.IsActive,
                         qualification = t.Qualification,
+                        salary = t.Salary,
                         bio = t.Bio,
                         isVerified = t.IsVerified,
                         createdAt = t.CreatedAt,
@@ -210,6 +212,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         t.avatarUrl,
                         t.isUserActive,
                         t.qualification,
+                        t.salary,
                         t.bio,
                         t.isVerified,
                         t.createdAt,
@@ -273,6 +276,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             if (password.Length < 6 || password.Length > 255)
             {
                 return this.ApiBadRequest("Mật khẩu tài khoản giảng viên phải từ 6 đến 255 ký tự.");
+            }
+            if (dto.Salary < 0m || dto.Salary > MaxSalaryAmount)
+            {
+                return this.ApiBadRequest($"Mức lương giảng viên phải nằm trong khoảng từ 0 đến {MaxSalaryAmount:N0} ₫.");
             }
 
             await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
@@ -343,6 +350,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 {
                     UserId = targetUser.Id,
                     Qualification = qualification,
+                    Salary = dto.Salary,
                     Bio = bio,
                     IsVerified = dto.IsVerified ?? false,
                     CreatedAt = now,
@@ -410,6 +418,10 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             {
                 return this.ApiBadRequest($"Giới thiệu kinh nghiệm không được vượt quá {MaxBioLength} ký tự.");
             }
+            if (dto.Salary < 0m || dto.Salary > MaxSalaryAmount)
+            {
+                return this.ApiBadRequest($"Mức lương giảng viên phải nằm trong khoảng từ 0 đến {MaxSalaryAmount:N0} ₫.");
+            }
 
             await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             try
@@ -452,6 +464,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 user.UpdatedAt = now;
 
                 teacher.Qualification = qualification;
+                teacher.Salary = dto.Salary;
                 teacher.Bio = bio;
                 if (dto.IsVerified.HasValue)
                 {
@@ -622,6 +635,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             public string? Email { get; set; }
             public string? Password { get; set; }
             public string? Qualification { get; set; }
+            public decimal Salary { get; set; } = 0m;
             public string? Bio { get; set; }
             public bool? IsVerified { get; set; }
         }
@@ -630,6 +644,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         {
             public string? FullName { get; set; }
             public string? Qualification { get; set; }
+            public decimal Salary { get; set; } = 0m;
             public string? Bio { get; set; }
             public bool? IsVerified { get; set; }
         }

@@ -562,6 +562,33 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                                 InvBodyCell(table.Cell(), $"{FormatMoney(effectiveLineTotal)} ₫", AlignMode.Right, bold: true);
                             }
 
+                            if (invoice.CourseDiscountTotal > 0m || invoice.VoucherDiscountTotal > 0m)
+                            {
+                                table.Cell().ColumnSpan(5).Border(0.5f).BorderColor(borderLight).Padding(5)
+                                    .AlignRight().Text("Tạm tính (giá gốc):").FontSize(8.8f).FontColor(textSecondary);
+                                table.Cell().Border(0.5f).BorderColor(borderLight).Padding(5)
+                                    .AlignRight().Text($"{FormatMoney(invoice.OriginalTotal)} ₫").FontSize(8.8f);
+
+                                if (invoice.CourseDiscountTotal > 0m)
+                                {
+                                    table.Cell().ColumnSpan(5).Border(0.5f).BorderColor(borderLight).Padding(5)
+                                        .AlignRight().Text("Giảm theo khuyến mãi môn học:").FontSize(8.8f).FontColor(textSecondary);
+                                    table.Cell().Border(0.5f).BorderColor(borderLight).Padding(5)
+                                        .AlignRight().Text($"-{FormatMoney(invoice.CourseDiscountTotal)} ₫").FontSize(8.8f);
+                                }
+
+                                if (invoice.VoucherDiscountTotal > 0m)
+                                {
+                                    var vLabel = !string.IsNullOrWhiteSpace(invoice.AppliedVoucherCode)
+                                        ? $"Giảm voucher ({invoice.AppliedVoucherCode}):"
+                                        : "Giảm voucher:";
+                                    table.Cell().ColumnSpan(5).Border(0.5f).BorderColor(borderLight).Padding(5)
+                                        .AlignRight().Text(vLabel).FontSize(8.8f).FontColor(textSecondary);
+                                    table.Cell().Border(0.5f).BorderColor(borderLight).Padding(5)
+                                        .AlignRight().Text($"-{FormatMoney(invoice.VoucherDiscountTotal)} ₫").FontSize(8.8f);
+                                }
+                            }
+
                             table.Cell().ColumnSpan(4).Background(headerBg).Border(0.5f).BorderColor(borderLight).Padding(6)
                                 .AlignRight().Text("TỔNG CỘNG THANH TOÁN:").FontSize(9.5f).Bold().FontColor(brandDark);
                             table.Cell().Background(headerBg).Border(0.5f).BorderColor(borderLight).Padding(6)
