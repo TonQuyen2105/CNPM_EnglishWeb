@@ -23,6 +23,9 @@ namespace CNPM_EnglishLearning.Models.Entities
         [MaxLength(200)]
         public string? Qualification { get; set; }
 
+        [Column("salary")]
+        public decimal Salary { get; set; } = 0m;
+
         [Column("is_verified")]
         public bool IsVerified { get; set; } = false;
 

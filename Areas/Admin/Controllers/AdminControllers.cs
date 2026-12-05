@@ -159,6 +159,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         fullName = u.FullName,
                         email = u.Email,
                         qualification = t.Qualification ?? "Giảng viên",
+                        salary = t.Salary,
                         isVerified = t.IsVerified
                     };
 

@@ -86,6 +86,10 @@
             <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span>
             <span>Phòng học</span>
           </a>
+          <a href="/Admin/vouchers.html" class="nav-item">
+            <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span>
+            <span>Khuyến mãi</span>
+          </a>
           </div>
         </div>
         <div class="nav-group is-open" data-nav-group="people">
@@ -291,12 +295,18 @@
             <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Kinh nghiệm &amp; Giới thiệu chuyên môn</label>
             <textarea id="tc-bio" class="form-control" rows="3" maxlength="2000" placeholder="Tóm tắt số năm kinh nghiệm, các thế mạnh giảng dạy..."></textarea>
           </div>
-          <div class="form-group" style="margin-bottom: 0.5rem;">
-            <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Trạng thái kiểm duyệt hồ sơ</label>
-            <select id="tc-verified" class="form-control">
-              <option value="false">Chờ duyệt hồ sơ</option>
-              <option value="true">Đã xác minh</option>
-            </select>
+          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 0.5rem;">
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Mức lương (VNĐ)</label>
+              <input type="number" id="tc-salary" class="form-control" min="0" max="9999999999" step="100000" value="0" placeholder="Ví dụ: 15000000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Trạng thái kiểm duyệt hồ sơ</label>
+              <select id="tc-verified" class="form-control">
+                <option value="false">Chờ duyệt hồ sơ</option>
+                <option value="true">Đã xác minh</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -326,6 +336,7 @@
               <div>
                 <div style="font-weight: 700; font-size: 1rem;" id="td-display-name">--</div>
                 <div style="font-size: 0.8125rem; color: var(--text-muted);" id="td-display-email">--</div>
+                <div style="font-size: 0.78rem; color: var(--primary-700, #1D4ED8); font-weight: 600; margin-top: 2px;" id="td-display-salary">Mức lương: Chưa thiết lập</div>
               </div>
             </div>
             <div id="td-status-badge" style="display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end;"></div>
@@ -347,12 +358,18 @@
             <textarea id="td-bio" class="form-control" rows="3" maxlength="2000"></textarea>
           </div>
 
-          <div class="form-group" style="margin-bottom: 1rem;">
-            <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Trạng thái xác minh</label>
-            <select id="td-verified" class="form-control">
-              <option value="true">Đã xác minh</option>
-              <option value="false">Chờ duyệt hồ sơ</option>
-            </select>
+          <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Mức lương (VNĐ)</label>
+              <input type="number" id="td-salary" class="form-control" min="0" max="9999999999" step="100000" value="0" placeholder="Ví dụ: 15000000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Trạng thái xác minh</label>
+              <select id="td-verified" class="form-control">
+                <option value="true">Đã xác minh</option>
+                <option value="false">Chờ duyệt hồ sơ</option>
+              </select>
+            </div>
           </div>
 
           <div>
@@ -418,6 +435,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: payload === undefined ? undefined : JSON.stringify(payload)
         });
+      }
+
+      function formatCurrency(val) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(Number(val) || 0)) + ' ₫';
       }
 
       function showToast(message, type = 'success', duration) {
@@ -584,6 +605,10 @@
                 <p style="font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">${bioText}</p>
               </div>
               <div style="border-top: 1px dashed var(--border-color); padding-top: 0.75rem; margin-top: 1rem;">
+                <div style="font-size: 0.8125rem; margin-bottom: 0.35rem; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="color: var(--text-muted);">Mức lương:</span>
+                  <strong style="color: ${Number(t.salary) > 0 ? '#047857' : 'var(--text-muted)'};">${Number(t.salary) > 0 ? formatCurrency(t.salary) : 'Chưa thiết lập'}</strong>
+                </div>
                 <div style="font-size: 0.8125rem; margin-bottom: 0.625rem;">
                   Lớp: <strong>${t.classCount ?? 0}</strong>${hasActiveClasses ? ` (<span style="color: var(--primary-600);">${activeClasses.length} đang mở</span>)` : ''} &bull; Lịch dạy: <strong>${t.scheduleCount ?? 0} buổi/tuần</strong>
                 </div>
@@ -611,6 +636,8 @@
         document.getElementById('td-avatar').textContent = getInitials(t.fullName);
         document.getElementById('td-display-name').textContent = t.fullName;
         document.getElementById('td-display-email').textContent = t.email;
+        document.getElementById('td-display-salary').textContent =
+          `Mức lương: ${Number(t.salary) > 0 ? formatCurrency(t.salary) : 'Chưa thiết lập'}`;
 
         const badges = [
           t.isVerified
@@ -624,6 +651,7 @@
 
         document.getElementById('td-fullname').value = t.fullName || '';
         document.getElementById('td-qualification').value = t.qualification || '';
+        document.getElementById('td-salary').value = Number(t.salary) > 0 ? String(Math.round(Number(t.salary))) : '0';
         document.getElementById('td-bio').value = t.bio || '';
 
         const verifiedSelect = document.getElementById('td-verified');
@@ -795,6 +823,7 @@
           showBoxError('teacher-create-error', '');
           document.getElementById('create-teacher-form').reset();
           document.getElementById('tc-password').value = '';
+          document.getElementById('tc-salary').value = '0';
           document.getElementById('tc-verified').value = 'false';
         });
 
@@ -818,11 +847,17 @@
         document.getElementById('create-teacher-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           showBoxError('teacher-create-error', '');
+          const salaryVal = Number(document.getElementById('tc-salary').value || 0);
+          if (isNaN(salaryVal) || salaryVal < 0 || salaryVal > 9999999999) {
+            showBoxError('teacher-create-error', 'Mức lương giảng viên phải từ 0 đến 9.999.999.999 ₫.');
+            return;
+          }
           const payload = {
             fullName: document.getElementById('tc-fullname').value.trim(),
             email: document.getElementById('tc-email').value.trim(),
             password: document.getElementById('tc-password').value,
             qualification: document.getElementById('tc-qualification').value.trim(),
+            salary: salaryVal,
             bio: document.getElementById('tc-bio').value.trim(),
             isVerified: document.getElementById('tc-verified').value === 'true'
           };
@@ -848,9 +883,15 @@
           e.preventDefault();
           showBoxError('teacher-detail-error', '');
           const id = document.getElementById('td-id').value;
+          const salaryVal = Number(document.getElementById('td-salary').value || 0);
+          if (isNaN(salaryVal) || salaryVal < 0 || salaryVal > 9999999999) {
+            showBoxError('teacher-detail-error', 'Mức lương giảng viên phải từ 0 đến 9.999.999.999 ₫.');
+            return;
+          }
           const payload = {
             fullName: document.getElementById('td-fullname').value.trim(),
             qualification: document.getElementById('td-qualification').value.trim(),
+            salary: salaryVal,
             bio: document.getElementById('td-bio').value.trim(),
             isVerified: document.getElementById('td-verified').value === 'true'
           };
