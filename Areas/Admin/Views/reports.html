@@ -3308,7 +3308,12 @@
       }
 
       function renderExpenseRowsHtml(items) {
-        return items.map(item => `
+        return items.map(item => {
+          const isAuto = Boolean(item.isAutoSalary) || Number(item.id) < 0;
+          const actionHtml = isAuto
+            ? '<span class="badge badge-neutral" title="Lương giảng viên tự động tổng hợp từ hồ sơ GV — chỉnh tại trang Quản lý Giảng viên">Tự động</span>'
+            : `<button type="button" class="btn btn-sm btn-danger-soft" data-delete-expense="${item.id}" data-expense-code="${escapeHtml(item.expenseCode)}">Xóa</button>`;
+          return `
           <tr>
             <td style="white-space: nowrap;"><span class="badge badge-neutral">${escapeHtml(item.expenseCode)}</span></td>
             <td style="white-space: nowrap; font-size: 0.8rem;">${escapeHtml(formatDateVi(item.expenseDate))}</td>
@@ -3319,10 +3324,11 @@
             </td>
             <td class="text-right" style="font-weight: 700; color: #B45309; white-space: nowrap;">${formatCurrency(item.amount)}</td>
             <td class="text-right">
-              <button type="button" class="btn btn-sm btn-danger-soft" data-delete-expense="${item.id}" data-expense-code="${escapeHtml(item.expenseCode)}">Xóa</button>
+              ${actionHtml}
             </td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
       }
 
       function renderCashflowExpensesTable() {
@@ -3420,6 +3426,7 @@
       async function handleDeleteExpenseClick(delBtn) {
         if (!delBtn) return;
         const id = delBtn.getAttribute('data-delete-expense');
+        if (!id || Number(id) <= 0) return;
         const code = delBtn.getAttribute('data-expense-code') || `#${id}`;
         if (!confirm(`Xác nhận xóa phiếu chi ${code}? Số liệu Tổng chi ở phần Tổng thu & Tổng chi sẽ được cập nhật ngay.`)) {
           return;

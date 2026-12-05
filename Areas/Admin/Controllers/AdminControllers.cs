@@ -116,7 +116,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         {
             try
             {
-                var allExpenses = await EnsureAndLoadExpensesAsync(cancellationToken);
+                var allExpenses = await LoadAllExpensesWithTeacherSalariesAsync(cancellationToken);
                 var filtered = (year.HasValue && year.Value > 0
                         ? allExpenses.Where(e => ParseExpenseDate(e.ExpenseDate).Year == year.Value)
                         : allExpenses)
@@ -807,7 +807,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                 ]).ToList();
 
                 // Sheet 5: Chi tiết Khoản chi
-                var allExpenses = await EnsureAndLoadExpensesAsync(cancellationToken);
+                var allExpenses = await LoadAllExpensesWithTeacherSalariesAsync(cancellationToken);
                 var exportExpenses = (report.SelectedYear > 0
                         ? allExpenses.Where(e => ParseExpenseDate(e.ExpenseDate).Year == report.SelectedYear)
                         : allExpenses)
@@ -983,7 +983,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     revenue);
             }).ToList();
 
-            var allExpenses = await EnsureAndLoadExpensesAsync(cancellationToken);
+            var allExpenses = await LoadAllExpensesWithTeacherSalariesAsync(cancellationToken);
 
             // Cố định tối thiểu 3 năm [2024, 2025, 2026] cộng các năm có phát sinh thu/chi
             var baseYears = new[] { 2024, 2025, 2026, currentVnYear };
@@ -1872,6 +1872,85 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             }
         }
 
+        private async Task<List<ExpenseRecord>> LoadAllExpensesWithTeacherSalariesAsync(CancellationToken cancellationToken)
+        {
+            var manualExpenses = await EnsureAndLoadExpensesAsync(cancellationToken);
+
+            var activeTeachers = await (
+                from t in _context.Teachers.AsNoTracking()
+                join u in _context.Users.AsNoTracking() on t.UserId equals u.Id
+                where u.IsActive && t.Salary > 0
+                select new { t.Id, u.FullName, t.Salary, t.CreatedAt }
+            ).ToListAsync(cancellationToken);
+
+            if (activeTeachers.Count == 0)
+            {
+                return manualExpenses;
+            }
+
+            var manualSalaryKeys = new HashSet<(int TeacherId, int Year, int Month)>();
+            foreach (var exp in manualExpenses)
+            {
+                if (string.Equals(exp.Category, "teacher_salary", StringComparison.OrdinalIgnoreCase)
+                    && exp.TeacherId is int manualTeacherId)
+                {
+                    var parsedDate = ParseExpenseDate(exp.ExpenseDate);
+                    manualSalaryKeys.Add((manualTeacherId, parsedDate.Year, parsedDate.Month));
+                }
+            }
+
+            var merged = new List<ExpenseRecord>(manualExpenses);
+            var todayVn = AdminCoreHelpers.GetTodayVnDate();
+
+            foreach (var teacher in activeTeachers)
+            {
+                var startVn = ToVnTime(teacher.CreatedAt);
+                if (startVn.Year < 2024)
+                {
+                    startVn = new DateTime(2024, 1, 1);
+                }
+
+                var teacherName = string.IsNullOrWhiteSpace(teacher.FullName)
+                    ? $"GV #{teacher.Id}"
+                    : teacher.FullName.Trim();
+
+                var curYear = startVn.Year;
+                var curMonth = startVn.Month;
+
+                while (curYear < todayVn.Year || (curYear == todayVn.Year && curMonth <= todayVn.Month))
+                {
+                    if (!manualSalaryKeys.Contains((teacher.Id, curYear, curMonth)))
+                    {
+                        var expenseDate = (curYear == todayVn.Year && curMonth == todayVn.Month)
+                            ? todayVn
+                            : new DateTime(curYear, curMonth, DateTime.DaysInMonth(curYear, curMonth));
+
+                        merged.Add(new ExpenseRecord
+                        {
+                            Id = -(teacher.Id * 10000 + curYear * 100 + curMonth),
+                            ExpenseCode = $"LUONG-{curYear}{curMonth:D2}-GV{teacher.Id}",
+                            Category = "teacher_salary",
+                            TeacherId = teacher.Id,
+                            TeacherName = teacherName,
+                            Title = $"Lương giảng viên tháng {curMonth:D2}/{curYear} - {teacherName}",
+                            Amount = teacher.Salary,
+                            ExpenseDate = expenseDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                            Note = "Tự động tổng hợp từ mức lương giảng viên"
+                        });
+                    }
+
+                    curMonth++;
+                    if (curMonth > 12)
+                    {
+                        curMonth = 1;
+                        curYear++;
+                    }
+                }
+            }
+
+            return merged;
+        }
+
         private async Task<List<ExpenseRecord>> ReadExpensesUnsafeAsync(CancellationToken cancellationToken)
         {
             var filePath = GetExpensesFilePath();
@@ -2020,7 +2099,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             e.Title,
             e.Amount,
             e.ExpenseDate,
-            e.Note);
+            e.Note,
+            e.Id < 0);
 
         private static string ExtractInvoiceOrTxCode(PaymentMiniRow? pay, int enrollmentId)
         {
@@ -2161,7 +2241,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             string title,
             decimal amount,
             string expenseDate,
-            string? note);
+            string? note,
+            bool isAutoSalary);
 
         private sealed record PaymentMiniRow(
             int Id,
