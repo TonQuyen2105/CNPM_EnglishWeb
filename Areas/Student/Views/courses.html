@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,82 +8,138 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Khám phá khóa học - Cổng học sinh</title>
-  
+
   <!-- CSS Design System -->
   <link rel="stylesheet" href="../../../wwwroot/css/tokens.css">
   <link rel="stylesheet" href="../../../wwwroot/css/base.css">
   <link rel="stylesheet" href="../../../wwwroot/css/layout.css">
   <link rel="stylesheet" href="../../../wwwroot/css/components.css">
 
-  <style>        /* Topbar Navigation */
+  <style>
+    /* Topbar Navigation */
     .student-navbar-wrapper {
-      position: sticky; top: 0; z-index: var(--z-sticky, 1000);
-      background-color: #FFFFFF; border-bottom: 1px solid var(--border-color);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky, 1000);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
+
     .student-nav-container {
-      max-width: 1400px; margin: 0 auto; padding: 0 1rem; height: 64px;
-      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
     }
+
     .student-nav-menu {
-      display: flex; align-items: center; gap: 3px; flex-shrink: 0; flex-wrap: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
     }
+
     .student-nav-link {
-      display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px;
-      border-radius: var(--radius-md); font-size: 0.8125rem; font-weight: 600;
-      color: var(--text-secondary); text-decoration: none; white-space: nowrap;
-      transition: all var(--transition-fast); flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: var(--radius-md);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
     }
+
     .student-nav-link:hover {
-      background-color: var(--neutral-100); color: var(--primary-600);
+      background-color: var(--neutral-100);
+      color: var(--primary-600);
     }
+
     .student-nav-link.active {
-      background-color: var(--primary-50); color: var(--primary-600); font-weight: 700;
+      background-color: var(--primary-50);
+      color: var(--primary-600);
+      font-weight: 700;
     }
+
     .student-streak-pill {
-      display: flex; align-items: center; gap: 4px; padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
       background: linear-gradient(135deg, #FEF3C7, #FDE68A);
-      border: 1px solid #FCD34D; border-radius: var(--radius-full);
-      font-size: 0.75rem; font-weight: 700; color: #92400E; flex-shrink: 0;
+      border: 1px solid #FCD34D;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #92400E;
+      flex-shrink: 0;
     }
-    .notification-wrapper { position: relative; }
+
+    .notification-wrapper {
+      position: relative;
+    }
+
     .notification-badge-dot {
-      position: absolute; top: 6px; right: 6px;
-      width: 7px; height: 7px; background-color: var(--danger-500);
-      border-radius: 50%; border: 1.5px solid #FFFFFF;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      background-color: var(--danger-500);
+      border-radius: 50%;
+      border: 1.5px solid #FFFFFF;
     }
+
     .user-profile-trigger:hover {
       background-color: var(--neutral-100);
     }
+
     @media (max-width: 1220px) {
       .student-nav-link {
         padding: 5px 7px;
         font-size: 0.78125rem;
         gap: 3px;
       }
+
       .student-nav-menu {
         gap: 2px;
       }
+
       #user-email-topbar {
         display: none !important;
       }
+
       #user-name-topbar {
         max-width: 95px !important;
       }
     }
+
     @media (max-width: 1040px) {
       .student-nav-container {
         padding: 0 0.5rem;
       }
+
       .student-brand-title {
         font-size: 1rem !important;
       }
+
       .student-nav-link {
         padding: 5px 5px;
         font-size: 0.75rem;
         gap: 2px;
       }
     }
+
     /* Modal Chi Tiết Khóa Học - 2 Cột & Scroll Độc Lập */
     #modal-course-detail .modal-dialog-custom {
       max-width: 1140px;
@@ -93,12 +150,14 @@
       overflow: hidden;
       padding: 0;
     }
+
     .course-detail-columns {
       flex: 1;
       min-height: 0;
       display: flex;
       overflow: hidden;
     }
+
     #course-detail-left-col {
       flex: 1.15;
       min-width: 0;
@@ -106,6 +165,7 @@
       padding: 1.5rem 1.75rem;
       border-right: 1px solid var(--border-color);
     }
+
     #course-detail-right-col {
       flex: 0.95;
       min-width: 360px;
@@ -117,29 +177,35 @@
       flex-direction: column;
       gap: 1.25rem;
     }
+
     .star-rating-widget .star-item {
       transition: transform 0.15s ease, color 0.15s ease;
       display: inline-block;
       cursor: pointer;
     }
+
     .star-rating-widget .star-item:hover {
       transform: scale(1.2);
     }
+
     @media (max-width: 920px) {
       .course-detail-columns {
         flex-direction: column !important;
         overflow-y: auto !important;
       }
+
       #course-detail-left-col {
         overflow-y: visible !important;
         border-right: none !important;
         border-bottom: 1px solid var(--border-color) !important;
       }
+
       #course-detail-right-col {
         overflow-y: visible !important;
         max-width: 100% !important;
       }
     }
+
     /* Modal Đăng Ký Lớp Học - 2 Cột (Trái: Lớp học & Thanh toán | Phải: Danh sách Voucher hợp lệ) */
     .enroll-modal-columns {
       display: grid;
@@ -147,6 +213,7 @@
       gap: 1.25rem;
       align-items: start;
     }
+
     .enroll-vouchers-column {
       background: #F8FAFC;
       border: 1px solid #E2E8F0;
@@ -155,6 +222,7 @@
       position: sticky;
       top: 0;
     }
+
     .enroll-voucher-card {
       background: #FFFFFF;
       border: 1.5px solid #E2E8F0;
@@ -163,72 +231,110 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+
     .enroll-voucher-card:hover:not(.disabled) {
       border-color: #93C5FD;
       background: #F8FAFF;
     }
+
     .enroll-voucher-card.selected {
       border-color: #2563EB;
       background: #EFF6FF;
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
+
     .enroll-voucher-card.disabled {
       opacity: 0.65;
       background: #F1F5F9;
       cursor: not-allowed;
     }
+
     @media (max-width: 900px) {
       .enroll-modal-columns {
         grid-template-columns: minmax(0, 1fr);
       }
+
       .enroll-vouchers-column {
         position: static;
       }
     }
   </style>
 </head>
+
 <body style="background-color: var(--bg-page); min-height: 100vh; display: flex; flex-direction: column;">
   <!-- Student Top Navbar -->
-    <!-- Student Top Navbar -->
-        <!-- Student Top Navbar -->
+  <!-- Student Top Navbar -->
+  <!-- Student Top Navbar -->
   <header class="student-navbar-wrapper">
     <div class="student-nav-container">
       <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0;">
         <!-- Logo -->
-        <a href="dashboard.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0;">
-          <div style="width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #3B82F6, #1D4ED8); display: flex; align-items: center; justify-content: center; color: white;">
+        <a href="dashboard.html"
+          style="display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0;">
+          <div
+            style="width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #3B82F6, #1D4ED8); display: flex; align-items: center; justify-content: center; color: white;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
               <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
             </svg>
           </div>
-          <span class="student-brand-title" style="font-weight: 800; font-size: 1.125rem; color: #1E40AF; letter-spacing: -0.02em;">Cổng học sinh</span>
+          <span class="student-brand-title"
+            style="font-weight: 800; font-size: 1.125rem; color: #1E40AF; letter-spacing: -0.02em;">Cổng học sinh</span>
         </a>
 
         <!-- Desktop Nav Links -->
         <nav class="student-nav-menu">
           <a href="dashboard.html" class="student-nav-link">
-            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
+            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg></span>
             <span>Trang chủ</span>
           </a>
           <a href="courses.html" class="student-nav-link active">
-            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
+            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg></span>
             <span>Khóa học</span>
           </a>
           <a href="my-classes.html" class="student-nav-link">
-            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
+            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg></span>
             <span>Lớp của tôi</span>
           </a>
           <a href="schedule.html" class="student-nav-link">
-            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg></span>
             <span>Lịch học</span>
           </a>
           <a href="flashcards.html" class="student-nav-link">
-            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg></span>
+            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg></span>
             <span>Flashcards</span>
           </a>
           <a href="exams.html" class="student-nav-link">
-            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg></span>
+            <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="12" cy="8" r="7"></circle>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+              </svg></span>
             <span>Luyện thi</span>
           </a>
         </nav>
@@ -239,7 +345,8 @@
 
         <!-- Bell Notification -->
         <div class="dropdown notification-wrapper">
-          <button type="button" class="btn-icon" id="notifications-btn" title="Thông báo" style="background: none; border: 1px solid var(--border-color); border-radius: var(--radius-md); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); position: relative;">
+          <button type="button" class="btn-icon" id="notifications-btn" title="Thông báo"
+            style="background: none; border: 1px solid var(--border-color); border-radius: var(--radius-md); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); position: relative;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
@@ -247,17 +354,21 @@
             <span class="notification-badge-dot" id="notif-badge-dot" style="display: none;"></span>
           </button>
           <div class="dropdown-menu" id="notifications-dropdown" style="width: 320px; right: 0;">
-            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 0.8125rem;">
+            <div
+              style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 0.8125rem;">
               Thông báo học tập
             </div>
             <div id="notif-list-container" style="max-height: 260px; overflow-y: auto;">
               <a href="flashcards.html?mode=due" class="dropdown-item" style="display: block; padding: 0.625rem 1rem;">
-                <strong style="display: block; font-size: 0.75rem; color: var(--primary-600);">🎯 Ôn tập từ vựng hôm nay</strong>
-                <small id="notif-flashcards-text" style="color: var(--text-muted);">Bạn có danh sách từ vựng cần ôn luyện</small>
+                <strong style="display: block; font-size: 0.75rem; color: var(--primary-600);">🎯 Ôn tập từ vựng hôm
+                  nay</strong>
+                <small id="notif-flashcards-text" style="color: var(--text-muted);">Bạn có danh sách từ vựng cần ôn
+                  luyện</small>
               </a>
               <a href="schedule.html" class="dropdown-item" style="display: block; padding: 0.625rem 1rem;">
                 <strong id="notif-session-title" style="display: block; font-size: 0.75rem;">⏰ Buổi học sắp tới</strong>
-                <small id="notif-session-text" style="color: var(--text-muted);">Kiểm tra thời khóa biểu trong tuần</small>
+                <small id="notif-session-text" style="color: var(--text-muted);">Kiểm tra thời khóa biểu trong
+                  tuần</small>
               </a>
             </div>
           </div>
@@ -265,21 +376,31 @@
 
         <!-- Student Profile Dropdown -->
         <div class="dropdown">
-          <div class="user-profile-trigger" id="avatar-dropdown-btn" role="button" tabindex="0" style="display: flex; align-items: center; gap: 7px; cursor: pointer; padding: 4px 6px; border-radius: var(--radius-md); max-width: 200px;">
-            <div class="avatar avatar-sm" id="user-avatar-topbar" style="background-color: var(--primary-600); color: white; font-weight: 700; width: 34px; height: 34px; flex-shrink: 0;">TH</div>
+          <div class="user-profile-trigger" id="avatar-dropdown-btn" role="button" tabindex="0"
+            style="display: flex; align-items: center; gap: 7px; cursor: pointer; padding: 4px 6px; border-radius: var(--radius-md); max-width: 200px;">
+            <div class="avatar avatar-sm" id="user-avatar-topbar"
+              style="background-color: var(--primary-600); color: white; font-weight: 700; width: 34px; height: 34px; flex-shrink: 0;">
+              TH</div>
             <div style="text-align: left; line-height: 1.2; min-width: 0;" class="d-none d-md-block">
-              <div id="user-name-topbar" style="font-size: 0.8125rem; font-weight: 600; color: #0F172A; max-width: 105px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Trần Hoàng</div>
-              <div id="user-email-topbar" style="font-size: 0.7rem; color: var(--text-muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">student@englishlearning.example</div>
+              <div id="user-name-topbar"
+                style="font-size: 0.8125rem; font-weight: 600; color: #0F172A; max-width: 105px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                Trần Hoàng</div>
+              <div id="user-email-topbar"
+                style="font-size: 0.7rem; color: var(--text-muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                student@englishlearning.example</div>
             </div>
             <span style="color: var(--text-muted); flex-shrink: 0;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </span>
           </div>
 
           <div class="dropdown-menu" id="avatar-dropdown-menu" style="min-width: 220px; right: 0;">
             <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color);">
               <div style="font-weight: 700; font-size: 0.875rem;" id="user-name-dropdown">Trần Hoàng</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;" id="user-email-dropdown">student@englishlearning.example</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;" id="user-email-dropdown">
+                student@englishlearning.example</div>
               <span class="badge badge-primary" id="user-role-badge">Học viên chính thức</span>
             </div>
             <a href="profile.html" class="dropdown-item"><span>Hồ sơ cá nhân</span></a>
@@ -289,7 +410,8 @@
             <a href="vouchers.html" class="dropdown-item" id="menu-item-vouchers"><span>Kho Voucher</span></a>
             <a href="invoices.html" class="dropdown-item" id="menu-item-invoices"><span>Hóa đơn</span></a>
             <div class="dropdown-divider"></div>
-            <a href="../../../index.html" class="dropdown-item text-danger" id="btn-topbar-logout"><span>Đăng xuất</span></a>
+            <a href="../../../index.html" class="dropdown-item text-danger" id="btn-topbar-logout"><span>Đăng
+                xuất</span></a>
           </div>
         </div>
       </div>
@@ -344,29 +466,33 @@
             menu.appendChild(a);
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
 
-  
+
 
   <!-- Page Content Container -->
-  <main class="page-container" id="app-main-content" style="max-width: 1280px; margin: 0 auto; width: 100%; padding: 1.5rem; flex: 1;">
-    
+  <main class="page-container" id="app-main-content"
+    style="max-width: 1280px; margin: 0 auto; width: 100%; padding: 1.5rem; flex: 1;">
+
     <!-- Page Header -->
-    <div class="page-header" style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+    <div class="page-header"
+      style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
       <div>
         <h1 class="page-header-title">Khám phá các khóa học tại EduViet</h1>
-        <p class="page-header-subtitle">Lộ trình học chuẩn quốc tế từ Giao tiếp cơ bản đến Luyện thi IELTS / TOEIC chất lượng cao</p>
+        <p class="page-header-subtitle">Lộ trình học chuẩn từ cơ bản đến nâng cao dành cho mọi môn học </p>
       </div>
-      <a href="vouchers.html" class="btn btn-sm" id="btn-go-vouchers" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-weight: 700; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;">
+      <a href="vouchers.html" class="btn btn-sm" id="btn-go-vouchers"
+        style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-weight: 700; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;">
         <span>🎟️ Kho Voucher của bạn (<span id="top-valid-voucher-count">0</span> hợp lệ)</span>
         <span>→</span>
       </a>
     </div>
 
     <!-- Filter & Search Toolbar Card (Tái sử dụng chuẩn component.css) -->
-    <div class="filter-search-card" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+    <div class="filter-search-card"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
       <!-- Filter Buttons theo Chủ đề (Subject) - Cố định 4 mục: Tất cả + 3 Chủ đề & Dòng text "Xem tất cả" -->
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <div class="filter-btn-group" id="subject-filter-group" role="tablist" aria-label="Lọc khóa học theo chủ đề">
@@ -378,13 +504,18 @@
 
         <!-- Dòng text "Xem tất cả" phòng trường hợp có nhiều subject -->
         <div id="more-subjects-wrapper" style="position: relative; display: inline-block;">
-          <a href="javascript:void(0)" id="btn-show-all-subjects" class="show-all-subjects-link" style="font-size: 0.8125rem; font-weight: 600; color: var(--primary-600); text-decoration: none; padding: 6px 12px; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 5px; background: #F1F5F9; border: 1px solid var(--border-color); cursor: pointer; transition: all var(--transition-fast);">
+          <a href="javascript:void(0)" id="btn-show-all-subjects" class="show-all-subjects-link"
+            style="font-size: 0.8125rem; font-weight: 600; color: var(--primary-600); text-decoration: none; padding: 6px 12px; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 5px; background: #F1F5F9; border: 1px solid var(--border-color); cursor: pointer; transition: all var(--transition-fast);">
             <span>Xem tất cả</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
           </a>
           <!-- Dropdown menu danh sách toàn bộ chủ đề khi có nhiều subject -->
-          <div id="all-subjects-dropdown" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.06); z-index: 100; padding: 6px 0;">
-            <div style="padding: 6px 14px; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+          <div id="all-subjects-dropdown"
+            style="display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.06); z-index: 100; padding: 6px 0;">
+            <div
+              style="padding: 6px 14px; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
               Tất cả chủ đề đào tạo
             </div>
             <div id="all-subjects-list" style="max-height: 240px; overflow-y: auto;">
@@ -395,9 +526,12 @@
       </div>
 
       <!-- Search & Level Filter Group -->
-      <div class="filter-search-bar" style="display: flex; align-items: center; gap: 8px; flex: 1; max-width: 530px; min-width: 280px;">
+      <div class="filter-search-bar"
+        style="display: flex; align-items: center; gap: 8px; flex: 1; max-width: 530px; min-width: 280px;">
         <!-- Level Filter Dropdown -->
-        <select id="course-level-select" class="form-control" style="max-width: 175px; min-width: 140px; height: 38px; border-radius: var(--radius-md); font-size: 0.8125rem; font-weight: 600; color: #334155; cursor: pointer; background-color: #FFFFFF;" aria-label="Lọc theo trình độ">
+        <select id="course-level-select" class="form-control"
+          style="max-width: 175px; min-width: 140px; height: 38px; border-radius: var(--radius-md); font-size: 0.8125rem; font-weight: 600; color: #334155; cursor: pointer; background-color: #FFFFFF;"
+          aria-label="Lọc theo trình độ">
           <option value="all">🎯 Tất cả trình độ</option>
           <option value="beginner">🌱 Cơ bản (Beginner)</option>
           <option value="intermediate">🚀 Trung cấp (Intermediate)</option>
@@ -406,32 +540,40 @@
 
         <!-- Search Input Group -->
         <div style="position: relative; flex: 1;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="course-search-input" class="form-control" placeholder="Tìm theo tên khóa học, mô tả..." style="padding-left: 36px; height: 38px; border-radius: var(--radius-md);" aria-label="Tìm kiếm khóa học">
+          <input type="text" id="course-search-input" class="form-control" placeholder="Tìm theo tên khóa học, mô tả..."
+            style="padding-left: 36px; height: 38px; border-radius: var(--radius-md);" aria-label="Tìm kiếm khóa học">
         </div>
-        <button type="button" id="btn-course-search" class="btn btn-primary" style="height: 38px; padding: 0 16px; white-space: nowrap;">
+        <button type="button" id="btn-course-search" class="btn btn-primary"
+          style="height: 38px; padding: 0 16px; white-space: nowrap;">
           Tìm
         </button>
       </div>
     </div>
 
     <!-- Empty State khi không có kết quả tìm kiếm -->
-    <div id="courses-empty" style="display: none; background: #FFFFFF; border: 1px dashed var(--border-color); border-radius: var(--radius-lg); padding: 3rem 1.5rem; text-align: center; margin-bottom: 2rem;">
+    <div id="courses-empty"
+      style="display: none; background: #FFFFFF; border: 1px dashed var(--border-color); border-radius: var(--radius-lg); padding: 3rem 1.5rem; text-align: center; margin-bottom: 2rem;">
       <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🔍</div>
-      <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin-bottom: 0.5rem;">Không tìm thấy khóa học nào phù hợp</h3>
-      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;">Thử thay đổi chủ đề, trình độ hoặc từ khóa tìm kiếm nhé.</p>
+      <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin-bottom: 0.5rem;">Không tìm thấy khóa học
+        nào phù hợp</h3>
+      <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;">Thử thay đổi chủ đề, trình độ
+        hoặc từ khóa tìm kiếm nhé.</p>
       <button type="button" id="btn-reset-course-filter" class="btn btn-secondary">Xem lại tất cả khóa học</button>
     </div>
 
     <!-- Courses Grid (Tái sử dụng .classes-grid) -->
     <div class="classes-grid" id="courses-grid">
       <!-- Loading placeholder -->
-      <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: white; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+      <div
+        style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: white; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
         <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">⏳</div>
-        <p style="color: var(--text-muted); font-size: 0.875rem;">Đang tải danh sách khóa học và trạng thái học tập...</p>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Đang tải danh sách khóa học và trạng thái học tập...
+        </p>
       </div>
     </div>
 
@@ -441,10 +583,13 @@
   <div class="modal-backdrop-custom" id="modal-course-detail" style="display: none;">
     <div class="modal-dialog-custom">
       <!-- Modal Header Banner -->
-      <div id="course-detail-header-banner" style="background: linear-gradient(135deg, #1E3A8A, #3B82F6); color: white; padding: 1.25rem 1.75rem; position: relative; flex-shrink: 0;">
-        <button type="button" class="btn-icon btn-modal-close" id="btn-close-course-detail" style="position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.2); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.25rem; line-height: 1; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">&times;</button>
+      <div id="course-detail-header-banner"
+        style="background: linear-gradient(135deg, #1E3A8A, #3B82F6); color: white; padding: 1.25rem 1.75rem; position: relative; flex-shrink: 0;">
+        <button type="button" class="btn-icon btn-modal-close" id="btn-close-course-detail"
+          style="position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.2); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.25rem; line-height: 1; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">&times;</button>
         <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap;">
-          <span class="badge" id="detail-subject-badge" style="background: rgba(255, 255, 255, 0.25); color: #FFFFFF; font-weight: 700; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.4);">
+          <span class="badge" id="detail-subject-badge"
+            style="background: rgba(255, 255, 255, 0.25); color: #FFFFFF; font-weight: 700; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.4);">
             📚 Môn học
           </span>
           <span id="detail-level-badge">
@@ -454,7 +599,8 @@
             ⭐ 0.0 (0 đánh giá)
           </span>
         </div>
-        <h2 id="detail-course-title" style="margin: 0 0 6px 0; font-size: 1.35rem; font-weight: 800; color: #FFFFFF; line-height: 1.3;">
+        <h2 id="detail-course-title"
+          style="margin: 0 0 6px 0; font-size: 1.35rem; font-weight: 800; color: #FFFFFF; line-height: 1.3;">
           Tên khóa học
         </h2>
         <div style="display: flex; gap: 16px; font-size: 0.8125rem; color: rgba(255,255,255,0.85); flex-wrap: wrap;">
@@ -466,15 +612,17 @@
 
       <!-- Modal Body (Bố cục 2 Cột với Cuộn Độc Lập) -->
       <div class="course-detail-columns">
-        
+
         <!-- CỘT BÊN TRÁI: Thông tin chi tiết khóa học & Danh sách lớp học (Cuộn độc lập) -->
         <div id="course-detail-left-col">
           <!-- Mô tả khóa học -->
           <div style="margin-bottom: 1.5rem;">
-            <h4 style="font-size: 0.9375rem; font-weight: 700; color: #0F172A; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 6px;">
+            <h4
+              style="font-size: 0.9375rem; font-weight: 700; color: #0F172A; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 6px;">
               <span>📋</span> Giới thiệu tổng quan khóa học
             </h4>
-            <p id="detail-course-description" style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6; margin: 0; background: #F8FAFC; padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <p id="detail-course-description"
+              style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6; margin: 0; background: #F8FAFC; padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               Mô tả chi tiết khóa học...
             </p>
           </div>
@@ -482,7 +630,8 @@
           <!-- Danh sách lớp học (course_class) thuộc khóa học + Giảng viên phụ trách -->
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <h4 style="font-size: 0.9375rem; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 6px;">
+              <h4
+                style="font-size: 0.9375rem; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 6px;">
                 <span>🏫</span> Danh sách các lớp học & Giảng viên phụ trách
               </h4>
               <span id="detail-class-count-pill" class="badge badge-primary" style="font-size: 0.75rem;">0 lớp</span>
@@ -496,38 +645,47 @@
 
         <!-- CỘT BÊN PHẢI: Đánh Giá & Nhận Xét (Review & Ranking) (Cuộn độc lập) -->
         <div id="course-detail-right-col">
-          
+
           <!-- Box Tổng quan xếp hạng học viên -->
-          <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+          <div
+            style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <h4 style="font-size: 0.9375rem; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 6px;">
+              <h4
+                style="font-size: 0.9375rem; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 6px;">
                 <span>⭐</span> Đánh giá từ học viên
               </h4>
               <span id="review-total-badge" class="badge badge-neutral" style="font-size: 0.75rem;">0 đánh giá</span>
             </div>
-            
-            <div style="display: flex; align-items: center; gap: 1rem; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-md); padding: 0.75rem 1rem;">
-              <div style="font-size: 2.25rem; font-weight: 800; color: #B45309; line-height: 1;" id="review-score-big">5.0</div>
+
+            <div
+              style="display: flex; align-items: center; gap: 1rem; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius-md); padding: 0.75rem 1rem;">
+              <div style="font-size: 2.25rem; font-weight: 800; color: #B45309; line-height: 1;" id="review-score-big">
+                0.0</div>
               <div>
                 <div style="color: #F59E0B; font-size: 1.15rem; letter-spacing: 2px;" id="review-stars-big">★★★★★</div>
-                <div style="font-size: 0.75rem; color: #92400E; margin-top: 2px;" id="review-summary-subtitle">Dựa trên 0 nhận xét từ học viên</div>
+                <div style="font-size: 0.75rem; color: #92400E; margin-top: 2px;" id="review-summary-subtitle">Dựa trên
+                  0 nhận xét từ học viên</div>
               </div>
             </div>
           </div>
 
           <!-- Form Gửi Đánh Giá & Bình Luận (Ranking & Comment) -->
-          <div style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-            <h5 style="font-size: 0.875rem; font-weight: 700; color: #0F172A; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 6px;">
+          <div
+            style="background: #FFFFFF; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+            <h5
+              style="font-size: 0.875rem; font-weight: 700; color: #0F172A; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 6px;">
               <span>✍️</span> <span id="form-review-title">Viết đánh giá của bạn</span>
             </h5>
-            
+
             <form id="form-course-review" style="display: flex; flex-direction: column; gap: 10px; margin: 0;">
               <!-- Bộ chọn sao (Ranking) -->
               <div>
-                <label style="font-size: 0.75rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px;">
-                  Xếp hạng khóa học: <span id="star-rating-hint" style="font-weight: 700; color: #D97706;">5 sao - Tuyệt vời</span>
+                <label
+                  style="font-size: 0.75rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px;">
+                  Xếp hạng khóa học: <span id="star-rating-hint" style="font-weight: 700; color: #D97706;">---</span>
                 </label>
-                <div class="star-rating-widget" id="star-rating-selector" style="display: flex; gap: 4px; font-size: 1.6rem; color: #F59E0B; cursor: pointer; user-select: none;">
+                <div class="star-rating-widget" id="star-rating-selector"
+                  style="display: flex; gap: 4px; font-size: 1.6rem; color: #F59E0B; cursor: pointer; user-select: none;">
                   <span class="star-item" data-value="1" title="1 sao - Cần cải thiện">&#9733;</span>
                   <span class="star-item" data-value="2" title="2 sao - Tạm được">&#9733;</span>
                   <span class="star-item" data-value="3" title="3 sao - Khá tốt">&#9733;</span>
@@ -539,15 +697,19 @@
 
               <!-- Nội dung nhận xét (Comment) -->
               <div>
-                <label for="review-input-comment" style="font-size: 0.75rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px;">
+                <label for="review-input-comment"
+                  style="font-size: 0.75rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px;">
                   Nhận xét & góp ý của bạn:
                 </label>
-                <textarea id="review-input-comment" rows="3" class="form-control" placeholder="Chia sẻ cảm nhận, trải nghiệm của bạn về chương trình và khóa học này..." style="font-size: 0.8125rem; line-height: 1.5; resize: vertical; border-radius: var(--radius-md);"></textarea>
+                <textarea id="review-input-comment" rows="3" class="form-control"
+                  placeholder="Chia sẻ cảm nhận, trải nghiệm của bạn về chương trình và khóa học này..."
+                  style="font-size: 0.8125rem; line-height: 1.5; resize: vertical; border-radius: var(--radius-md);"></textarea>
               </div>
 
               <!-- Nút submit đánh giá -->
               <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 4px;">
-                <button type="submit" id="btn-submit-review" class="btn btn-sm btn-primary" style="font-weight: 600; padding: 6px 16px; display: inline-flex; align-items: center; gap: 6px;">
+                <button type="submit" id="btn-submit-review" class="btn btn-sm btn-primary"
+                  style="font-weight: 600; padding: 6px 16px; display: inline-flex; align-items: center; gap: 6px;">
                   <span id="btn-review-spinner" style="display: none;">⏳</span>
                   <span id="btn-review-text">Gửi đánh giá</span>
                 </button>
@@ -558,10 +720,12 @@
           <!-- Danh sách các bài review đã có -->
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-              <h5 style="font-size: 0.8125rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">
+              <h5
+                style="font-size: 0.8125rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">
                 Nhận xét gần đây
               </h5>
-              <button type="button" id="btn-refresh-reviews" class="btn-link" style="font-size: 0.75rem; color: var(--primary-600); text-decoration: none; cursor: pointer; background: none; border: none; padding: 0;">
+              <button type="button" id="btn-refresh-reviews" class="btn-link"
+                style="font-size: 0.75rem; color: var(--primary-600); text-decoration: none; cursor: pointer; background: none; border: none; padding: 0;">
                 🔄 Làm mới
               </button>
             </div>
@@ -576,11 +740,13 @@
       </div>
 
       <!-- Modal Footer -->
-      <div style="padding: 0.875rem 1.75rem; border-top: 1px solid var(--border-color); background: #F8FAFC; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-shrink: 0;">
+      <div
+        style="padding: 0.875rem 1.75rem; border-top: 1px solid var(--border-color); background: #F8FAFC; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-shrink: 0;">
         <button type="button" class="btn btn-secondary" id="btn-close-detail-footer" style="padding: 0.5rem 1.25rem;">
           Đóng
         </button>
-        <button type="button" class="btn btn-primary" id="btn-detail-go-enroll" style="padding: 0.5rem 1.25rem; font-weight: 600;">
+        <button type="button" class="btn btn-primary" id="btn-detail-go-enroll"
+          style="padding: 0.5rem 1.25rem; font-weight: 600;">
           Đăng ký khóa học này &rarr;
         </button>
       </div>
@@ -589,60 +755,80 @@
 
   <!-- Modal Đăng Ký Lớp Học Của Khóa Học (2 cột: Lớp học & Thanh toán bên trái, Voucher hợp lệ bên phải) -->
   <div class="modal-backdrop-custom" id="modal-enroll-course" style="display: none;">
-    <div class="modal-dialog-custom" style="max-width: 1080px; width: 96%; max-height: calc(100vh - 36px); display: flex; flex-direction: column; overflow: hidden;">
-      <div style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+    <div class="modal-dialog-custom"
+      style="max-width: 1080px; width: 96%; max-height: calc(100vh - 36px); display: flex; flex-direction: column; overflow: hidden;">
+      <div
+        style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
         <div>
-          <h3 style="margin: 0; font-size: 1.125rem; font-weight: 700; color: #0F172A;" id="enroll-modal-title">📝 Đăng ký lớp học</h3>
-          <p style="margin: 2px 0 0; font-size: 0.8125rem; color: var(--text-muted);" id="enroll-modal-subtitle">Chọn lớp học, áp dụng giảm giá khóa học và tối đa 1 voucher hợp lệ bên phải</p>
+          <h3 style="margin: 0; font-size: 1.125rem; font-weight: 700; color: #0F172A;" id="enroll-modal-title">📝 Đăng
+            ký lớp học</h3>
+          <p style="margin: 2px 0 0; font-size: 0.8125rem; color: var(--text-muted);" id="enroll-modal-subtitle">Chọn
+            lớp học, áp dụng giảm giá khóa học và tối đa 1 voucher hợp lệ bên phải</p>
         </div>
-        <button type="button" class="btn-icon btn-modal-close" id="btn-close-enroll-modal" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: #64748B;">&times;</button>
+        <button type="button" class="btn-icon btn-modal-close" id="btn-close-enroll-modal"
+          style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: #64748B;">&times;</button>
       </div>
-      <form id="form-enroll-course" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; margin: 0;">
+      <form id="form-enroll-course"
+        style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; margin: 0;">
         <input type="hidden" id="enroll-current-course-id" value="">
         <div style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1; min-height: 0;">
           <div class="enroll-modal-columns">
             <!-- CỘT TRÁI: Thông tin lớp học, chi tiết giảm giá & thanh toán -->
             <div style="min-width: 0;">
               <!-- Banner Tên Khóa Học & Tổng Học Phí Các Lớp Đã Chọn -->
-              <div id="enroll-total-summary-banner" style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+              <div id="enroll-total-summary-banner"
+                style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
                 <div>
-                  <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Khóa học</span>
-                  <div style="font-weight: 700; font-size: 0.9375rem; color: #1E3A8A;" id="enroll-course-title-banner">Đang tải...</div>
-                  <div style="font-size: 0.75rem; color: #2563EB; font-weight: 600; margin-top: 2px;" id="enroll-summary-selected-count">0 lớp đã chọn</div>
+                  <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Khóa
+                    học</span>
+                  <div style="font-weight: 700; font-size: 0.9375rem; color: #1E3A8A;" id="enroll-course-title-banner">
+                    Đang tải...</div>
+                  <div style="font-size: 0.75rem; color: #2563EB; font-weight: 600; margin-top: 2px;"
+                    id="enroll-summary-selected-count">0 lớp đã chọn</div>
                 </div>
                 <div style="text-align: right; display: none;" id="enroll-summary-price-box">
-                  <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Thành tiền</span>
-                  <div style="font-weight: 800; font-size: 1.25rem; color: #2563EB;" id="enroll-total-price-text">0 ₫</div>
+                  <span style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Thành
+                    tiền</span>
+                  <div style="font-weight: 800; font-size: 1.25rem; color: #2563EB;" id="enroll-total-price-text">0 ₫
+                  </div>
                 </div>
               </div>
 
               <!-- Alert cảnh báo trùng lịch học theo thời gian thực -->
-              <div id="enroll-conflict-alert" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.8125rem; line-height: 1.5;"></div>
+              <div id="enroll-conflict-alert"
+                style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.8125rem; line-height: 1.5;">
+              </div>
 
               <!-- Danh sách các lớp học của khóa học -->
               <div style="margin-bottom: 1rem;">
-                <label class="form-label" style="font-weight: 700; font-size: 0.875rem; color: #1E293B; margin-bottom: 8px; display: block;">
+                <label class="form-label"
+                  style="font-weight: 700; font-size: 0.875rem; color: #1E293B; margin-bottom: 8px; display: block;">
                   Danh sách lớp học mở của khóa học <span style="color: #EF4444;">*</span>
                 </label>
                 <div id="enroll-classes-list-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
               </div>
 
               <!-- Bảng tính chi tiết khuyến mãi cộng dồn -->
-              <div id="enroll-price-breakdown-card" style="display: none; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1rem; font-size: 0.8125rem;">
-                <div style="font-weight: 700; color: #0F172A; margin-bottom: 6px; font-size: 0.8125rem;">Chi tiết khuyến mãi &amp; thanh toán</div>
+              <div id="enroll-price-breakdown-card"
+                style="display: none; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: var(--radius-md); padding: 0.875rem 1rem; margin-bottom: 1rem; font-size: 0.8125rem;">
+                <div style="font-weight: 700; color: #0F172A; margin-bottom: 6px; font-size: 0.8125rem;">Chi tiết khuyến
+                  mãi &amp; thanh toán</div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 4px; color: #475569;">
                   <span>Học phí niêm yết (gốc):</span>
                   <strong id="enroll-breakdown-original">0 ₫</strong>
                 </div>
-                <div id="enroll-breakdown-course-row" style="display: none; justify-content: space-between; margin-bottom: 4px; color: #B45309;">
+                <div id="enroll-breakdown-course-row"
+                  style="display: none; justify-content: space-between; margin-bottom: 4px; color: #B45309;">
                   <span id="enroll-breakdown-course-label">Giảm giá khóa học:</span>
                   <strong id="enroll-breakdown-course-discount">-0 ₫</strong>
                 </div>
-                <div id="enroll-breakdown-voucher-row" style="display: none; justify-content: space-between; margin-bottom: 4px; color: #DC2626;">
+                <div id="enroll-breakdown-voucher-row"
+                  style="display: none; justify-content: space-between; margin-bottom: 4px; color: #DC2626;">
                   <span id="enroll-breakdown-voucher-label">Giảm giá Voucher:</span>
                   <strong id="enroll-breakdown-voucher-discount">-0 ₫</strong>
                 </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #CBD5E1; font-size: 0.9375rem;">
+                <div
+                  style="display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #CBD5E1; font-size: 0.9375rem;">
                   <strong style="color: #0F172A;">Tổng cần thanh toán:</strong>
                   <strong id="enroll-breakdown-final" style="color: #059669; font-size: 1.05rem;">0 ₫</strong>
                 </div>
@@ -651,21 +837,26 @@
               <!-- Thông tin học viên -->
               <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
                 <div class="form-group">
-                  <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                  <label class="form-label"
+                    style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
                     Họ tên học viên
                   </label>
-                  <input type="text" class="form-control" id="enroll-student-name" value="Trần Hoàng" readonly style="background-color: #F8FAFC;">
+                  <input type="text" class="form-control" id="enroll-student-name" value="Trần Hoàng" readonly
+                    style="background-color: #F8FAFC;">
                 </div>
                 <div class="form-group">
-                  <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                  <label class="form-label"
+                    style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
                     Số điện thoại liên hệ <span style="color: #EF4444;">*</span>
                   </label>
-                  <input type="tel" class="form-control" id="enroll-student-phone" placeholder="Ví dụ: 0912 345 678" required>
+                  <input type="tel" class="form-control" id="enroll-student-phone" placeholder="Ví dụ: 0912 345 678"
+                    required>
                 </div>
               </div>
 
               <div class="form-group" style="margin-bottom: 1rem;">
-                <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                <label class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
                   Hình thức thanh toán học phí <span style="color: #EF4444;">*</span>
                 </label>
                 <select class="form-control" id="enroll-payment-method">
@@ -675,42 +866,53 @@
               </div>
 
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
+                <label class="form-label"
+                  style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
                   Ghi chú thêm (tùy chọn)
                 </label>
-                <input type="text" class="form-control" id="enroll-note" placeholder="Yêu cầu giáo trình, ca học hoặc ghi chú cá nhân...">
+                <input type="text" class="form-control" id="enroll-note"
+                  placeholder="Yêu cầu giáo trình, ca học hoặc ghi chú cá nhân...">
               </div>
             </div>
 
             <!-- CỘT PHẢI: Danh sách Voucher hợp lệ -->
             <aside class="enroll-vouchers-column" id="enroll-vouchers-column" aria-label="Danh sách voucher hợp lệ">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+              <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
                 <div style="font-weight: 800; font-size: 0.9375rem; color: #0F172A;">
                   🎟️ Voucher hợp lệ (<span id="enroll-valid-voucher-count">0</span>)
                 </div>
-                <a href="vouchers.html" target="_blank" style="font-size: 0.75rem; font-weight: 700; color: #2563EB; text-decoration: none;">Kho Voucher →</a>
+                <a href="vouchers.html" target="_blank"
+                  style="font-size: 0.75rem; font-weight: 700; color: #2563EB; text-decoration: none;">Kho Voucher →</a>
               </div>
               <p style="margin: 0 0 0.75rem 0; font-size: 0.75rem; color: #64748B; line-height: 1.4;">
-                Cộng dồn cùng ưu đãi khóa học. Chọn tối đa <strong>1 voucher</strong> (không thể tái sử dụng sau thanh toán).
+                Cộng dồn cùng ưu đãi khóa học. Chọn tối đa <strong>1 voucher</strong> (không thể tái sử dụng sau thanh
+                toán).
               </p>
 
               <!-- Nhập mã voucher nhanh -->
               <div style="display: flex; gap: 6px; margin-bottom: 0.75rem;">
-                <input type="text" id="enroll-voucher-code-input" class="form-control" placeholder="Nhập mã voucher..." style="font-family: monospace; text-transform: uppercase; font-weight: 600; font-size: 0.8125rem; height: 36px;">
-                <button type="button" id="btn-apply-voucher-code" class="btn btn-sm btn-outline-primary" style="white-space: nowrap; height: 36px; font-weight: 700;">Áp dụng</button>
+                <input type="text" id="enroll-voucher-code-input" class="form-control" placeholder="Nhập mã voucher..."
+                  style="font-family: monospace; text-transform: uppercase; font-weight: 600; font-size: 0.8125rem; height: 36px;">
+                <button type="button" id="btn-apply-voucher-code" class="btn btn-sm btn-outline-primary"
+                  style="white-space: nowrap; height: 36px; font-weight: 700;">Áp dụng</button>
               </div>
 
               <!-- Voucher đang được chọn -->
-              <div id="enroll-selected-voucher-pill" style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: var(--radius-md); padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; justify-content: space-between; align-items: center; gap: 8px;">
+              <div id="enroll-selected-voucher-pill"
+                style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: var(--radius-md); padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; justify-content: space-between; align-items: center; gap: 8px;">
                 <div style="font-size: 0.78rem; color: #065F46;">
                   Đã chọn: <strong id="enroll-selected-voucher-code">--</strong>
                   (<span id="enroll-selected-voucher-saving">-0 ₫</span>)
                 </div>
-                <button type="button" id="btn-clear-selected-voucher" style="background: none; border: none; color: #DC2626; font-weight: 700; font-size: 0.75rem; cursor: pointer;">Bỏ chọn</button>
+                <button type="button" id="btn-clear-selected-voucher"
+                  style="background: none; border: none; color: #DC2626; font-weight: 700; font-size: 0.75rem; cursor: pointer;">Bỏ
+                  chọn</button>
               </div>
 
               <!-- Danh sách card voucher -->
-              <div id="enroll-vouchers-list" style="max-height: 410px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+              <div id="enroll-vouchers-list"
+                style="max-height: 410px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
                 <div style="text-align: center; padding: 1.5rem 0.75rem; color: #64748B; font-size: 0.8125rem;">
                   ⏳ Đang tải voucher hợp lệ...
                 </div>
@@ -719,10 +921,12 @@
           </div>
         </div>
 
-        <div style="padding: 1rem 1.5rem; background: #F8FAFC; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0; margin-top: auto;">
+        <div
+          style="padding: 1rem 1.5rem; background: #F8FAFC; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0; margin-top: auto;">
           <button type="button" class="btn btn-secondary btn-modal-close" id="btn-cancel-enroll">Hủy bỏ</button>
           <button type="submit" class="btn btn-primary" id="btn-submit-enroll">
-            <span id="btn-enroll-spinner" style="display: none;">⏳ </span><span id="btn-submit-text">Xác nhận &amp; Thanh toán</span>
+            <span id="btn-enroll-spinner" style="display: none;">⏳ </span><span id="btn-submit-text">Xác nhận &amp;
+              Thanh toán</span>
           </button>
         </div>
       </form>
@@ -733,7 +937,8 @@
   <div class="modal-backdrop-custom" id="modal-payment-receipt" style="display: none;">
     <div class="modal-dialog-custom" style="max-width: 540px;">
       <div style="padding: 1.5rem 1.5rem 1rem; text-align: center;">
-        <div style="width: 56px; height: 56px; margin: 0 auto 0.75rem; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 1.75rem;">
+        <div
+          style="width: 56px; height: 56px; margin: 0 auto 0.75rem; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 1.75rem;">
           ✓
         </div>
         <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #0F172A;">Đăng ký khóa học thành công!</h3>
@@ -743,36 +948,47 @@
       </div>
 
       <div style="padding: 0 1.5rem 1.5rem;">
-        <div style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px dashed var(--border-color);">
+        <div
+          style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px dashed var(--border-color);">
             <span style="font-size: 0.8125rem; color: var(--text-muted);">Mã giao dịch:</span>
-            <span id="receipt-transaction-code" style="font-family: monospace; font-weight: 700; color: var(--primary-700); background: #EFF6FF; padding: 2px 8px; border-radius: 4px;">PAY-00000</span>
+            <span id="receipt-transaction-code"
+              style="font-family: monospace; font-weight: 700; color: var(--primary-700); background: #EFF6FF; padding: 2px 8px; border-radius: 4px;">PAY-00000</span>
           </div>
           <div style="margin-bottom: 0.75rem;">
-            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 6px;">Các lớp đã đăng ký:</span>
+            <span
+              style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 6px;">Các
+              lớp đã đăng ký:</span>
             <div id="receipt-classes-items" style="display: flex; flex-direction: column; gap: 6px;"></div>
           </div>
-          <div id="receipt-discount-breakdown" style="display: none; flex-direction: column; gap: 4px; margin-bottom: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-color); font-size: 0.8125rem;">
+          <div id="receipt-discount-breakdown"
+            style="display: none; flex-direction: column; gap: 4px; margin-bottom: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-color); font-size: 0.8125rem;">
             <div style="display: flex; justify-content: space-between; color: #475569;">
               <span>Học phí niêm yết (gốc):</span>
               <span id="receipt-original-amount">0 ₫</span>
             </div>
-            <div id="receipt-course-discount-row" style="display: none; justify-content: space-between; color: #B45309;">
+            <div id="receipt-course-discount-row"
+              style="display: none; justify-content: space-between; color: #B45309;">
               <span>Giảm giá trực tiếp khóa học:</span>
               <strong id="receipt-course-discount">-0 ₫</strong>
             </div>
-            <div id="receipt-voucher-discount-row" style="display: none; justify-content: space-between; color: #DC2626;">
+            <div id="receipt-voucher-discount-row"
+              style="display: none; justify-content: space-between; color: #DC2626;">
               <span id="receipt-voucher-label">Giảm giá Voucher:</span>
               <strong id="receipt-voucher-discount">-0 ₫</strong>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-color);">
-            <span style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 600;">Tổng học phí thanh toán:</span>
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-color);">
+            <span style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 600;">Tổng học phí thanh
+              toán:</span>
             <span id="receipt-amount" style="font-size: 1.15rem; font-weight: 800; color: #16A34A;">0 ₫</span>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
             <span style="font-size: 0.8125rem; color: var(--text-muted);">Hình thức:</span>
-            <span id="receipt-method" style="font-size: 0.8125rem; font-weight: 600; color: #334155;">Chuyển khoản ngân hàng</span>
+            <span id="receipt-method" style="font-size: 0.8125rem; font-weight: 600; color: #334155;">Chuyển khoản ngân
+              hàng</span>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.8125rem; color: var(--text-muted);">Trạng thái:</span>
@@ -781,7 +997,8 @@
         </div>
       </div>
 
-      <div style="padding: 1rem 1.5rem; background: #F8FAFC; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
+      <div
+        style="padding: 1rem 1.5rem; background: #F8FAFC; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
         <button type="button" class="btn btn-secondary btn-modal-close" id="btn-close-receipt">Đóng</button>
         <a href="my-classes.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 6px;">
           <span>Vào lớp học ngay</span>
@@ -816,7 +1033,7 @@
             const parsed = JSON.parse(sessionRaw);
             if (parsed && (parsed.role === 'student' || !parsed.role)) return parsed;
           }
-        } catch (e) {}
+        } catch (e) { }
         return { id: 8, full_name: 'Trần Hoàng', email: 'tranhoang@gmail.com', role: 'student' };
       }
 
@@ -831,7 +1048,7 @@
             const email = u.email || 'tranhoang@gmail.com';
             return btoa(`${id}:${email}:student`);
           }
-        } catch (e) {}
+        } catch (e) { }
         return btoa('8:tranhoang@gmail.com:student');
       }
 
@@ -854,7 +1071,7 @@
             const phoneInput = document.getElementById('enroll-student-phone');
             if (phoneInput && u.phone_number) phoneInput.value = u.phone_number;
           }
-        } catch (e) {}
+        } catch (e) { }
       }
       syncUserInfo();
 
@@ -1217,7 +1434,7 @@
               <div class="card-body" style="flex: 1; display: flex; flex-direction: column;">
                 <div style="margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
                   ${getLevelBadge(course.level)}
-                  <span style="font-size: 0.75rem; color: #D97706; font-weight: 600;">⭐ ${course.average_rating ? course.average_rating.toFixed(1) : '5.0'} (${course.reviews_count || 0})</span>
+                  <span style="font-size: 0.75rem; color: #D97706; font-weight: 600;">⭐ ${course.average_rating ? course.average_rating.toFixed(1) : '0.0'} (${course.reviews_count || 0})</span>
                 </div>
                 <p style="font-size: 0.8125rem; color: var(--text-secondary); margin: 0.25rem 0 1rem 0; line-height: 1.5; flex: 1;">
                   ${escapeHtml(course.description || 'Chương trình chuẩn quốc tế với giáo trình hiện đại và đội ngũ giáo viên dày dặn kinh nghiệm.')}
@@ -1225,10 +1442,10 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border-color); padding-top: 0.75rem; margin-top: auto; gap: 8px;">
                   <span style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 500;">Học phí:</span>
                   ${formattedPrice
-                    ? (hasCourseDiscount
-                        ? `<div style="text-align: right;"><span style="text-decoration: line-through; color: #94A3B8; font-size: 0.78rem; margin-right: 6px;">${formatCurrency(originalPrice)}</span><strong style="color: #DC2626; font-size: 1.05rem;">${formattedPrice}</strong></div>`
-                        : `<strong style="color: var(--primary-600); font-size: 1.05rem;">${formattedPrice}</strong>`)
-                    : `<span style="font-size: 0.8125rem; color: #94A3B8; font-style: italic;">Chưa mở lớp</span>`}
+              ? (hasCourseDiscount
+                ? `<div style="text-align: right;"><span style="text-decoration: line-through; color: #94A3B8; font-size: 0.78rem; margin-right: 6px;">${formatCurrency(originalPrice)}</span><strong style="color: #DC2626; font-size: 1.05rem;">${formattedPrice}</strong></div>`
+                : `<strong style="color: var(--primary-600); font-size: 1.05rem;">${formattedPrice}</strong>`)
+              : `<span style="font-size: 0.8125rem; color: #94A3B8; font-style: italic;">Chưa mở lớp</span>`}
                 </div>
               </div>
               <div class="card-footer" style="background: #F8FAFC; border-top: 1px solid var(--border-color); padding: 0.875rem 1.5rem;">
@@ -1415,7 +1632,7 @@
             }
 
             if (reviews.length === 0) {
-              if (reviewScoreBig) reviewScoreBig.textContent = '5.0';
+              if (reviewScoreBig) reviewScoreBig.textContent = '0.0';
               if (reviewStarsBig) reviewStarsBig.textContent = '★★★★★';
               if (reviewSummarySubtitle) reviewSummarySubtitle.textContent = 'Chưa có nhận xét nào từ học viên';
               detailReviewsList.innerHTML = `
@@ -1449,7 +1666,7 @@
             try {
               const u = readStrictStudentUser();
               currentUserId = u?.id;
-            } catch (e) {}
+            } catch (e) { }
 
             const myReview = currentUserId ? reviews.find(r => r.user_id === currentUserId) : null;
             if (myReview) {
@@ -1610,7 +1827,7 @@
             detailLevelBadge.innerHTML = getLevelBadge(course.level);
           }
           if (detailRatingBadge) {
-            detailRatingBadge.textContent = `⭐ ${course.average_rating ? course.average_rating.toFixed(1) : '5.0'} (${course.reviews_count || 0} đánh giá)`;
+            detailRatingBadge.textContent = `⭐ ${course.average_rating ? course.average_rating.toFixed(1) : '0.0'} (${course.reviews_count || 0} đánh giá)`;
           }
           if (detailClassesSummary) {
             detailClassesSummary.textContent = `🏫 ${course.open_classes_count || 0} lớp học`;
@@ -1744,15 +1961,15 @@
                       </div>
                       <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                         ${cl.schedules.map(sch => {
-                          const dayName = sch.day_name || getDayOfWeekName(sch.day_of_week);
-                          const timeRange = sch.time_range || `${sch.start_time?.slice(0, 5)} - ${sch.end_time?.slice(0, 5)}`;
-                          const roomText = sch.classroom_name || sch.room_name || 'Phòng học trung tâm';
-                          return `
+                    const dayName = sch.day_name || getDayOfWeekName(sch.day_of_week);
+                    const timeRange = sch.time_range || `${sch.start_time?.slice(0, 5)} - ${sch.end_time?.slice(0, 5)}`;
+                    const roomText = sch.classroom_name || sch.room_name || 'Phòng học trung tâm';
+                    return `
                             <span style="font-size: 0.75rem; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; padding: 4px 10px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px;">
                               <strong>${escapeHtml(dayName)}:</strong> ${escapeHtml(timeRange)} (${escapeHtml(roomText)})
                             </span>
                           `;
-                        }).join('')}
+                  }).join('')}
                       </div>
                     </div>
                   `;
@@ -1783,12 +2000,12 @@
                       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         ${classStatusBadge}
                         ${Number(cl.discount_percent || 0) > 0 && Number(cl.original_price || 0) > Number(cl.price || 0)
-                          ? `<div style="text-align: right;">
+                    ? `<div style="text-align: right;">
                                <span style="text-decoration: line-through; color: #94A3B8; font-size: 0.8rem; margin-right: 4px;">${formatCurrency(cl.original_price)}</span>
                                <strong style="color: #DC2626; font-size: 1.1rem;">${formatCurrency(cl.price)}</strong>
                                <span style="background: #FEE2E2; color: #B91C1C; font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px;">-${cl.discount_percent}%</span>
                              </div>`
-                          : `<strong style="color: var(--primary-600); font-size: 1.1rem;">${formatCurrency(cl.price)}</strong>`}
+                    : `<strong style="color: var(--primary-600); font-size: 1.1rem;">${formatCurrency(cl.price)}</strong>`}
                       </div>
                     </div>
 
@@ -1863,6 +2080,27 @@
       let currentAvailableClasses = [];
       let selectedClassIds = new Set();
       let selectedVoucherKey = null;
+      let enrollRequestSeq = 0;
+
+      function resetEnrollPriceUI() {
+        if (summaryPriceBox) summaryPriceBox.style.display = 'none';
+        if (totalPriceText) totalPriceText.textContent = '0 ₫';
+
+        const breakdownCard = document.getElementById('enroll-price-breakdown-card');
+        if (breakdownCard) breakdownCard.style.display = 'none';
+        const origEl = document.getElementById('enroll-breakdown-original');
+        if (origEl) origEl.textContent = '0 ₫';
+        const cDiscRow = document.getElementById('enroll-breakdown-course-row');
+        if (cDiscRow) cDiscRow.style.display = 'none';
+        const cDiscVal = document.getElementById('enroll-breakdown-course-discount');
+        if (cDiscVal) cDiscVal.textContent = '-0 ₫';
+        const vDiscRow = document.getElementById('enroll-breakdown-voucher-row');
+        if (vDiscRow) vDiscRow.style.display = 'none';
+        const vDiscVal = document.getElementById('enroll-breakdown-voucher-discount');
+        if (vDiscVal) vDiscVal.textContent = '-0 ₫';
+        const finalEl = document.getElementById('enroll-breakdown-final');
+        if (finalEl) finalEl.textContent = '0 ₫';
+      }
 
       function getVoucherKey(v) {
         if (!v) return null;
@@ -1896,6 +2134,11 @@
       }
 
       function closeEnrollModal() {
+        enrollRequestSeq++;
+        currentAvailableClasses = [];
+        selectedClassIds.clear();
+        selectedVoucherKey = null;
+        resetEnrollPriceUI();
         if (enrollModal) enrollModal.style.display = 'none';
       }
 
@@ -1934,24 +2177,16 @@
       async function openCourseEnrollModal(courseId) {
         if (!enrollModal) return;
         if (enrolledCourseIds.has(courseId)) return;
+        const reqSeq = ++enrollRequestSeq;
         currentCourseId = courseId;
         currentCourseData = allCourses.find(c => (c.id || c.course_id) === courseId);
+        currentAvailableClasses = [];
         selectedClassIds.clear();
         selectedVoucherKey = null;
 
-        await loadStudentVouchers();
-        const urlQ = new URLSearchParams(window.location.search);
-        const qVid = urlQ.get('voucherId');
-        const qVcode = urlQ.get('voucherCode');
-        if (qVid || qVcode) {
-          const matchedV = allValidVouchers.find(v =>
-            (qVid && String(v.voucher_id) === String(qVid)) ||
-            (qVcode && v.code && v.code.toLowerCase() === qVcode.trim().toLowerCase())
-          );
-          if (matchedV && matchedV.is_usable) {
-            selectedVoucherKey = getVoucherKey(matchedV);
-          }
-        }
+        if (enrollVoucherCodeInput) enrollVoucherCodeInput.value = '';
+        const noteInput = document.getElementById('enroll-note');
+        if (noteInput) noteInput.value = '';
 
         if (currentCourseIdInput) currentCourseIdInput.value = courseId;
         if (enrollModalTitle) {
@@ -1963,7 +2198,7 @@
         if (enrollSummarySelectedCount) {
           enrollSummarySelectedCount.textContent = '0 lớp đã chọn';
         }
-        if (summaryPriceBox) summaryPriceBox.style.display = 'none';
+        resetEnrollPriceUI();
         if (conflictAlertEl) conflictAlertEl.style.display = 'none';
 
         if (btnSubmitEnroll) {
@@ -1984,11 +2219,31 @@
         syncUserInfo();
         enrollModal.style.display = 'flex';
 
-        // Gọi API lấy chi tiết khóa học và danh sách lớp mở
+        // Gọi song song API lấy chi tiết khóa học (danh sách lớp mở) và danh sách voucher hợp lệ
         try {
-          const res = await fetch(`/api/v1/student/courses/${courseId}`, { headers: getAuthHeaders() });
+          const [res] = await Promise.all([
+            fetch(`/api/v1/student/courses/${courseId}`, { headers: getAuthHeaders() }),
+            loadStudentVouchers()
+          ]);
+          if (reqSeq !== enrollRequestSeq) return;
+
+          const urlQ = new URLSearchParams(window.location.search);
+          const qVid = urlQ.get('voucherId');
+          const qVcode = urlQ.get('voucherCode');
+          if (qVid || qVcode) {
+            const matchedV = allValidVouchers.find(v =>
+              (qVid && String(v.voucher_id) === String(qVid)) ||
+              (qVcode && v.code && v.code.toLowerCase() === qVcode.trim().toLowerCase())
+            );
+            if (matchedV && matchedV.is_usable) {
+              selectedVoucherKey = getVoucherKey(matchedV);
+            }
+          }
+
           if (res.ok) {
             const resData = await res.json();
+            if (reqSeq !== enrollRequestSeq) return;
+            if (resData.data) currentCourseData = resData.data;
             currentAvailableClasses = (resData.data?.available_classes || []).filter(cl => cl.status !== 'cancelled' && cl.status !== 'completed');
 
             if (currentAvailableClasses.some(cl => cl.is_enrolled)) {
@@ -2010,7 +2265,8 @@
                   </div>
                 `;
               }
-              if (summaryPriceBox) summaryPriceBox.style.display = 'none';
+              resetEnrollPriceUI();
+              renderEnrollVouchersColumn(0);
               if (conflictAlertEl) {
                 conflictAlertEl.style.display = 'block';
                 conflictAlertEl.style.background = '#FFFBEB';
@@ -2580,4 +2836,5 @@
   <!-- Shared Interactive Script -->
   <script src="../../../wwwroot/js/site.js"></script>
 </body>
+
 </html>
