@@ -356,7 +356,7 @@
     <!-- Page Header -->
     <div class="page-header" style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
       <div>
-        <h1 class="page-header-title">Khám phá các khóa học tiếng Anh</h1>
+        <h1 class="page-header-title">Khám phá các khóa học tại EduViet</h1>
         <p class="page-header-subtitle">Lộ trình học chuẩn quốc tế từ Giao tiếp cơ bản đến Luyện thi IELTS / TOEIC chất lượng cao</p>
       </div>
       <a href="vouchers.html" class="btn btn-sm" id="btn-go-vouchers" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-weight: 700; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;">
@@ -445,7 +445,7 @@
         <button type="button" class="btn-icon btn-modal-close" id="btn-close-course-detail" style="position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.2); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.25rem; line-height: 1; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">&times;</button>
         <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap;">
           <span class="badge" id="detail-subject-badge" style="background: rgba(255, 255, 255, 0.25); color: #FFFFFF; font-weight: 700; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.4);">
-            📚 Tiếng Anh
+            📚 Môn học
           </span>
           <span id="detail-level-badge">
             <span class="badge badge-info" style="font-weight: 600;">Cơ bản (Beginner)</span>
@@ -978,7 +978,7 @@
             const sMap = new Map();
             allCourses.forEach(c => {
               const sid = c.subject_id || 0;
-              const sname = c.subject_name || 'Tiếng Anh';
+              const sname = c.subject_name || 'Đào tạo chung';
               if (!sMap.has(sid)) {
                 sMap.set(sid, { id: sid, name: sname, courses_count: 0 });
               }
@@ -1604,7 +1604,7 @@
         if (course) {
           if (detailCourseTitle) detailCourseTitle.textContent = course.title;
           if (detailSubjectBadge) {
-            detailSubjectBadge.textContent = course.subject_name ? `📚 ${course.subject_name}` : '📚 Tiếng Anh';
+            detailSubjectBadge.textContent = course.subject_name ? `📚 ${course.subject_name}` : '📚 Đào tạo chung';
           }
           if (detailLevelBadge) {
             detailLevelBadge.innerHTML = getLevelBadge(course.level);

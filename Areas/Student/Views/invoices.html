@@ -552,9 +552,9 @@
           <!-- Organization Header -->
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 1.125rem; border-bottom: 2px dashed #E2E8F0; padding-bottom: 0.875rem; flex-wrap: wrap;">
             <div>
-              <div style="font-size: 1rem; font-weight: 800; color: var(--primary-700);">TRUNG TÂM TIẾNG ANH ENGLISHLIST</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Hệ thống Đào tạo & Khảo thí chuẩn Quốc Tế</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Hotline: 1900 6868 • Email: support@englishlearning.example</div>
+              <div style="font-size: 1rem; font-weight: 800; color: var(--primary-700);">HỆ THỐNG TRUNG TÂM ĐÀO TẠO EDUVIET</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Hệ thống Đào tạo &amp; Khảo thí Đa Môn Học</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Hotline: 1900 6868 • Email: support@eduviet.edu.vn</div>
             </div>
             <div style="text-align: right;">
               <span class="badge badge-success" id="detail-status-badge" style="font-size: 0.75rem; padding: 4px 10px; font-weight: 700;">✓ ĐÃ THANH TOÁN</span>
@@ -595,7 +595,7 @@
               <tbody>
                 <tr style="border-bottom: 1px solid var(--border-color);">
                   <td style="padding: 0.75rem;">
-                    <strong style="color: #0F172A; display: block; font-size: 0.875rem;" id="detail-course-title">Tiếng anh</strong>
+                    <strong style="color: #0F172A; display: block; font-size: 0.875rem;" id="detail-course-title">Khóa học đào tạo</strong>
                     <div style="font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px;">
                       Lớp đăng ký: <span style="font-weight: 600; color: #2563EB;" id="detail-class-name">DCT123C5</span>
                       <span id="detail-class-code" style="color: var(--text-muted);">[TAVP]</span>
@@ -957,7 +957,7 @@
         document.getElementById('detail-student-email').textContent = studentEmail;
         document.getElementById('detail-payment-method').textContent = `${methodInfo.icon} ${methodInfo.label}`;
 
-        document.getElementById('detail-course-title').textContent = p.course_title || 'Khóa học tiếng Anh';
+        document.getElementById('detail-course-title').textContent = p.course_title || 'Khóa học đào tạo';
         document.getElementById('detail-class-name').textContent = p.class_name || 'Lớp học';
         document.getElementById('detail-class-code').textContent = p.class_code ? `[${p.class_code}]` : '';
         document.getElementById('detail-note').textContent = p.note || `Thanh toán học phí lớp ${p.class_name || ''}`;

@@ -583,9 +583,9 @@
     return `
       <div class="pdf-doc-header">
         <div class="pdf-org-block">
-          <div class="pdf-org-name">TRUNG TÂM ANH NGỮ ENGLISH LEARNING</div>
+          <div class="pdf-org-name">HỆ THỐNG TRUNG TÂM ĐÀO TẠO EDUVIET</div>
           <div class="pdf-org-dept">Phòng Quản trị Hệ thống &amp; Đào tạo</div>
-          <div class="pdf-org-contact">Hệ thống quản lý đào tạo EnglishAdmin</div>
+          <div class="pdf-org-contact">Hệ thống Trung tâm Đào tạo EduViet</div>
         </div>
         <div class="pdf-national-block">
           <div class="pdf-national-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
@@ -628,7 +628,7 @@
         </div>
       </div>
       <div class="pdf-doc-footer">
-        <span>Tài liệu trích xuất từ hệ thống quản lý EnglishAdmin</span>
+        <span>Tài liệu trích xuất từ Hệ thống Trung tâm Đào tạo EduViet</span>
         <span>Thời gian in: ${esc(now.full)}</span>
       </div>
     `;

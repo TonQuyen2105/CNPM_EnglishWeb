@@ -159,7 +159,7 @@ export class Router {
 
     // Cập nhật title trình duyệt nếu có
     if (matchedRoute.meta && matchedRoute.meta.title) {
-      document.title = `${matchedRoute.meta.title} - EnglishLearning`;
+      document.title = `${matchedRoute.meta.title} - Hệ thống Trung tâm Đào tạo EduViet`;
     }
 
     // Thực thi handler

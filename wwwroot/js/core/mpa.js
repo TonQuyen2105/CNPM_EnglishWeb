@@ -95,7 +95,7 @@ export async function initMpaPage({
 
   const currentUser = auth.getCurrentUser() || {};
   if (pageTitle) {
-    document.title = `${pageTitle} - EnglishLearning`;
+    document.title = `${pageTitle} - Hệ thống Trung tâm Đào tạo EduViet`;
   }
 
   // 3. Cập nhật thông tin User trên Topbar / Avatar
@@ -201,7 +201,7 @@ function setupDropdownsAndLogout(portal) {
       e.preventDefault();
       const confirmed = await confirmDialog({
         title: 'Đăng xuất tài khoản',
-        message: 'Bạn có chắc chắn muốn đăng xuất khỏi hệ thống EnglishLearning?',
+        message: 'Bạn có chắc chắn muốn đăng xuất khỏi Hệ thống Trung tâm Đào tạo EduViet?',
         confirmText: 'Đăng xuất',
         cancelText: 'Ở lại',
         type: 'info'

@@ -550,7 +550,7 @@ function initializeTeacherShell() {
     desktopMenu.setAttribute('aria-label', desktopMenu.title);
     desktopMenu.setAttribute('aria-expanded', String(!compact));
     sidebar.querySelectorAll('a').forEach(link => {
-      const name = link.matches('.brand-logo') ? 'EnglishLearning – Bảng điều khiển' : link.textContent.trim();
+      const name = link.matches('.brand-logo') ? 'Hệ thống Trung tâm Đào tạo EduViet – Bảng điều khiển' : link.textContent.trim();
       link.setAttribute('aria-label', name);
       if (compact) link.title = name;
       else link.removeAttribute('title');

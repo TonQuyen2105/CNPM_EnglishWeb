@@ -358,7 +358,7 @@
           <span class="search-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </span>
-          <input type="text" class="search-input" id="search-vocab-input" placeholder="Tìm theo từ tiếng Anh, phát âm, nghĩa tiếng Việt...">
+          <input type="text" class="search-input" id="search-vocab-input" placeholder="Tìm theo thuật ngữ, từ khóa, giải nghĩa...">
           <button type="button" class="search-clear-btn" id="search-clear-btn" title="Xóa tìm kiếm">✕</button>
         </div>
       </div>
@@ -471,7 +471,7 @@
                 </h2>
                 <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
                   <span id="card-phonetic" style="font-size: 1.125rem; color: #64748B; font-weight: 500;">/nɪˌɡoʊ.ʃiˈeɪ.ʃən/</span>
-                  <button type="button" id="btn-card-audio-front" class="audio-speaker-btn" title="Nghe phát âm tiếng Anh">🔊</button>
+                  <button type="button" id="btn-card-audio-front" class="audio-speaker-btn" title="Nghe phát âm">🔊</button>
                 </div>
               </div>
 
@@ -585,7 +585,7 @@
           <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
             <div class="form-group">
               <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
-                Từ tiếng Anh <span style="color: #EF4444;">*</span>
+                Thuật ngữ / Từ khóa <span style="color: #EF4444;">*</span>
               </label>
               <input type="text" class="form-control" id="create-word" placeholder="Ví dụ: Strategy" required>
             </div>
@@ -634,7 +634,7 @@
           <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
             <div class="form-group">
               <label class="form-label" style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; margin-bottom: 4px; display: block;">
-                Từ tiếng Anh <span style="color: #EF4444;">*</span>
+                Thuật ngữ / Từ khóa <span style="color: #EF4444;">*</span>
               </label>
               <input type="text" class="form-control" id="edit-word" required>
             </div>
@@ -1611,7 +1611,7 @@
           const example = document.getElementById('create-example').value.trim();
 
           if (!word || !meaning) {
-            showToast('Vui lòng nhập đầy đủ từ tiếng Anh và nghĩa tiếng Việt.', 'warning');
+            showToast('Vui lòng nhập đầy đủ thuật ngữ/từ khóa và giải nghĩa.', 'warning');
             return;
           }
 
@@ -1678,7 +1678,7 @@
           const example = document.getElementById('edit-example').value.trim();
 
           if (!word || !meaning) {
-            showToast('Vui lòng nhập đầy đủ từ tiếng Anh và nghĩa tiếng Việt.', 'warning');
+            showToast('Vui lòng nhập đầy đủ thuật ngữ/từ khóa và giải nghĩa.', 'warning');
             return;
           }
 

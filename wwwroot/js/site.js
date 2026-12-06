@@ -1103,7 +1103,7 @@ window.buildCourseDescriptionSuggestion = function (title, subjectName, level) {
   const matched = rules.find(r => r.match.test(combined));
   const knowledge = matched
     ? matched.knowledge
-    : `Trang bị kiến thức và kỹ năng trọng tâm của môn học "${cleanTitle || cleanSubject || 'Tiếng Anh'}"${cleanSubject ? ` thuộc khóa học ${cleanSubject}` : ''}.`;
+    : `Trang bị kiến thức và kỹ năng trọng tâm của môn học "${cleanTitle || cleanSubject || 'Đào tạo chuyên môn'}"${cleanSubject ? ` thuộc khóa học ${cleanSubject}` : ''}.`;
   const audience = matched
     ? (matched.audience[normLevel] || matched.audience.beginner)
     : (audienceByLevel[normLevel] || audienceByLevel.beginner);
