@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -202,7 +202,7 @@
         
   <div class="page-header">
     <div>
-      <h1 class="page-header-title">Phản hồi & Đánh giá từ học viên</h1>
+      <h1 class="page-header-title">Đánh giá môn học</h1>
     </div>
   </div>
 
@@ -234,31 +234,9 @@
     </div>
   </div>
 
-  <!-- Bộ lọc & Tìm kiếm -->
-  <div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-    <div class="grid grid-cols-12 gap-4 items-center">
-      <div class="col-span-5">
-        <input type="text" id="reviews-search-input" class="form-control" placeholder="Tìm theo tên học viên, môn học hoặc nội dung phản hồi...">
-      </div>
-      <div class="col-span-3">
-        <select id="reviews-course-filter" class="form-control">
-          <option value="0">Tất cả môn học</option>
-        </select>
-      </div>
-      <div class="col-span-2">
-        <select id="reviews-rating-filter" class="form-control">
-          <option value="0">Tất cả số sao</option>
-          <option value="5">5 sao</option>
-          <option value="4">4 sao</option>
-          <option value="3">3 sao</option>
-          <option value="2">2 sao</option>
-          <option value="1">1 sao</option>
-        </select>
-      </div>
-      <div class="col-span-2 text-right">
-        <button type="button" class="btn btn-secondary" id="btn-reset-reviews" style="width: 100%;">Đặt lại</button>
-      </div>
-    </div>
+  <!-- Thanh lọc động -->
+  <div class="card" style="padding: 0.875rem 1.25rem; margin-bottom: 1.25rem; overflow: visible;">
+    <div id="reviews-filter-bar"></div>
   </div>
 
   <div class="grid grid-cols-2 gap-6" id="reviews-grid">
@@ -278,7 +256,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -380,6 +359,7 @@
       let loadController = null;
       let currentPage = 1;
       const PAGE_SIZE = 8;
+      let reviewsFilterBuilder = null;
 
       function renderLoadingState() {
         const card = `
@@ -393,11 +373,9 @@
 
       function populateCourseFilter(courses) {
         if (!Array.isArray(courses)) return;
-        const select = document.getElementById('reviews-course-filter');
-        const current = select.value;
-        select.innerHTML = '<option value="0">Tất cả môn học</option>' +
-          courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
-        if (current) select.value = current;
+        if (reviewsFilterBuilder) {
+          reviewsFilterBuilder.updateFacetOptions('courseId', courses.map(c => ({ value: String(c.id), label: c.title })));
+        }
       }
 
       function renderReviews(items) {
@@ -483,14 +461,14 @@
         }
 
         try {
+          const filterState = reviewsFilterBuilder ? reviewsFilterBuilder.getState() : { search: '', filtersParam: '' };
           const params = new URLSearchParams({
-            search: (document.getElementById('reviews-search-input').value || '').trim(),
-            courseId: document.getElementById('reviews-course-filter').value || '0',
-            rating: document.getElementById('reviews-rating-filter').value || '0',
             page: String(currentPage),
             pageSize: String(PAGE_SIZE),
             lookups: String(needLookups)
           });
+          if (filterState.search) params.set('search', filterState.search);
+          if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
 
           const data = await fetchJson(`/Admin/api/Reviews/List?${params.toString()}`, { signal: controller.signal });
           if (needLookups && Array.isArray(data.courses)) {
@@ -530,31 +508,37 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
-        loadReviews();
+        reviewsFilterBuilder = window.AdminSmartFilter.create({
+          container: '#reviews-filter-bar',
+          searchPlaceholder: 'Tìm đánh giá...',
+          facets: [
+            {
+              key: 'rating',
+              label: 'Số sao',
+              type: 'multi',
+              options: [
+                { value: '5', label: '5 ★' },
+                { value: '4', label: '4 ★' },
+                { value: '3', label: '3 ★' },
+                { value: '2', label: '2 ★' },
+                { value: '1', label: '1 ★' }
+              ]
+            },
+            { key: 'courseId', label: 'Môn học', type: 'multi', searchable: true, options: [] },
+            {
+              key: 'createdAt',
+              label: 'Ngày gửi',
+              type: 'dateRange',
+              presets: ['today', 'thisMonth', 'thisQuarter', 'thisYear']
+            }
+          ],
+          onChange: () => {
+            currentPage = 1;
+            loadReviews();
+          }
+        });
 
-        const debouncedSearch = debounce(() => {
-          currentPage = 1;
-          loadReviews();
-        }, 300);
-        document.getElementById('reviews-search-input').addEventListener('input', debouncedSearch);
-        document.getElementById('reviews-course-filter').addEventListener('change', () => {
-          debouncedSearch.cancel();
-          currentPage = 1;
-          loadReviews();
-        });
-        document.getElementById('reviews-rating-filter').addEventListener('change', () => {
-          debouncedSearch.cancel();
-          currentPage = 1;
-          loadReviews();
-        });
-        document.getElementById('btn-reset-reviews').addEventListener('click', () => {
-          debouncedSearch.cancel();
-          currentPage = 1;
-          document.getElementById('reviews-search-input').value = '';
-          document.getElementById('reviews-course-filter').value = '0';
-          document.getElementById('reviews-rating-filter').value = '0';
-          loadReviews();
-        });
+        loadReviews();
 
         document.getElementById('reviews-pagination').addEventListener('click', (e) => {
           const pageBtn = e.target.closest('[data-page]');

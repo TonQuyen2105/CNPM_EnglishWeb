@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -255,7 +255,7 @@
         
         <div class="page-header">
           <div>
-            <h1 class="page-header-title">Quản lý kỳ thi &amp; phòng thi</h1>
+            <h1 class="page-header-title">Đề thi &amp; Kiểm tra</h1>
           </div>
           <div class="page-header-actions">
             <button type="button" class="btn btn-primary" id="btn-open-create-exam" data-modal-target="modal-exam">+ Mở phòng thi</button>
@@ -282,30 +282,9 @@
           </div>
         </div>
 
-        <!-- Bộ lọc & Tìm kiếm -->
-        <div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
-          <div class="grid grid-cols-12 gap-4 items-center">
-            <div class="col-span-5">
-              <input type="text" id="exams-search-input" class="form-control" placeholder="Tìm tên kỳ thi, môn học hoặc giảng viên của môn...">
-            </div>
-            <div class="col-span-3">
-              <select id="exams-course-filter" class="form-control">
-                <option value="0">Tất cả môn học</option>
-              </select>
-            </div>
-            <div class="col-span-2">
-              <select id="exams-status-filter" class="form-control">
-                <option value="all">Tất cả trạng thái</option>
-                <option value="open">Đang mở thi</option>
-                <option value="scheduled">Chờ đến giờ mở</option>
-                <option value="expired">Đã đóng kỳ thi</option>
-                <option value="draft">Chờ soạn đề / Đang ẩn</option>
-              </select>
-            </div>
-            <div class="col-span-2 text-right">
-              <button type="button" class="btn btn-secondary" id="btn-reset-exams" style="width: 100%;">Đặt lại</button>
-            </div>
-          </div>
+        <!-- Thanh lọc động -->
+        <div class="card" style="padding: 0.875rem 1.25rem; margin-bottom: 1.25rem; overflow: visible;">
+          <div id="exams-filter-bar"></div>
         </div>
 
         <div class="card" style="padding: 0; overflow: hidden;">
@@ -379,13 +358,9 @@
             </div>
           </div>
 
-          <div style="padding: 0.55rem 0.875rem; border-radius: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; font-size: 0.78rem; color: #1E3A8A; margin-bottom: 0.875rem;">
-            Quá giờ kết thúc hệ thống tự đóng phòng thi; câu hỏi, thời lượng và điểm đạt do giảng viên thiết lập.
-          </div>
-
           <div class="form-group">
             <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Ghi chú / Quy chế phòng thi</label>
-            <textarea id="exam-description" class="form-control" rows="2" maxlength="1700" placeholder="Ghi chú phạm vi kỳ thi hoặc quy định phòng thi cho giảng viên và học viên..."></textarea>
+            <textarea id="exam-description" class="form-control" rows="2" maxlength="1700" placeholder="Ghi chú phạm vi hoặc quy định phòng thi..."></textarea>
           </div>
         </div>
         <div class="modal-footer">
@@ -446,7 +421,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -646,6 +622,7 @@
       let detailController = null;
       let attemptController = null;
       let currentExamDetail = null;
+      let examsFilterBuilder = null;
 
       function showFormError(msg) {
         const box = document.getElementById('exam-form-error');
@@ -656,14 +633,11 @@
 
       function populateLookups(courses) {
         if (Array.isArray(courses)) {
-          const filterSel = document.getElementById('exams-course-filter');
+          if (examsFilterBuilder) {
+            examsFilterBuilder.updateFacetOptions('courseId', courses.map(c => ({ value: String(c.id), label: c.title })));
+          }
           const formSel = document.getElementById('exam-course-id');
-          const curFilter = filterSel.value;
           const curForm = formSel.value;
-          filterSel.innerHTML = '<option value="0">Tất cả môn học</option>' +
-            courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
-          if (curFilter && courses.some(c => String(c.id) === curFilter)) filterSel.value = curFilter;
-
           formSel.innerHTML = '<option value="">-- Chọn môn học --</option>' +
             courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)} (${c.teacherCount ?? 0} giảng viên)</option>`).join('');
           if (curForm && courses.some(c => String(c.id) === curForm)) formSel.value = curForm;
@@ -1166,12 +1140,12 @@
         }
 
         try {
+          const filterState = examsFilterBuilder ? examsFilterBuilder.getState() : { search: '', filtersParam: '' };
           const params = new URLSearchParams({
-            search: (document.getElementById('exams-search-input').value || '').trim(),
-            courseId: document.getElementById('exams-course-filter').value || '0',
-            published: document.getElementById('exams-status-filter').value || 'all',
             lookups: String(needLookups)
           });
+          if (filterState.search) params.set('search', filterState.search);
+          if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
 
           const data = await fetchJson(`/Admin/api/Exams/List?${params.toString()}`, { signal: controller.signal });
           examsCache = Array.isArray(data.items) ? data.items : [];
@@ -1196,24 +1170,47 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
+        examsFilterBuilder = window.AdminSmartFilter.create({
+          container: '#exams-filter-bar',
+          searchPlaceholder: 'Tìm kỳ thi...',
+          facets: [
+            { key: 'courseId', label: 'Môn học', type: 'multi', searchable: true, options: [] },
+            {
+              key: 'isPublished',
+              label: 'Trạng thái',
+              type: 'multi',
+              options: [
+                { value: 'published', label: 'Đang mở' },
+                { value: 'draft', label: 'Đang ẩn' }
+              ]
+            },
+            {
+              key: 'durationMinutes',
+              label: 'Thời lượng',
+              type: 'numberRange',
+              unit: 'phút',
+              step: 5,
+              presets: [
+                { label: '≤ 30p', max: 30 },
+                { label: '31–60p', min: 31, max: 60 },
+                { label: '> 60p', min: 61 }
+              ]
+            },
+            {
+              key: 'passScore',
+              label: 'Điểm đạt',
+              type: 'numberRange',
+              step: 0.5,
+              presets: [
+                { label: '≥ 5', min: 5 },
+                { label: '≥ 7', min: 7 }
+              ]
+            }
+          ],
+          onChange: () => loadExams()
+        });
+
         loadExams();
-
-        const debouncedSearch = debounce(loadExams, 300);
-        document.getElementById('exams-search-input').addEventListener('input', debouncedSearch);
-        ['exams-course-filter', 'exams-status-filter'].forEach(id => {
-          document.getElementById(id).addEventListener('change', () => {
-            debouncedSearch.cancel();
-            loadExams();
-          });
-        });
-
-        document.getElementById('btn-reset-exams').addEventListener('click', () => {
-          debouncedSearch.cancel();
-          document.getElementById('exams-search-input').value = '';
-          document.getElementById('exams-course-filter').value = '0';
-          document.getElementById('exams-status-filter').value = 'all';
-          loadExams();
-        });
 
         document.getElementById('btn-open-create-exam').addEventListener('click', () => {
           openCreateMode();

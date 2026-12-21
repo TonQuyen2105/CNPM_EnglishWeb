@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Linq.Expressions;
 using System.Security;
 using System.Text;
 using System.Xml.Linq;
@@ -90,6 +91,56 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         public static string BuildContainsLikePattern(string term)
         {
             return $"%{EscapeLikePattern(term)}%";
+        }
+
+        /// <summary>
+        /// Ghép danh sách biểu thức điều kiện bằng phép OR (Expression.OrElse),
+        /// đồng nhất ParameterExpression để EF Core dịch 100% sang SQL WHERE (dk1 OR dk2 ...).
+        /// </summary>
+        public static Expression<Func<T, bool>> CombineWithOr<T>(IReadOnlyList<Expression<Func<T, bool>>> expressions)
+        {
+            if (expressions.Count == 0)
+            {
+                return _ => true;
+            }
+
+            if (expressions.Count == 1)
+            {
+                return expressions[0];
+            }
+
+            var parameter = Expression.Parameter(typeof(T), "x");
+            Expression? combinedBody = null;
+
+            foreach (var expr in expressions)
+            {
+                var rebound = ReplaceParameterVisitor.Replace(expr.Body, expr.Parameters[0], parameter);
+                combinedBody = combinedBody is null ? rebound : Expression.OrElse(combinedBody, rebound);
+            }
+
+            return Expression.Lambda<Func<T, bool>>(combinedBody!, parameter);
+        }
+
+        private sealed class ReplaceParameterVisitor : ExpressionVisitor
+        {
+            private readonly ParameterExpression _source;
+            private readonly ParameterExpression _target;
+
+            private ReplaceParameterVisitor(ParameterExpression source, ParameterExpression target)
+            {
+                _source = source;
+                _target = target;
+            }
+
+            public static Expression Replace(Expression body, ParameterExpression source, ParameterExpression target)
+            {
+                return new ReplaceParameterVisitor(source, target).Visit(body);
+            }
+
+            protected override Expression VisitParameter(ParameterExpression node)
+            {
+                return node == _source ? _target : base.VisitParameter(node);
+            }
         }
 
         /// <summary>

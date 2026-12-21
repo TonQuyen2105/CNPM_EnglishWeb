@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -626,59 +626,13 @@
     </div>
   </div>
 
-  <!-- Thanh tìm kiếm & lọc -->
-  <div class="card" style="padding: 0.875rem 1.25rem; margin-bottom: 1.25rem;">
+  <!-- Thanh tìm kiếm & bộ lọc động -->
+  <div class="card" style="padding: 0.875rem 1.25rem; margin-bottom: 1.25rem; overflow: visible;">
     <div id="classes-course-filter-banner" style="display: none; margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 6px; background: #EFF6FF; border: 1px solid #BFDBFE; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.8125rem;">
       <span id="classes-course-filter-label" style="color: #1E3A8A; font-weight: 600;">Đang lọc theo môn học</span>
       <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-course-filter">Xem tất cả lớp</button>
     </div>
-    <div style="display: flex; gap: 0.625rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
-      <div class="input-with-icon" style="flex: 1 1 240px; min-width: 220px; max-width: 340px;">
-        <span class="input-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        </span>
-        <input type="text" id="classes-search-input" class="form-control" placeholder="Tìm theo mã lớp, tên lớp hoặc môn học...">
-      </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: nowrap; align-items: center; flex: 0 1 auto; overflow-x: auto;">
-        <select id="classes-course-filter" class="form-control" style="width: 185px; flex: 0 0 auto;">
-          <option value="0">Tất cả môn học</option>
-        </select>
-        <select id="classes-teacher-filter" class="form-control" style="width: 175px; flex: 0 0 auto;">
-          <option value="0">Tất cả giảng viên</option>
-        </select>
-        <select id="classes-status-filter" class="form-control" style="width: 160px; flex: 0 0 auto;">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="upcoming">Sắp diễn ra</option>
-          <option value="ongoing">Đang diễn ra</option>
-          <option value="completed">Đã kết thúc</option>
-          <option value="cancelled">Đã hủy</option>
-        </select>
-        <button type="button" class="btn btn-sm btn-secondary" id="btn-toggle-classes-adv-filter" style="height: 38px; padding: 0 12px; white-space: nowrap; flex: 0 0 auto;">Tìm nâng cao</button>
-        <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-classes-filter" style="height: 38px; padding: 0 12px; white-space: nowrap; flex: 0 0 auto;">Đặt lại</button>
-      </div>
-    </div>
-
-    <!-- Khay Tìm kiếm nâng cao Lớp học -->
-    <div id="classes-adv-filter-tray" style="display: none; margin-top: 0.75rem; padding: 0.75rem 0.875rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px;">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem;">
-        <div>
-          <label class="form-label" for="classes-start-from" style="font-size: 0.76rem; margin-bottom: 4px;">Khai giảng từ</label>
-          <input type="date" id="classes-start-from" class="form-control" style="height: 35px; font-size: 0.8125rem;">
-        </div>
-        <div>
-          <label class="form-label" for="classes-start-to" style="font-size: 0.76rem; margin-bottom: 4px;">Khai giảng đến</label>
-          <input type="date" id="classes-start-to" class="form-control" style="height: 35px; font-size: 0.8125rem;">
-        </div>
-        <div>
-          <label class="form-label" for="classes-min-price" style="font-size: 0.76rem; margin-bottom: 4px;">Học phí từ (₫)</label>
-          <input type="number" id="classes-min-price" class="form-control" min="0" step="100000" placeholder="0" style="height: 35px; font-size: 0.8125rem;">
-        </div>
-        <div>
-          <label class="form-label" for="classes-max-price" style="font-size: 0.76rem; margin-bottom: 4px;">Học phí đến (₫)</label>
-          <input type="number" id="classes-max-price" class="form-control" min="0" step="100000" placeholder="20.000.000" style="height: 35px; font-size: 0.8125rem;">
-        </div>
-      </div>
-    </div>
+    <div id="classes-filter-bar"></div>
   </div>
 
   <div class="card" style="padding: 0; overflow: hidden;">
@@ -726,17 +680,16 @@
             <div class="cls-info-col">
               <div class="cls-col-heading">
                 <span class="cls-col-title">1. Thông tin lớp học</span>
-                <span style="font-size: 0.74rem; color: var(--text-muted);">Điền thông tin &amp; khoảng ngày mở lớp</span>
               </div>
 
               <div class="grid grid-cols-2 gap-4 cls-info-row">
                 <div class="form-group">
                   <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Mã lớp học <span class="required" style="color:red;">*</span></label>
-                  <input type="text" id="cls-code" class="form-control" placeholder="Ví dụ: IELTS-A02" maxlength="50" required>
+                  <input type="text" id="cls-code" class="form-control" placeholder="VD: EV-A01" maxlength="50" required>
                 </div>
                 <div class="form-group">
                   <label class="form-label" style="font-weight: 600; font-size: 0.84rem;">Tên lớp học <span class="required" style="color:red;">*</span></label>
-                  <input type="text" id="cls-name" class="form-control" placeholder="Ví dụ: Luyện Thi IELTS 6.5+" maxlength="150" required>
+                  <input type="text" id="cls-name" class="form-control" placeholder="VD: Tiếng Anh Giao tiếp A1" maxlength="150" required>
                 </div>
               </div>
 
@@ -809,7 +762,6 @@
 
               <!-- Bước A (khi chưa chọn phòng): Lưới thẻ Phòng học khả dụng -->
               <div id="cls-room-cards-wrap">
-                <div class="cls-room-cards-hint">Chọn một phòng học bên dưới để mở bảng Thời khóa biểu riêng của phòng đó (hoặc giữ trống nếu muốn xếp lịch sau):</div>
                 <div id="cls-room-cards-grid" class="cls-room-cards-grid"></div>
               </div>
 
@@ -882,9 +834,9 @@
       <div class="modal-body" style="max-height: 76vh; overflow-y: auto;">
         <div style="padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--neutral-50); margin-bottom: 1.25rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 8px; flex-wrap: wrap;">
-            <strong id="ts-form-heading" style="font-size: 0.9rem;">Thêm ca học mới (Ca 1, Ca 2, Ca 3...)</strong>
+            <strong id="ts-form-heading" style="font-size: 0.9rem;">Thêm ca học mới</strong>
             <div style="display: inline-flex; gap: 6px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-seed-default-timeslots" style="border-color: #93C5FD; color: #1D4ED8; background: #EFF6FF;" title="Tạo nhanh Ca 1 -> Ca 6 mẫu vào bảng time_slots nếu vừa reset dữ liệu">Tạo nhanh Ca 1 - Ca 6 mẫu</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-seed-default-timeslots" style="border-color: #93C5FD; color: #1D4ED8; background: #EFF6FF;" title="Tạo nhanh Ca 1 - Ca 6 mẫu">Tạo ca mẫu</button>
               <button type="button" class="btn btn-sm btn-secondary" id="btn-cancel-edit-timeslot" style="display: none;">Hủy sửa</button>
             </div>
           </div>
@@ -927,7 +879,7 @@
                 <label class="form-label" style="font-weight: 600; font-size: 0.8125rem;">Mô tả / Ghi chú</label>
                 <input type="text" id="ts-description" class="form-control" placeholder="Tùy chọn (ví dụ: Ca sáng 1, Ca chiều...)" maxlength="500">
               </div>
-              <button type="submit" class="btn btn-primary" id="ts-submit-btn">Lưu vào bảng time_slots</button>
+              <button type="submit" class="btn btn-primary" id="ts-submit-btn">Lưu ca học</button>
             </div>
           </form>
         </div>
@@ -958,7 +910,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       // ===== Helpers dùng chung =====
@@ -1114,6 +1067,7 @@
       let pendingCreateDay = parseInt(initialUrlParams.get('day') || '', 10) || 0;
       let pendingCreateScheduleDays = (initialUrlParams.get('scheduleDays') || '').toLowerCase();
       let selectedDaysSet = new Set();
+      let classesFilterBuilder = null;
 
       function toDateInputValue(value) {
         if (!value) return '';
@@ -1907,19 +1861,12 @@
 
         const courseSelect = document.getElementById('cls-course-id');
         const teacherSelect = document.getElementById('cls-teacher-id');
-        const courseFilterEl = document.getElementById('classes-course-filter');
-        const teacherFilterEl = document.getElementById('classes-teacher-filter');
 
         courseSelect.innerHTML = coursesList.length === 0
           ? '<option value="">-- Chưa có môn học --</option>'
           : coursesList.map(c => `<option value="${c.id}" data-price="${c.price}">${escapeHtml(c.title)} (${formatCurrency(c.price)})</option>`).join('');
 
-        courseFilterEl.innerHTML = '<option value="0">Tất cả môn học</option>' +
-          coursesList.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
-
-        if (activeCourseFilter && coursesList.some(c => String(c.id) === String(activeCourseFilter))) {
-          courseFilterEl.value = String(activeCourseFilter);
-        } else if (activeCourseFilter === '0') {
+        if (activeCourseFilter === '0') {
           activeCourseFilter = '';
         }
 
@@ -1940,13 +1887,13 @@
             return `<option value="${t.id}">${escapeHtml(t.fullName)}${qual}</option>`;
           }).join('');
 
-        teacherFilterEl.innerHTML = '<option value="0">Tất cả giảng viên</option>' +
-          teachersList.map(t => `<option value="${t.id}">${escapeHtml(t.fullName)}</option>`).join('');
-
-        if (activeTeacherFilter && teachersList.some(t => String(t.id) === String(activeTeacherFilter))) {
-          teacherFilterEl.value = String(activeTeacherFilter);
-        } else if (activeTeacherFilter === '0') {
+        if (activeTeacherFilter === '0') {
           activeTeacherFilter = '';
+        }
+
+        if (classesFilterBuilder) {
+          classesFilterBuilder.updateFacetOptions('courseId', coursesList.map(c => ({ value: String(c.id), label: c.title })));
+          classesFilterBuilder.updateFacetOptions('teacherId', teachersList.map(t => ({ value: String(t.id), label: t.fullName })));
         }
 
         dropdownsLoaded = true;
@@ -2009,14 +1956,8 @@
       }
 
       function hasActiveFilter() {
-        return !!activeCourseFilter ||
-          !!activeTeacherFilter ||
-          !!document.getElementById('classes-search-input').value.trim() ||
-          document.getElementById('classes-status-filter').value !== 'all' ||
-          !!document.getElementById('classes-start-from').value ||
-          !!document.getElementById('classes-start-to').value ||
-          !!document.getElementById('classes-min-price').value.trim() ||
-          !!document.getElementById('classes-max-price').value.trim();
+        const st = classesFilterBuilder ? classesFilterBuilder.getState() : { search: '', groups: [] };
+        return !!st.search || (st.groups && st.groups.length > 0);
       }
 
       function renderClasses(items) {
@@ -2094,22 +2035,16 @@
           tbody.style.opacity = '0.55';
         }
 
-        const search = document.getElementById('classes-search-input').value.trim();
-        const status = document.getElementById('classes-status-filter').value;
-        const startDateFrom = document.getElementById('classes-start-from').value;
-        const startDateTo = document.getElementById('classes-start-to').value;
-        const minPrice = document.getElementById('classes-min-price').value.trim();
-        const maxPrice = document.getElementById('classes-max-price').value.trim();
+        const filterState = classesFilterBuilder ? classesFilterBuilder.getState() : { search: '', groups: [], filtersParam: '' };
+        const courseGroup = (filterState.groups || []).find(g => g.field === 'courseId' && Array.isArray(g.values) && g.values.length === 1);
+        const teacherGroup = (filterState.groups || []).find(g => g.field === 'teacherId' && Array.isArray(g.values) && g.values.length === 1);
+        activeCourseFilter = courseGroup ? courseGroup.values[0] : '';
+        activeTeacherFilter = teacherGroup ? teacherGroup.values[0] : '';
+        syncCourseFilterBanner();
 
         const params = new URLSearchParams();
-        if (activeCourseFilter && activeCourseFilter !== '0') params.set('courseId', activeCourseFilter);
-        if (activeTeacherFilter && activeTeacherFilter !== '0') params.set('teacherId', activeTeacherFilter);
-        if (status && status !== 'all') params.set('status', status);
-        if (search) params.set('search', search);
-        if (startDateFrom) params.set('startDateFrom', startDateFrom);
-        if (startDateTo) params.set('startDateTo', startDateTo);
-        if (minPrice !== '') params.set('minPrice', minPrice);
-        if (maxPrice !== '') params.set('maxPrice', maxPrice);
+        if (filterState.search) params.set('search', filterState.search);
+        if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
         if (dropdownsLoaded) params.set('lookups', 'false');
 
         try {
@@ -2293,81 +2228,85 @@
       document.addEventListener('DOMContentLoaded', () => {
         bindModalKeyboardAndGuard();
         initDefaultDates();
+
+        const initGroups = [];
+        if (activeCourseFilter && activeCourseFilter !== '0') {
+          initGroups.push({ field: 'courseId', join: 'and', values: [String(activeCourseFilter)] });
+        }
+        if (activeTeacherFilter && activeTeacherFilter !== '0') {
+          initGroups.push({ field: 'teacherId', join: 'and', values: [String(activeTeacherFilter)] });
+        }
+
+        classesFilterBuilder = window.AdminSmartFilter.create({
+          container: '#classes-filter-bar',
+          searchPlaceholder: 'Tìm lớp học...',
+          initialGroups: initGroups,
+          facets: [
+            {
+              key: 'status',
+              label: 'Trạng thái',
+              type: 'multi',
+              options: [
+                { value: 'upcoming', label: 'Sắp diễn ra' },
+                { value: 'ongoing', label: 'Đang diễn ra' },
+                { value: 'completed', label: 'Đã kết thúc' },
+                { value: 'cancelled', label: 'Đã hủy' }
+              ]
+            },
+            { key: 'courseId', label: 'Môn học', type: 'multi', searchable: true, options: [] },
+            { key: 'teacherId', label: 'Giảng viên', type: 'multi', searchable: true, options: [] },
+            {
+              key: 'price',
+              label: 'Học phí',
+              type: 'numberRange',
+              unit: '₫',
+              step: 100000,
+              presets: [
+                { label: '< 2tr', max: 2000000 },
+                { label: '2–5tr', min: 2000000, max: 5000000 },
+                { label: '> 5tr', min: 5000000 }
+              ]
+            },
+            {
+              key: 'startDate',
+              label: 'Khai giảng',
+              type: 'dateRange',
+              presets: ['today', 'thisMonth', 'thisQuarter', 'thisYear']
+            }
+          ],
+          onChange: () => {
+            const st = classesFilterBuilder.getState();
+            const cGroup = (st.groups || []).find(g => g.field === 'courseId' && Array.isArray(g.values) && g.values.length === 1);
+            const tGroup = (st.groups || []).find(g => g.field === 'teacherId' && Array.isArray(g.values) && g.values.length === 1);
+            activeCourseFilter = cGroup ? cGroup.values[0] : '';
+            activeTeacherFilter = tGroup ? tGroup.values[0] : '';
+            syncCourseFilterBanner();
+            syncUrlFilters();
+            loadClasses();
+          }
+        });
+
         loadClasses();
 
-        const searchInput = document.getElementById('classes-search-input');
-        const debouncedLoad = debounce(loadClasses, 300);
-
         const resetAllFilters = () => {
-          debouncedLoad.cancel();
           activeCourseFilter = '';
           activeTeacherFilter = '';
-          searchInput.value = '';
-          document.getElementById('classes-course-filter').value = '0';
-          document.getElementById('classes-teacher-filter').value = '0';
-          document.getElementById('classes-status-filter').value = 'all';
-          document.getElementById('classes-start-from').value = '';
-          document.getElementById('classes-start-to').value = '';
-          document.getElementById('classes-min-price').value = '';
-          document.getElementById('classes-max-price').value = '';
+          if (classesFilterBuilder) classesFilterBuilder.reset(true);
           syncCourseFilterBanner();
           syncUrlFilters();
           loadClasses();
         };
 
-        document.getElementById('btn-toggle-classes-adv-filter').addEventListener('click', (e) => {
-          const tray = document.getElementById('classes-adv-filter-tray');
-          const isOpen = tray.style.display !== 'none';
-          tray.style.display = isOpen ? 'none' : 'block';
-          e.currentTarget.classList.toggle('btn-primary', !isOpen);
-          e.currentTarget.classList.toggle('btn-secondary', isOpen);
-        });
-
-        document.getElementById('classes-start-from').addEventListener('change', () => {
-          debouncedLoad.cancel();
-          loadClasses();
-        });
-        document.getElementById('classes-start-to').addEventListener('change', () => {
-          debouncedLoad.cancel();
-          loadClasses();
-        });
-        document.getElementById('classes-min-price').addEventListener('input', debouncedLoad);
-        document.getElementById('classes-max-price').addEventListener('input', debouncedLoad);
-
-        document.getElementById('btn-reset-classes-filter').addEventListener('click', resetAllFilters);
-        document.getElementById('classes-course-filter').addEventListener('change', (e) => {
-          debouncedLoad.cancel();
-          activeCourseFilter = e.target.value === '0' ? '' : e.target.value;
-          syncCourseFilterBanner();
-          syncUrlFilters();
-          loadClasses();
-        });
-        document.getElementById('classes-teacher-filter').addEventListener('change', (e) => {
-          debouncedLoad.cancel();
-          activeTeacherFilter = e.target.value === '0' ? '' : e.target.value;
-          syncUrlFilters();
-          loadClasses();
-        });
-        document.getElementById('classes-status-filter').addEventListener('change', () => {
-          debouncedLoad.cancel();
-          loadClasses();
-        });
-        searchInput.addEventListener('input', debouncedLoad);
-        searchInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            debouncedLoad.cancel();
+        document.getElementById('btn-clear-course-filter').addEventListener('click', () => {
+          activeCourseFilter = '';
+          if (classesFilterBuilder) {
+            const remaining = (classesFilterBuilder.getState().groups || []).filter(g => g.field !== 'courseId');
+            classesFilterBuilder.setGroups(remaining, false);
+          } else {
+            syncCourseFilterBanner();
+            syncUrlFilters();
             loadClasses();
           }
-        });
-
-        document.getElementById('btn-clear-course-filter').addEventListener('click', () => {
-          debouncedLoad.cancel();
-          activeCourseFilter = '';
-          document.getElementById('classes-course-filter').value = '0';
-          syncCourseFilterBanner();
-          syncUrlFilters();
-          loadClasses();
         });
 
         document.getElementById('classes-tbody').addEventListener('click', async (e) => {
@@ -2663,8 +2602,8 @@
           setTime24Value('end', '');
           document.getElementById('ts-active').value = 'true';
           document.getElementById('ts-description').value = '';
-          document.getElementById('ts-form-heading').textContent = 'Thêm ca học mới (Ca 1, Ca 2, Ca 3...)';
-          document.getElementById('ts-submit-btn').textContent = 'Lưu vào bảng time_slots';
+          document.getElementById('ts-form-heading').textContent = 'Thêm ca học mới';
+          document.getElementById('ts-submit-btn').textContent = 'Lưu ca học';
           document.getElementById('btn-cancel-edit-timeslot').style.display = 'none';
           showTimeSlotError('');
         }

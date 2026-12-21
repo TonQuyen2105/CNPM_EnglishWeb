@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -206,7 +206,7 @@
         
   <div class="page-header" style="flex-wrap: wrap; gap: 0.75rem;">
     <div>
-      <h1 class="page-header-title">Quản lý phòng học & cơ sở vật chất</h1>
+      <h1 class="page-header-title">Phòng học</h1>
     </div>
     <div class="page-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
       <button type="button" class="btn btn-secondary" id="btn-open-manage-timeslots">Quản lý ca học</button>
@@ -322,9 +322,9 @@
       <div class="modal-body" style="max-height: 76vh; overflow-y: auto;">
         <div style="padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--neutral-50); margin-bottom: 1.25rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 8px; flex-wrap: wrap;">
-            <strong id="ts-form-heading" style="font-size: 0.9rem;">Thêm ca học mới (Ca 1, Ca 2, Ca 3...)</strong>
+            <strong id="ts-form-heading" style="font-size: 0.9rem;">Thêm ca học mới</strong>
             <div style="display: inline-flex; gap: 6px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-seed-default-timeslots" style="border-color: #93C5FD; color: #1D4ED8; background: #EFF6FF;" title="Tạo nhanh Ca 1 -> Ca 6 mẫu vào bảng time_slots nếu vừa reset dữ liệu">Tạo nhanh Ca 1 - Ca 6 mẫu</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-seed-default-timeslots" style="border-color: #93C5FD; color: #1D4ED8; background: #EFF6FF;" title="Tạo nhanh Ca 1 - Ca 6 mẫu">Tạo ca mẫu</button>
               <button type="button" class="btn btn-sm btn-secondary" id="btn-cancel-edit-timeslot" style="display: none;">Hủy sửa</button>
             </div>
           </div>
@@ -367,7 +367,7 @@
                 <label class="form-label" style="font-weight: 600; font-size: 0.8125rem;">Mô tả / Ghi chú</label>
                 <input type="text" id="ts-description" class="form-control" placeholder="Tùy chọn (ví dụ: Ca sáng 1, Ca chiều...)" maxlength="500">
               </div>
-              <button type="submit" class="btn btn-primary" id="ts-submit-btn">Lưu vào bảng time_slots</button>
+              <button type="submit" class="btn btn-primary" id="ts-submit-btn">Lưu ca học</button>
             </div>
           </form>
         </div>
@@ -398,7 +398,7 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
   <script>
     (function () {
       // ===== Helpers dùng chung =====
@@ -1167,8 +1167,8 @@
           setTime24Value('end', '');
           document.getElementById('ts-active').value = 'true';
           document.getElementById('ts-description').value = '';
-          document.getElementById('ts-form-heading').textContent = 'Thêm ca học mới (Ca 1, Ca 2, Ca 3...)';
-          document.getElementById('ts-submit-btn').textContent = 'Lưu vào bảng time_slots';
+          document.getElementById('ts-form-heading').textContent = 'Thêm ca học mới';
+          document.getElementById('ts-submit-btn').textContent = 'Lưu ca học';
           document.getElementById('btn-cancel-edit-timeslot').style.display = 'none';
           showTimeSlotError('');
         }

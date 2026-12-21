@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using CNPM_EnglishLearning.Data;
 using CNPM_EnglishLearning.Models.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -41,7 +42,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             string? status = "all",
             int page = 1,
             int pageSize = 10,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            [FromQuery] string? filters = null)
         {
             try
             {
@@ -73,11 +75,18 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var term = search.Trim().ToLower();
-                    query = query.Where(v =>
-                        v.Code.ToLower().Contains(term) ||
-                        v.Title.ToLower().Contains(term) ||
-                        (v.Description != null && v.Description.ToLower().Contains(term)));
+                    var searchExpr = AdminSmartFilterEngine.BuildSearchExpression<Voucher>(search, term =>
+                    {
+                        var pat = AdminSmartFilterEngine.BuildContainsLikePattern(term);
+                        return v =>
+                            EF.Functions.ILike(v.Code, pat, "\\") ||
+                            EF.Functions.ILike(v.Title, pat, "\\") ||
+                            (v.Description != null && EF.Functions.ILike(v.Description, pat, "\\"));
+                    });
+                    if (searchExpr != null)
+                    {
+                        query = query.Where(searchExpr);
+                    }
                 }
 
                 if (!string.IsNullOrWhiteSpace(scope) && !scope.Equals("all", StringComparison.OrdinalIgnoreCase))
@@ -111,6 +120,74 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                             query = query.Where(v => v.IsActive && v.ValidFrom > nowUtc);
                             break;
                     }
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    query = AdminSmartFilterEngine.ApplyFacetExpressions(query, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "ispublic":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return v => v.IsPublic == expected;
+                            }
+                            case "status":
+                            {
+                                var statuses = AdminSmartFilterEngine.ParseLowerStringValues(g);
+                                if (statuses.Count == 0) return null;
+                                var exprs = new List<Expression<Func<Voucher, bool>>>();
+                                foreach (var st in statuses)
+                                {
+                                    switch (st)
+                                    {
+                                        case "active":
+                                            exprs.Add(v => v.IsActive && v.ValidFrom <= nowUtc && v.ValidUntil >= nowUtc);
+                                            break;
+                                        case "upcoming":
+                                            exprs.Add(v => v.IsActive && v.ValidFrom > nowUtc);
+                                            break;
+                                        case "expired":
+                                            exprs.Add(v => v.IsActive && v.ValidUntil < nowUtc);
+                                            break;
+                                        case "inactive":
+                                            exprs.Add(v => !v.IsActive);
+                                            break;
+                                    }
+                                }
+                                return AdminSmartFilterEngine.CombineOrExpressions(exprs);
+                            }
+                            case "discounttype":
+                            {
+                                var types = AdminSmartFilterEngine.ParseLowerStringValues(g);
+                                return types.Count == 0 ? null : v => types.Contains(v.DiscountType.ToLower());
+                            }
+                            case "discountvalue":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var hasMin = g.Min.HasValue;
+                                var hasMax = g.Max.HasValue;
+                                var minVal = g.Min ?? 0m;
+                                var maxVal = g.Max ?? 0m;
+                                return v => (!hasMin || v.DiscountValue >= minVal) && (!hasMax || v.DiscountValue <= maxVal);
+                            }
+                            case "minorderamount":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var hasMin = g.Min.HasValue;
+                                var hasMax = g.Max.HasValue;
+                                var minVal = g.Min ?? 0m;
+                                var maxVal = g.Max ?? 0m;
+                                return v => (!hasMin || v.MinOrderAmount >= minVal) && (!hasMax || v.MinOrderAmount <= maxVal);
+                            }
+                            default:
+                                return null;
+                        }
+                    });
                 }
 
                 var totalCount = await query.CountAsync(cancellationToken);

@@ -47,7 +47,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             string? status,
             CancellationToken cancellationToken,
             int page = 1,
-            int pageSize = 10)
+            int pageSize = 10,
+            [FromQuery] string? filters = null)
         {
             try
             {
@@ -68,10 +69,18 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var term = search.Trim().ToLower();
-                    query = query.Where(u =>
-                        u.FullName.ToLower().Contains(term) ||
-                        u.Email.ToLower().Contains(term));
+                    var searchExpr = AdminSmartFilterEngine.BuildSearchExpression<User>(search, term =>
+                    {
+                        var pat = AdminSmartFilterEngine.BuildContainsLikePattern(term);
+                        return u =>
+                            EF.Functions.ILike(u.FullName, pat, "\\") ||
+                            EF.Functions.ILike(u.Email, pat, "\\") ||
+                            (u.PhoneNumber != null && EF.Functions.ILike(u.PhoneNumber, pat, "\\"));
+                    });
+                    if (searchExpr != null)
+                    {
+                        query = query.Where(searchExpr);
+                    }
                 }
 
                 if (!string.IsNullOrWhiteSpace(role) && !role.Equals("all", StringComparison.OrdinalIgnoreCase))
@@ -96,6 +105,40 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     }
                 }
 
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    query = AdminSmartFilterEngine.ApplyFacetExpressions(query, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "role":
+                            {
+                                var roles = AdminSmartFilterEngine.ParseLowerStringValues(g);
+                                return roles.Count == 0 ? null : u => roles.Contains((u.Role ?? "student").ToLower());
+                            }
+                            case "isactive":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return u => u.IsActive == expected;
+                            }
+                            case "createdat":
+                            {
+                                var hasFrom = AdminSmartFilterEngine.TryParseDate(g.From, out var fromDate);
+                                var hasTo = AdminSmartFilterEngine.TryParseDate(g.To, out var toDate);
+                                if (!hasFrom && !hasTo) return null;
+                                var utcStart = hasFrom ? AdminSmartFilterEngine.GetVnDayUtcBounds(fromDate).UtcStart : default;
+                                var utcEnd = hasTo ? AdminSmartFilterEngine.GetVnDayUtcBounds(toDate).UtcEnd : default;
+                                return u => (!hasFrom || u.CreatedAt >= utcStart) && (!hasTo || u.CreatedAt < utcEnd);
+                            }
+                            default:
+                                return null;
+                        }
+                    });
+                }
+
                 var totalCount = await query.CountAsync(cancellationToken);
                 var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
                 if (page > totalPages)
@@ -112,6 +155,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         id = u.Id,
                         fullName = u.FullName,
                         email = u.Email,
+                        phoneNumber = u.PhoneNumber,
                         role = u.Role,
                         isActive = u.IsActive,
                         createdAt = u.CreatedAt,

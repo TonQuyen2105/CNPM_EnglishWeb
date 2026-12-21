@@ -36,7 +36,11 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         }
 
         [HttpGet("/Admin/api/Subjects/List")]
-        public async Task<IActionResult> List(string? search, string? status, CancellationToken cancellationToken)
+        public async Task<IActionResult> List(
+            string? search,
+            string? status,
+            CancellationToken cancellationToken,
+            [FromQuery] string? filters = null)
         {
             try
             {
@@ -114,11 +118,39 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var term = search.Trim().ToLowerInvariant();
-                    parsed = parsed.Where(x =>
-                        x.name.ToLowerInvariant().Contains(term) ||
-                        x.code.ToLowerInvariant().Contains(term) ||
-                        (x.description != null && x.description.ToLowerInvariant().Contains(term)));
+                    var rawSearch = search;
+                    parsed = parsed.Where(x => AdminSmartFilterEngine.MatchesSearchMemory(x, rawSearch, (s, term) =>
+                        s.name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        s.code.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        (s.description != null && s.description.Contains(term, StringComparison.OrdinalIgnoreCase))));
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    parsed = AdminSmartFilterEngine.ApplyFacetMemory(parsed, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "isactive":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return x => x.isActive == expected;
+                            }
+                            case "coursecount":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var minVal = g.Min;
+                                var maxVal = g.Max;
+                                return x => (!minVal.HasValue || x.courseCount >= minVal.Value)
+                                    && (!maxVal.HasValue || x.courseCount <= maxVal.Value);
+                            }
+                            default:
+                                return null;
+                        }
+                    });
                 }
 
                 var items = parsed.ToList();
@@ -318,7 +350,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             var sampleRows = new List<IReadOnlyList<object?>>
             {
                 new object?[] { "Tiếng Anh Giao Tiếp Quốc Tế", "Lộ trình luyện phản xạ nghe nói thực tế từ cơ bản đến nâng cao" },
-                new object?[] { "Luyện Thi TOEIC 4 Kỹ Năng", "Chương trình ôn luyện chứng chỉ TOEIC chuẩn quốc tế" }
+                new object?[] { "Tiếng Anh Thương Mại Công Sở", "Chương trình đào tạo kỹ năng giao tiếp và viết email công sở" }
             };
 
             var bytes = AdminCoreHelpers.BuildXlsxWorkbook(

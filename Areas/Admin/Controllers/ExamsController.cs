@@ -38,7 +38,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             int? courseId,
             string? published,
             CancellationToken cancellationToken,
-            bool lookups = true)
+            bool lookups = true,
+            [FromQuery] string? filters = null)
         {
             try
             {
@@ -166,13 +167,56 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var term = search.Trim().ToLowerInvariant();
-                    items = items.Where(x =>
-                        x.title.ToLowerInvariant().Contains(term) ||
-                        x.courseTitle.ToLowerInvariant().Contains(term) ||
-                        x.subjectName.ToLowerInvariant().Contains(term) ||
-                        x.teacherSummary.ToLowerInvariant().Contains(term)
-                    ).ToList();
+                    var rawSearch = search;
+                    items = items.Where(x => AdminSmartFilterEngine.MatchesSearchMemory(x, rawSearch, (e, term) =>
+                        e.title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        e.courseTitle.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        e.subjectName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        e.teacherSummary.Contains(term, StringComparison.OrdinalIgnoreCase)
+                    )).ToList();
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    items = AdminSmartFilterEngine.ApplyFacetMemory(items, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "courseid":
+                            {
+                                var courseIds = AdminSmartFilterEngine.ParseIntValues(g);
+                                if (courseIds.Count == 0) return null;
+                                var set = new HashSet<int>(courseIds);
+                                return x => x.courseId.HasValue && set.Contains(x.courseId.Value);
+                            }
+                            case "ispublished":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return x => x.isPublished == expected;
+                            }
+                            case "durationminutes":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var minVal = g.Min;
+                                var maxVal = g.Max;
+                                return x => (!minVal.HasValue || x.durationMinutes >= minVal.Value)
+                                    && (!maxVal.HasValue || x.durationMinutes <= maxVal.Value);
+                            }
+                            case "passscore":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var minVal = g.Min;
+                                var maxVal = g.Max;
+                                return x => (!minVal.HasValue || x.passScore >= minVal.Value)
+                                    && (!maxVal.HasValue || x.passScore <= maxVal.Value);
+                            }
+                            default:
+                                return null;
+                        }
+                    }).ToList();
                 }
 
                 var totalExams = await _context.Exams.AsNoTracking().CountAsync(cancellationToken);

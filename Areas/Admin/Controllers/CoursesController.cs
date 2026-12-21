@@ -1,4 +1,5 @@
 using System.Data;
+using System.Linq.Expressions;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -64,13 +65,150 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             int? subjectId,
             string? level,
             string? published,
+            string? isPublished,
+            decimal? minPrice,
+            decimal? maxPrice,
+            bool? onlyDiscounted,
             CancellationToken cancellationToken,
-            bool lookups = true)
+            string? matchMode = "and",
+            bool lookups = true,
+            [FromQuery] string? filters = null)
         {
             try
             {
+                var courseQuery = _context.Courses.AsNoTracking().AsQueryable();
+                var conditions = new List<Expression<Func<Course, bool>>>();
+
+                if (subjectId.HasValue && subjectId.Value > 0)
+                {
+                    var subjectIdVal = subjectId.Value;
+                    conditions.Add(c => c.SubjectId == subjectIdVal);
+                }
+
+                if (!string.IsNullOrWhiteSpace(level) && !level.Equals("all", StringComparison.OrdinalIgnoreCase))
+                {
+                    var normLevel = level.Trim().ToLowerInvariant();
+                    if (ValidLevels.Contains(normLevel))
+                    {
+                        conditions.Add(c => (c.Level ?? "beginner").ToLower() == normLevel);
+                    }
+                }
+
+                var effectivePublished = !string.IsNullOrWhiteSpace(published) ? published : isPublished;
+                if (!string.IsNullOrWhiteSpace(effectivePublished) && !effectivePublished.Equals("all", StringComparison.OrdinalIgnoreCase))
+                {
+                    var normPub = effectivePublished.Trim().ToLowerInvariant();
+                    if (normPub is "1" or "true" or "published")
+                    {
+                        conditions.Add(c => c.IsPublished);
+                    }
+                    else if (normPub is "0" or "false" or "draft")
+                    {
+                        conditions.Add(c => !c.IsPublished);
+                    }
+                }
+
+                if (minPrice.HasValue && maxPrice.HasValue)
+                {
+                    var minVal = minPrice.Value;
+                    var maxVal = maxPrice.Value;
+                    conditions.Add(c => (c.Price * (100m - c.DiscountPercent) / 100m) >= minVal && (c.Price * (100m - c.DiscountPercent) / 100m) <= maxVal);
+                }
+                else if (minPrice.HasValue)
+                {
+                    var minVal = minPrice.Value;
+                    conditions.Add(c => (c.Price * (100m - c.DiscountPercent) / 100m) >= minVal);
+                }
+                else if (maxPrice.HasValue)
+                {
+                    var maxVal = maxPrice.Value;
+                    conditions.Add(c => (c.Price * (100m - c.DiscountPercent) / 100m) <= maxVal);
+                }
+
+                if (onlyDiscounted == true)
+                {
+                    conditions.Add(c => c.DiscountPercent > 0);
+                }
+
+                if (!string.IsNullOrWhiteSpace(search))
+                {
+                    var searchExpr = AdminSmartFilterEngine.BuildSearchExpression<Course>(search, term =>
+                    {
+                        var pat = AdminSmartFilterEngine.BuildContainsLikePattern(term);
+                        return c =>
+                            EF.Functions.ILike(c.Title, pat, "\\") ||
+                            (c.Description != null && EF.Functions.ILike(c.Description, pat, "\\")) ||
+                            (c.Subject != null && EF.Functions.ILike(c.Subject.Name, pat, "\\"));
+                    });
+                    if (searchExpr != null)
+                    {
+                        conditions.Add(searchExpr);
+                    }
+                }
+
+                var isOrMode = string.Equals(matchMode?.Trim(), "or", StringComparison.OrdinalIgnoreCase);
+                if (isOrMode && conditions.Count >= 2)
+                {
+                    courseQuery = courseQuery.Where(AdminCoreHelpers.CombineWithOr(conditions));
+                }
+                else
+                {
+                    foreach (var cond in conditions)
+                    {
+                        courseQuery = courseQuery.Where(cond);
+                    }
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    courseQuery = AdminSmartFilterEngine.ApplyFacetExpressions(courseQuery, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "subjectid":
+                            {
+                                var subjectIds = AdminSmartFilterEngine.ParseIntValues(g);
+                                return subjectIds.Count == 0 ? null : c => subjectIds.Contains(c.SubjectId);
+                            }
+                            case "level":
+                            {
+                                var levels = AdminSmartFilterEngine.ParseLowerStringValues(g);
+                                return levels.Count == 0 ? null : c => levels.Contains((c.Level ?? "beginner").ToLower());
+                            }
+                            case "ispublished":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return c => c.IsPublished == expected;
+                            }
+                            case "hasdiscount":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return expected ? c => c.DiscountPercent > 0 : c => c.DiscountPercent == 0;
+                            }
+                            case "price":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var hasMin = g.Min.HasValue;
+                                var hasMax = g.Max.HasValue;
+                                var minVal = g.Min ?? 0m;
+                                var maxVal = g.Max ?? 0m;
+                                return c =>
+                                    (!hasMin || (c.Price * (100m - c.DiscountPercent) / 100m) >= minVal) &&
+                                    (!hasMax || (c.Price * (100m - c.DiscountPercent) / 100m) <= maxVal);
+                            }
+                            default:
+                                return null;
+                        }
+                    });
+                }
+
                 var query =
-                    from c in _context.Courses.AsNoTracking()
+                    from c in courseQuery
                     join s in _context.Subjects.AsNoTracking() on c.SubjectId equals s.Id into subjGroup
                     from subj in subjGroup.DefaultIfEmpty()
                     select new
@@ -90,42 +228,6 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                         lessonCount = _context.Lessons.Count(l => l.CourseId == c.Id),
                         classCount = _context.CourseClasses.Count(cc => cc.CourseId == c.Id && cc.Status != "cancelled")
                     };
-
-                if (subjectId.HasValue && subjectId.Value > 0)
-                {
-                    query = query.Where(x => x.subjectId == subjectId.Value);
-                }
-
-                if (!string.IsNullOrWhiteSpace(level) && !level.Equals("all", StringComparison.OrdinalIgnoreCase))
-                {
-                    var normLevel = level.Trim().ToLowerInvariant();
-                    if (ValidLevels.Contains(normLevel))
-                    {
-                        query = query.Where(x => x.level.ToLower() == normLevel);
-                    }
-                }
-
-                if (!string.IsNullOrWhiteSpace(published) && !published.Equals("all", StringComparison.OrdinalIgnoreCase))
-                {
-                    var normPub = published.Trim().ToLowerInvariant();
-                    if (normPub is "1" or "true" or "published")
-                    {
-                        query = query.Where(x => x.isPublished);
-                    }
-                    else if (normPub is "0" or "false" or "draft")
-                    {
-                        query = query.Where(x => !x.isPublished);
-                    }
-                }
-
-                if (!string.IsNullOrWhiteSpace(search))
-                {
-                    var term = search.Trim().ToLower();
-                    query = query.Where(x =>
-                        x.title.ToLower().Contains(term) ||
-                        x.subjectName.ToLower().Contains(term) ||
-                        (x.description != null && x.description.ToLower().Contains(term)));
-                }
 
                 var rawItems = await query
                     .OrderByDescending(x => x.id)

@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -202,8 +202,8 @@
         
   <div class="page-header">
     <div>
-      <h1 class="page-header-title">Quản lý Môn học</h1>
-      <p class="page-header-subtitle" id="courses-subtitle">Đang tải...</p>
+      <h1 class="page-header-title">Quản lý môn học</h1>
+      <p class="page-header-subtitle" id="courses-subtitle"></p>
     </div>
     <div class="page-header-actions">
       <button type="button" class="btn btn-primary" id="btn-open-create-course" data-modal-target="modal-create-course">+ Tạo môn học</button>
@@ -213,37 +213,10 @@
   <!-- Bảng tổng hợp Môn học theo Khóa học (Subject) -->
   <div id="subject-totals-summary" style="margin-bottom: 1.5rem;"></div>
 
-  <!-- Thanh lọc & tìm kiếm -->
-  <div class="card" style="margin-bottom: 1.5rem;">
+  <!-- Thanh lọc động -->
+  <div class="card" style="margin-bottom: 1.5rem; overflow: visible;">
     <div class="card-body" style="padding: 0.875rem 1.25rem;">
-      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: center;">
-        <div class="form-group" style="margin: 0;">
-          <input type="text" id="filter-search" class="form-control" placeholder="Tìm tên môn học, khóa học, mô tả...">
-        </div>
-        <div class="form-group" style="margin: 0;">
-          <select id="filter-subject" class="form-control">
-            <option value="0">Tất cả khóa học</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin: 0;">
-          <select id="filter-level" class="form-control">
-            <option value="all">Tất cả trình độ</option>
-            <option value="beginner">Cơ bản</option>
-            <option value="intermediate">Trung cấp</option>
-            <option value="advanced">Nâng cao</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin: 0;">
-          <select id="filter-published" class="form-control">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="published">Đang mở</option>
-            <option value="draft">Bản nháp</option>
-          </select>
-        </div>
-        <div>
-          <button type="button" id="btn-reset-filters" class="btn btn-secondary">Đặt lại</button>
-        </div>
-      </div>
+      <div id="courses-filter-bar"></div>
     </div>
   </div>
 
@@ -269,7 +242,7 @@
           <div id="create-course-error" style="display: none; margin-bottom: 1rem; padding: 0.625rem 0.875rem; border-radius: 0.375rem; background: #FEE2E2; color: #991B1B; font-size: 0.8125rem;"></div>
           <div class="form-group" style="margin-bottom: 1rem;">
             <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Tên môn học <span style="color:red;">*</span></label>
-            <input type="text" id="create-title" class="form-control" placeholder="Ví dụ: Luyện Thi IELTS 7.0+ Toàn Diện" maxlength="200" required>
+            <input type="text" id="create-title" class="form-control" placeholder="VD: Tiếng Anh Giao tiếp Thương mại" maxlength="200" required>
           </div>
           <div class="grid grid-cols-2 gap-4" style="margin-bottom: 1rem;">
             <div class="form-group">
@@ -324,7 +297,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -473,11 +447,6 @@
 
       const gridEl = document.getElementById('courses-grid');
       const subtitleEl = document.getElementById('courses-subtitle');
-      const searchEl = document.getElementById('filter-search');
-      const subjectEl = document.getElementById('filter-subject');
-      const levelEl = document.getElementById('filter-level');
-      const publishedEl = document.getElementById('filter-published');
-      const resetBtn = document.getElementById('btn-reset-filters');
 
       const openCreateBtn = document.getElementById('btn-open-create-course');
       const createForm = document.getElementById('create-course-form');
@@ -488,6 +457,7 @@
       let lookupsLoaded = false;
       let hasLoadedOnce = false;
       let loadController = null;
+      let coursesFilterBuilder = null;
 
       function showFormError(msg) {
         if (!createErrorEl) return;
@@ -521,8 +491,10 @@
           container.innerHTML = '';
           return;
         }
-        const selectedSubjId = subjectEl.value && subjectEl.value !== '0' ? Number(subjectEl.value) : 0;
-        const filtered = selectedSubjId > 0 ? list.filter(s => s.id === selectedSubjId) : list;
+        const activeGroups = coursesFilterBuilder ? (coursesFilterBuilder.getState().groups || []) : [];
+        const subjGroup = activeGroups.find(g => g.field === 'subjectId' && Array.isArray(g.values) && g.values.length > 0);
+        const subjIdSet = subjGroup ? new Set(subjGroup.values.map(Number)) : null;
+        const filtered = subjIdSet ? list.filter(s => subjIdSet.has(s.id)) : list;
 
         container.innerHTML = `
           <div class="card" style="padding: 1rem 1.25rem;">
@@ -567,24 +539,15 @@
       function populateSubjects(subjects) {
         if (!Array.isArray(subjects)) return;
         subjectsSummaryCache = subjects;
-        renderSubjectTotalsSummary(subjectsSummaryCache);
-        const urlSubjectId = new URLSearchParams(window.location.search).get('subjectId');
-        const currentFilter = subjectEl.value !== '0' ? subjectEl.value : (pendingInitialSubjectId || '0');
-        const currentCreate = createSubjectEl.value;
-
-        subjectEl.innerHTML = '<option value="0">Tất cả khóa học</option>' +
-          subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}${s.isActive ? '' : ' (Tạm ẩn)'}</option>`).join('');
-        if (currentFilter && subjects.some(s => String(s.id) === String(currentFilter))) {
-          subjectEl.value = String(currentFilter);
-        } else if (urlSubjectId && !lookupsLoaded && subjects.some(s => String(s.id) === String(urlSubjectId))) {
-          subjectEl.value = String(urlSubjectId);
+        if (coursesFilterBuilder) {
+          coursesFilterBuilder.updateFacetOptions('subjectId', subjects.map(s => ({ value: String(s.id), label: s.name })));
         }
-        pendingInitialSubjectId = null;
-
+        renderSubjectTotalsSummary(subjectsSummaryCache);
+        const currentCreate = createSubjectEl.value;
         createSubjectEl.innerHTML = '<option value="">-- Chọn khóa học --</option>' +
           subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}${s.isActive ? '' : ' (Tạm ẩn)'}</option>`).join('');
         if (currentCreate) createSubjectEl.value = currentCreate;
-
+        pendingInitialSubjectId = null;
         lookupsLoaded = true;
       }
 
@@ -670,15 +633,10 @@
           gridEl.style.opacity = '0.55';
         }
 
+        const filterState = coursesFilterBuilder ? coursesFilterBuilder.getState() : { search: '', groups: [], filtersParam: '' };
         const params = new URLSearchParams();
-        const search = searchEl.value.trim();
-        const selectedSubjectId = subjectEl.value && subjectEl.value !== '0'
-          ? subjectEl.value
-          : (!lookupsLoaded && pendingInitialSubjectId ? pendingInitialSubjectId : '0');
-        if (search) params.set('search', search);
-        if (selectedSubjectId && selectedSubjectId !== '0') params.set('subjectId', selectedSubjectId);
-        if (levelEl.value !== 'all') params.set('level', levelEl.value);
-        if (publishedEl.value !== 'all') params.set('published', publishedEl.value);
+        if (filterState.search) params.set('search', filterState.search);
+        if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
         params.set('lookups', lookupsLoaded ? 'false' : 'true');
 
         try {
@@ -723,29 +681,68 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
-        loadCourses();
+        const initGroups = [];
+        if (pendingInitialSubjectId && pendingInitialSubjectId !== '0') {
+          initGroups.push({ field: 'subjectId', join: 'and', values: [String(pendingInitialSubjectId)] });
+        }
 
-        const debouncedSearch = debounce(loadCourses, 300);
-        searchEl.addEventListener('input', debouncedSearch);
-        [subjectEl, levelEl, publishedEl].forEach(el => {
-          el.addEventListener('change', () => {
-            debouncedSearch.cancel();
+        coursesFilterBuilder = window.AdminSmartFilter.create({
+          container: '#courses-filter-bar',
+          searchPlaceholder: 'Tìm môn học...',
+          initialGroups: initGroups,
+          facets: [
+            { key: 'subjectId', label: 'Khóa học', type: 'multi', searchable: true, options: [] },
+            {
+              key: 'level',
+              label: 'Trình độ',
+              type: 'multi',
+              options: [
+                { value: 'beginner', label: 'Cơ bản' },
+                { value: 'intermediate', label: 'Trung cấp' },
+                { value: 'advanced', label: 'Nâng cao' }
+              ]
+            },
+            {
+              key: 'isPublished',
+              label: 'Trạng thái',
+              type: 'multi',
+              options: [
+                { value: 'published', label: 'Đang mở' },
+                { value: 'draft', label: 'Bản nháp' }
+              ]
+            },
+            {
+              key: 'hasDiscount',
+              label: 'Khuyến mãi',
+              type: 'multi',
+              options: [
+                { value: 'true', label: 'Đang giảm giá' },
+                { value: 'false', label: 'Giá gốc' }
+              ]
+            },
+            {
+              key: 'price',
+              label: 'Học phí',
+              type: 'numberRange',
+              unit: '₫',
+              step: 100000,
+              presets: [
+                { label: '< 2tr', max: 2000000 },
+                { label: '2–5tr', min: 2000000, max: 5000000 },
+                { label: '> 5tr', min: 5000000 }
+              ]
+            }
+          ],
+          onChange: () => {
+            if (window.history && window.history.replaceState) {
+              const sGroup = (coursesFilterBuilder.getState().groups || []).find(g => g.field === 'subjectId' && Array.isArray(g.values) && g.values.length === 1);
+              window.history.replaceState({}, '', sGroup ? `${window.location.pathname}?subjectId=${encodeURIComponent(sGroup.values[0])}` : window.location.pathname);
+            }
             loadCourses();
-          });
+          }
         });
 
-        resetBtn.addEventListener('click', () => {
-          debouncedSearch.cancel();
-          pendingInitialSubjectId = null;
-          searchEl.value = '';
-          subjectEl.value = '0';
-          levelEl.value = 'all';
-          publishedEl.value = 'all';
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState({}, '', window.location.pathname);
-          }
-          loadCourses();
-        });
+        loadCourses();
 
         gridEl.addEventListener('click', async (e) => {
           if (e.target.closest('[data-retry-load]')) {

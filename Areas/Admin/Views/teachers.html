@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -202,7 +202,7 @@
         
         <div class="page-header">
           <div>
-            <h1 class="page-header-title">Quản lý đội ngũ giảng viên</h1>
+            <h1 class="page-header-title">Giảng viên</h1>
           </div>
           <div class="page-header-actions">
             <button type="button" class="btn btn-primary" id="btn-open-create-teacher" data-modal-target="modal-create-teacher">+ Thêm giảng viên</button>
@@ -231,24 +231,8 @@
           </div>
         </div>
 
-        <div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
-            <div class="input-with-icon" style="flex: 1; min-width: 240px; max-width: 420px;">
-              <span class="input-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              </span>
-              <input type="text" id="teachers-search-input" class="form-control" placeholder="Tìm theo tên, email, trình độ hoặc kinh nghiệm...">
-            </div>
-            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-              <select id="teachers-verified-filter" class="form-control" style="min-width: 220px;">
-                <option value="all">Tất cả trạng thái hồ sơ</option>
-                <option value="true">Đã xác minh</option>
-                <option value="false">Chờ duyệt hồ sơ</option>
-                <option value="inactive">Tài khoản đang khóa</option>
-              </select>
-              <button type="button" class="btn btn-secondary" id="btn-reset-teachers">Đặt lại</button>
-            </div>
-          </div>
+        <div class="card" style="padding: 0.875rem 1.25rem; margin-bottom: 1.25rem; overflow: visible;">
+          <div id="teachers-filter-bar"></div>
         </div>
 
         <div class="grid grid-cols-3 gap-6" id="teachers-grid">
@@ -288,7 +272,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" style="font-weight: 600; font-size: 0.875rem;">Trình độ / Chứng chỉ <span class="required" style="color:red;">*</span></label>
-              <input type="text" id="tc-qualification" class="form-control" placeholder="Ví dụ: IELTS 8.0, ThS. TESOL" maxlength="200" required>
+              <input type="text" id="tc-qualification" class="form-control" placeholder="VD: ThS. Sư phạm, TESOL" maxlength="200" required>
             </div>
           </div>
           <div class="form-group" style="margin-bottom: 1rem;">
@@ -397,7 +381,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -746,11 +731,12 @@
         }
 
         try {
-          const params = new URLSearchParams({
-            search: (document.getElementById('teachers-search-input').value || '').trim(),
-            verified: document.getElementById('teachers-verified-filter').value || 'all'
-          });
-          const data = await fetchJson(`/Admin/api/Teachers/List?${params.toString()}`, { signal: controller.signal });
+          const filterState = teachersFilterBuilder ? teachersFilterBuilder.getState() : { search: '', filtersParam: '' };
+          const params = new URLSearchParams();
+          if (filterState.search) params.set('search', filterState.search);
+          if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
+          const qs = params.toString();
+          const data = await fetchJson(qs ? `/Admin/api/Teachers/List?${qs}` : '/Admin/api/Teachers/List', { signal: controller.signal });
           teachersCache = Array.isArray(data.items) ? data.items : [];
 
           if (data.stats) {
@@ -803,21 +789,48 @@
         }
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        loadTeachers();
+      let teachersFilterBuilder = null;
 
-        const debouncedSearch = debounce(loadTeachers, 300);
-        document.getElementById('teachers-search-input').addEventListener('input', debouncedSearch);
-        document.getElementById('teachers-verified-filter').addEventListener('change', () => {
-          debouncedSearch.cancel();
-          loadTeachers();
+      document.addEventListener('DOMContentLoaded', () => {
+        teachersFilterBuilder = window.AdminSmartFilter.create({
+          container: '#teachers-filter-bar',
+          searchPlaceholder: 'Tìm giảng viên...',
+          facets: [
+            {
+              key: 'isVerified',
+              label: 'Xác minh',
+              type: 'multi',
+              options: [
+                { value: 'verified', label: 'Đã xác minh' },
+                { value: 'pending', label: 'Chờ duyệt' }
+              ]
+            },
+            {
+              key: 'isActive',
+              label: 'Tài khoản',
+              type: 'multi',
+              options: [
+                { value: 'active', label: 'Hoạt động' },
+                { value: 'inactive', label: 'Đã khóa' }
+              ]
+            },
+            {
+              key: 'salary',
+              label: 'Mức lương',
+              type: 'numberRange',
+              unit: '₫',
+              step: 500000,
+              presets: [
+                { label: '< 10tr', max: 10000000 },
+                { label: '10–20tr', min: 10000000, max: 20000000 },
+                { label: '> 20tr', min: 20000000 }
+              ]
+            }
+          ],
+          onChange: () => loadTeachers()
         });
-        document.getElementById('btn-reset-teachers').addEventListener('click', () => {
-          debouncedSearch.cancel();
-          document.getElementById('teachers-search-input').value = '';
-          document.getElementById('teachers-verified-filter').value = 'all';
-          loadTeachers();
-        });
+
+        loadTeachers();
 
         document.getElementById('btn-open-create-teacher').addEventListener('click', () => {
           showBoxError('teacher-create-error', '');

@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -423,8 +423,8 @@
         
         <div class="page-header" style="flex-wrap: wrap; gap: 0.5rem;">
           <div>
-            <h1 class="page-header-title">Thời khóa biểu trung tâm</h1>
-            <p class="page-header-subtitle" id="week-range-label" style="margin: 0;">Đang tải...</p>
+            <h1 class="page-header-title">Thời khóa biểu</h1>
+            <p class="page-header-subtitle" id="week-range-label" style="margin: 0;"></p>
           </div>
           <div class="page-header-actions" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-sm btn-secondary" id="btn-open-manage-timeslots">Quản lý ca học</button>
@@ -440,7 +440,6 @@
               <span>⚠</span>
               <span id="schedule-conflicts-title">Phát hiện lịch trùng giảng viên</span>
             </div>
-            <span style="font-size: 0.74rem; color: #B91C1C;">Chọn nút bên phải để đổi nhanh</span>
           </div>
           <div id="schedule-conflicts-list"></div>
         </div>
@@ -482,7 +481,6 @@
               <span class="tkb-legend-item"><span class="tkb-dot" style="background: #EFF6FF; border: 1px solid #93C5FD;"></span>Lớp đang mở</span>
               <span class="tkb-legend-item"><span class="tkb-dot" style="background: #FEF2F2; border: 1px solid #EF4444;"></span>Trùng lịch GV / Phòng</span>
             </div>
-            <span style="font-size: 0.74rem; color: var(--text-muted);">Bấm ô trống để <strong>+ Tạo lớp</strong> • Bấm <strong>✎</strong> trên thẻ để sửa nhanh</span>
           </div>
 
           <!-- Tab 1: Lưới Thời khóa biểu tuần -->
@@ -624,7 +622,6 @@
             <select id="es-teacher-id" class="form-control">
               <option value="">-- Giữ nguyên giảng viên hiện tại --</option>
             </select>
-            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Tự động đánh dấu giảng viên rảnh (✓) hoặc trùng lịch (⚠).</div>
           </div>
 
           <div class="grid grid-cols-3 gap-4" style="margin-bottom: 1rem;">
@@ -832,9 +829,9 @@
       <div class="modal-body" style="max-height: 76vh; overflow-y: auto;">
         <div style="padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--neutral-50); margin-bottom: 1.25rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 8px; flex-wrap: wrap;">
-            <strong id="ts-form-heading" style="font-size: 0.9rem;">Thêm ca học mới (Ca 1, Ca 2, Ca 3...)</strong>
+            <strong id="ts-form-heading" style="font-size: 0.9rem;">Thêm ca học mới</strong>
             <div style="display: inline-flex; gap: 6px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-seed-default-timeslots" style="border-color: #93C5FD; color: #1D4ED8; background: #EFF6FF;" title="Tạo nhanh Ca 1 -> Ca 6 mẫu nếu bạn vừa reset dữ liệu">Tạo nhanh Ca 1 - Ca 6 mẫu</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-seed-default-timeslots" style="border-color: #93C5FD; color: #1D4ED8; background: #EFF6FF;" title="Tạo nhanh Ca 1 - Ca 6 mẫu">Tạo ca mẫu</button>
               <button type="button" class="btn btn-sm btn-secondary" id="btn-cancel-edit-timeslot" style="display: none;">Hủy sửa</button>
             </div>
           </div>
@@ -908,7 +905,7 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
   <script>
     (function () {
       function escapeHtml(str) {

@@ -25,11 +25,16 @@ var seedTeacherTest = args.Contains("--seed-teacher-test", StringComparer.Ordina
 var inspectDatabase = args.Contains("--inspect-database", StringComparer.Ordinal);
 var seedAll = args.Contains("--seed-all", StringComparer.Ordinal);
 var resetTeacherPassword = args.Contains("--reset-teacher-password", StringComparer.Ordinal);
+var exportLocalDb = args.Contains("--export-local-db", StringComparer.Ordinal);
+var importLocalDb = args.Contains("--import-local-db", StringComparer.Ordinal);
 var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--seed-teacher-demo"
     && arg != "--seed-teacher-test" && arg != "--inspect-database"
     && arg != "--seed-all" && arg != "--reset-teacher-password"
     && arg != "--migrate-lesson-classes" && arg != "--migrate-exam-review"
-    && arg != "--migrate-grade-history").ToArray());
+    && arg != "--migrate-grade-history"
+    && arg != "--export-local-db" && arg != "--import-local-db").ToArray());
+
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
 var rawDefaultConn = builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
 var pooledNpgsqlConn = rawDefaultConn;
@@ -181,6 +186,42 @@ builder.Services.AddScoped<IAutomaticGradingService, AutomaticGradingService>();
 builder.Services.AddHostedService<AutomaticGradingWorker>();
 
 var app = builder.Build();
+
+if (exportLocalDb || importLocalDb)
+{
+    var backupFilePath = Path.Combine(app.Environment.ContentRootPath, "Database", "local_full_backup.sql");
+    var activeConnStr = app.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+
+    try
+    {
+        if (exportLocalDb)
+        {
+            Console.WriteLine("Đang trích xuất toàn bộ schema & dữ liệu từ DefaultConnection ra Database/local_full_backup.sql...");
+            var summary = await LocalDatabaseSyncTool.ExportToSqlFileAsync(activeConnStr, backupFilePath);
+            Console.WriteLine($"Xuất thành công {summary.TableCount} bảng với tổng cộng {summary.TotalRowCount:N0} dòng dữ liệu.");
+            foreach (var (tableName, rowCount) in summary.TableStats)
+            {
+                Console.WriteLine($"  - {tableName}: {rowCount:N0} dòng");
+            }
+            Console.WriteLine($"File SQL: {summary.OutputPath}");
+        }
+        else
+        {
+            Console.WriteLine("Đang nạp Database/local_full_backup.sql vào PostgreSQL Local...");
+            var result = await LocalDatabaseSyncTool.ImportFromSqlFileAsync(activeConnStr, backupFilePath);
+            Console.WriteLine($"Nạp dữ liệu thành công vào {result.Host} / Database '{result.Database}' từ '{result.SqlFilePath}'.");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(exportLocalDb
+            ? $"Lỗi khi xuất database: {ex.Message}"
+            : $"Lỗi khi nạp database local: {ex.Message}");
+        Environment.ExitCode = 1;
+    }
+
+    return;
+}
 
 if (migrateLessonClasses || migrateExamReview || migrateGradeHistory)
 {

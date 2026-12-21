@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -202,7 +202,7 @@
         
   <div class="page-header">
     <div>
-      <h1 class="page-header-title">Quản lý người dùng</h1>
+      <h1 class="page-header-title">Người dùng</h1>
     </div>
     <div class="page-header-actions">
       <button type="button" class="btn btn-primary" id="btn-open-create-user" data-modal-target="modal-user">+ Thêm tài khoản</button>
@@ -231,31 +231,9 @@
     </div>
   </div>
 
-  <!-- Bộ lọc & Tìm kiếm -->
-  <div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
-    <div class="grid grid-cols-12 gap-4 items-center">
-      <div class="col-span-5">
-        <input type="text" id="users-search-input" class="form-control" placeholder="Tìm theo tên hoặc email...">
-      </div>
-      <div class="col-span-3">
-        <select id="users-role-filter" class="form-control">
-          <option value="all">Tất cả vai trò</option>
-          <option value="admin">Quản trị viên</option>
-          <option value="teacher">Giảng viên</option>
-          <option value="student">Học viên</option>
-        </select>
-      </div>
-      <div class="col-span-2">
-        <select id="users-status-filter" class="form-control">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="1">Đang hoạt động</option>
-          <option value="0">Đã khóa</option>
-        </select>
-      </div>
-      <div class="col-span-2 text-right">
-        <button type="button" class="btn btn-secondary" id="btn-reset-users" style="width: 100%;">Đặt lại</button>
-      </div>
-    </div>
+  <!-- Thanh lọc động -->
+  <div class="card" style="margin-bottom: 1.25rem; padding: 0.875rem 1.25rem; overflow: visible;">
+    <div id="users-filter-bar"></div>
   </div>
 
   <div class="card" style="padding: 0; overflow: hidden;">
@@ -340,7 +318,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -500,6 +479,7 @@
       let usersCache = [];
       let hasLoadedOnce = false;
       let loadController = null;
+      let usersFilterBuilder = null;
 
       function showFormError(msg) {
         const box = document.getElementById('user-form-error');
@@ -642,13 +622,13 @@
         }
 
         try {
+          const filterState = usersFilterBuilder ? usersFilterBuilder.getState() : { search: '', filtersParam: '' };
           const params = new URLSearchParams({
-            search: (document.getElementById('users-search-input').value || '').trim(),
-            role: document.getElementById('users-role-filter').value || 'all',
-            status: document.getElementById('users-status-filter').value || 'all',
             page: String(page),
             pageSize: String(PAGE_SIZE)
           });
+          if (filterState.search) params.set('search', filterState.search);
+          if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
 
           const data = await fetchJson(`/Admin/api/Users/List?${params.toString()}`, { signal: controller.signal });
           usersCache = Array.isArray(data.items) ? data.items : [];
@@ -691,25 +671,40 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
-        loadUsers(1);
+        usersFilterBuilder = window.AdminSmartFilter.create({
+          container: '#users-filter-bar',
+          searchPlaceholder: 'Tìm tài khoản...',
+          facets: [
+            {
+              key: 'role',
+              label: 'Vai trò',
+              type: 'multi',
+              options: [
+                { value: 'student', label: 'Học viên' },
+                { value: 'teacher', label: 'Giảng viên' },
+                { value: 'admin', label: 'Quản trị viên' }
+              ]
+            },
+            {
+              key: 'isActive',
+              label: 'Trạng thái',
+              type: 'multi',
+              options: [
+                { value: 'active', label: 'Hoạt động' },
+                { value: 'inactive', label: 'Đã khóa' }
+              ]
+            },
+            {
+              key: 'createdAt',
+              label: 'Ngày tạo',
+              type: 'dateRange',
+              presets: ['today', 'thisMonth', 'thisQuarter', 'thisYear']
+            }
+          ],
+          onChange: () => loadUsers(1)
+        });
 
-        const debouncedSearch = debounce(() => loadUsers(1), 300);
-        document.getElementById('users-search-input').addEventListener('input', debouncedSearch);
-        document.getElementById('users-role-filter').addEventListener('change', () => {
-          debouncedSearch.cancel();
-          loadUsers(1);
-        });
-        document.getElementById('users-status-filter').addEventListener('change', () => {
-          debouncedSearch.cancel();
-          loadUsers(1);
-        });
-        document.getElementById('btn-reset-users').addEventListener('click', () => {
-          debouncedSearch.cancel();
-          document.getElementById('users-search-input').value = '';
-          document.getElementById('users-role-filter').value = 'all';
-          document.getElementById('users-status-filter').value = 'all';
-          loadUsers(1);
-        });
+        loadUsers(1);
 
         document.getElementById('btn-open-create-user').addEventListener('click', openCreateMode);
 

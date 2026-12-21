@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -27,67 +27,11 @@
       background-color: var(--neutral-100); border-color: var(--border-color);
     }
 
-    /* Quick Status Pills + 2-tier Filter Card */
+    /* Single-line filter bar container */
     .voucher-filter-card {
-      padding: 0;
+      padding: 0.875rem 1.25rem;
       margin-bottom: 1.25rem;
-      overflow: hidden;
-    }
-    .voucher-filter-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      padding: 0.75rem 1.125rem;
-      border-bottom: 1px solid var(--border-color);
-      background: #FAFBFD;
-    }
-    .status-pill-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .status-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-    }
-    .status-pill-btn:hover {
-      background: #EEF2F7;
-      color: var(--text-primary);
-    }
-    .status-pill-btn.is-active {
-      background: #EFF6FF;
-      color: #1D4ED8;
-      border-color: #BFDBFE;
-      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08);
-    }
-    .status-pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .voucher-filter-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      padding: 0.8rem 1.125rem;
-      background: #FFFFFF;
+      overflow: visible;
     }
     .view-mode-toggle {
       display: inline-flex;
@@ -661,7 +605,7 @@
 
         <div class="page-header" style="flex-wrap: wrap; gap: 0.75rem;">
           <div>
-            <h1 class="page-header-title">Quản lý Khuyến mãi &amp; Voucher</h1>
+            <h1 class="page-header-title">Khuyến mãi &amp; Voucher</h1>
           </div>
           <div class="page-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
             <a href="/Admin/courses.html" class="btn btn-secondary">Khuyến mãi Môn học</a>
@@ -675,7 +619,7 @@
             <div class="stat-info">
               <span class="stat-label">Tổng số voucher</span>
               <span class="stat-value" id="kpi-total-vouchers">--</span>
-              <span class="stat-sub" id="kpi-private-vouchers-sub">-- mã riêng tư</span>
+              <span class="stat-sub" id="kpi-private-vouchers-sub"></span>
             </div>
             <div class="stat-icon primary">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -689,7 +633,6 @@
             <div class="stat-info">
               <span class="stat-label">Đang hoạt động</span>
               <span class="stat-value text-success" id="kpi-active-vouchers">--</span>
-              <span class="stat-sub text-success">Trong thời hạn áp dụng</span>
             </div>
             <div class="stat-icon success">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -703,7 +646,6 @@
             <div class="stat-info">
               <span class="stat-label">Mã công khai</span>
               <span class="stat-value text-primary" id="kpi-public-vouchers">--</span>
-              <span class="stat-sub">Học viên tự lưu / nhập mã</span>
             </div>
             <div class="stat-icon accent">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -718,7 +660,6 @@
             <div class="stat-info">
               <span class="stat-label">Tổng lượt đã dùng</span>
               <span class="stat-value" style="color: var(--warning-main, #D97706);" id="kpi-used-count">--</span>
-              <span class="stat-sub">Đã áp dụng thanh toán</span>
             </div>
             <div class="stat-icon warning">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -729,63 +670,29 @@
           </div>
         </div>
 
-        <!-- Thanh lọc thông minh 2 lớp -->
-        <div class="card voucher-filter-card">
-          <div class="voucher-filter-top">
-            <div class="status-pill-group" id="vouchers-status-pills" role="tablist" aria-label="Lọc theo trạng thái">
-              <button type="button" class="status-pill-btn is-active" data-status-pill="all">Tất cả</button>
-              <button type="button" class="status-pill-btn" data-status-pill="active">
-                <span class="status-pill-dot" style="background: #10B981;"></span>Đang hoạt động
+        <!-- Thanh lọc động 1 dòng + nút chuyển dạng xem -->
+        <div class="card voucher-filter-card" style="overflow: visible;">
+          <div style="display: flex; align-items: flex-start; gap: 0.6rem; flex-wrap: nowrap;">
+            <div id="vouchers-filter-bar" style="flex: 1 1 auto; min-width: 0;"></div>
+            <div class="view-mode-toggle" role="group" aria-label="Chế độ hiển thị" style="flex-shrink: 0;">
+              <button type="button" class="view-mode-btn is-active" id="btn-view-table" title="Xem dạng bảng" aria-label="Xem dạng bảng">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
               </button>
-              <button type="button" class="status-pill-btn" data-status-pill="upcoming">
-                <span class="status-pill-dot" style="background: #3B82F6;"></span>Sắp mở
+              <button type="button" class="view-mode-btn" id="btn-view-cards" title="Xem dạng thẻ Coupon" aria-label="Xem dạng thẻ Coupon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
               </button>
-              <button type="button" class="status-pill-btn" data-status-pill="expired">
-                <span class="status-pill-dot" style="background: #94A3B8;"></span>Đã hết hạn
-              </button>
-              <button type="button" class="status-pill-btn" data-status-pill="inactive">
-                <span class="status-pill-dot" style="background: #EF4444;"></span>Tạm ngưng
-              </button>
-            </div>
-          </div>
-
-          <div class="voucher-filter-bottom">
-            <div class="input-with-icon" style="flex: 1 1 260px; max-width: 420px;">
-              <span class="input-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              </span>
-              <input type="text" id="vouchers-search-input" class="form-control" placeholder="Tìm theo mã voucher hoặc tên chương trình...">
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
-              <select id="vouchers-scope-filter" class="form-control" style="width: auto; min-width: 165px;">
-                <option value="all">Tất cả phạm vi</option>
-                <option value="public">Công khai</option>
-                <option value="private">Riêng tư</option>
-              </select>
-
-              <div class="view-mode-toggle" role="group" aria-label="Chế độ hiển thị">
-                <button type="button" class="view-mode-btn is-active" id="btn-view-table" title="Xem dạng bảng" aria-label="Xem dạng bảng">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="8" y1="6" x2="21" y2="6"></line>
-                    <line x1="8" y1="12" x2="21" y2="12"></line>
-                    <line x1="8" y1="18" x2="21" y2="18"></line>
-                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                  </svg>
-                </button>
-                <button type="button" class="view-mode-btn" id="btn-view-cards" title="Xem dạng thẻ Coupon" aria-label="Xem dạng thẻ Coupon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                  </svg>
-                </button>
-              </div>
-
-              <button type="button" class="btn btn-secondary" id="btn-reset-vouchers">Đặt lại</button>
             </div>
           </div>
         </div>
@@ -880,7 +787,7 @@
 
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label" for="vc-title">Tên chương trình <span class="required">*</span></label>
-              <input type="text" id="vc-title" class="form-control" maxlength="200" placeholder="VD: Ưu đãi khai giảng khóa IELTS" required>
+              <input type="text" id="vc-title" class="form-control" maxlength="200" placeholder="VD: Ưu đãi học phí học kỳ mới" required>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
@@ -1001,7 +908,7 @@
               <input type="datetime-local" id="av-expires-at" class="form-control">
             </div>
 
-            <button type="button" class="btn btn-primary" id="btn-submit-assign-voucher" style="width: 100%;">Phát voucher ngay</button>
+            <button type="button" class="btn btn-primary" id="btn-submit-assign-voucher" style="width: 100%;">Tặng voucher</button>
           </div>
 
           <!-- Cột phải: Học viên đang sở hữu -->
@@ -1044,7 +951,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       const AVATAR_PALETTE = ['#2563EB', '#059669', '#0284C7', '#7C3AED', '#D97706', '#E11D48'];
@@ -1232,7 +1140,6 @@
       let currentPage = 1;
       const pageSize = 10;
       let totalPages = 1;
-      let activeStatusFilter = 'all';
       let currentViewMode = 'table'; // 'table' | 'cards'
       let vouchersCache = [];
       let loadController = null;
@@ -1316,7 +1223,7 @@
         const canSafeDelete = used === 0 && Number(v.walletUsedCount || 0) === 0;
         const actionsHtml = `
           <div class="voucher-action-group">
-            <button type="button" class="btn btn-sm btn-primary" data-assign-voucher="${v.id}">Áp mã</button>
+            <button type="button" class="btn btn-sm btn-primary" data-assign-voucher="${v.id}">Tặng HV</button>
             <button type="button" class="btn btn-sm btn-secondary" data-edit-voucher="${v.id}">Sửa</button>
             <button type="button" class="btn btn-sm btn-secondary" data-toggle-voucher="${v.id}">${v.isActive ? 'Tắt' : 'Bật'}</button>
             <button type="button" class="btn btn-sm btn-danger-soft" data-delete-voucher="${v.id}" ${canSafeDelete ? '' : 'title="Voucher đã có lượt dùng — hãy Tắt thay vì xóa"'}>Xóa</button>
@@ -1467,11 +1374,7 @@
         document.getElementById('btn-page-next').disabled = page >= totalPages;
       }
 
-      function syncStatusPillsUI() {
-        document.querySelectorAll('#vouchers-status-pills [data-status-pill]').forEach(btn => {
-          btn.classList.toggle('is-active', btn.getAttribute('data-status-pill') === activeStatusFilter);
-        });
-      }
+      let vouchersFilterBuilder = null;
 
       async function loadVouchers(targetPage) {
         if (typeof targetPage === 'number') currentPage = Math.max(1, targetPage);
@@ -1479,13 +1382,13 @@
         const controller = new AbortController();
         loadController = controller;
 
+        const filterState = vouchersFilterBuilder ? vouchersFilterBuilder.getState() : { search: '', filtersParam: '' };
         const params = new URLSearchParams({
-          search: document.getElementById('vouchers-search-input').value.trim(),
-          scope: document.getElementById('vouchers-scope-filter').value || 'all',
-          status: activeStatusFilter || 'all',
           page: String(currentPage),
           pageSize: String(pageSize)
         });
+        if (filterState.search) params.set('search', filterState.search);
+        if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
 
         try {
           const data = await fetchJson(`/Admin/api/Vouchers/List?${params.toString()}`, { signal: controller.signal });
@@ -1791,26 +1694,66 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
+        vouchersFilterBuilder = window.AdminSmartFilter.create({
+          container: '#vouchers-filter-bar',
+          searchPlaceholder: 'Tìm mã voucher...',
+          facets: [
+            {
+              key: 'status',
+              label: 'Trạng thái',
+              type: 'multi',
+              options: [
+                { value: 'active', label: 'Đang hoạt động' },
+                { value: 'upcoming', label: 'Sắp mở' },
+                { value: 'expired', label: 'Đã hết hạn' },
+                { value: 'inactive', label: 'Tạm ngưng' }
+              ]
+            },
+            {
+              key: 'isPublic',
+              label: 'Phạm vi',
+              type: 'multi',
+              options: [
+                { value: 'public', label: 'Công khai' },
+                { value: 'private', label: 'Riêng tư' }
+              ]
+            },
+            {
+              key: 'discountType',
+              label: 'Loại giảm',
+              type: 'multi',
+              options: [
+                { value: 'percentage', label: 'Phần trăm (%)' },
+                { value: 'fixed_amount', label: 'Số tiền cố định' }
+              ]
+            },
+            {
+              key: 'discountValue',
+              label: 'Mức giảm',
+              type: 'numberRange',
+              step: 1,
+              presets: [
+                { label: '10–20%', min: 10, max: 20 },
+                { label: '≥ 100k', min: 100000 }
+              ]
+            },
+            {
+              key: 'minOrderAmount',
+              label: 'Đơn tối thiểu',
+              type: 'numberRange',
+              unit: '₫',
+              step: 100000,
+              presets: [
+                { label: '< 1tr', max: 1000000 },
+                { label: '1–3tr', min: 1000000, max: 3000000 },
+                { label: '> 3tr', min: 3000000 }
+              ]
+            }
+          ],
+          onChange: () => loadVouchers(1)
+        });
+
         loadVouchers(1);
-
-        const debouncedSearch = debounce(() => loadVouchers(1), 260);
-        document.getElementById('vouchers-search-input').addEventListener('input', debouncedSearch);
-
-        document.getElementById('vouchers-scope-filter').addEventListener('change', () => {
-          debouncedSearch.cancel();
-          loadVouchers(1);
-        });
-
-        document.getElementById('vouchers-status-pills').addEventListener('click', (e) => {
-          const pill = e.target.closest('[data-status-pill]');
-          if (!pill) return;
-          const nextStatus = pill.getAttribute('data-status-pill') || 'all';
-          if (nextStatus === activeStatusFilter) return;
-          activeStatusFilter = nextStatus;
-          syncStatusPillsUI();
-          debouncedSearch.cancel();
-          loadVouchers(1);
-        });
 
         document.getElementById('btn-view-table').addEventListener('click', () => {
           if (currentViewMode === 'table') return;
@@ -1822,15 +1765,6 @@
           if (currentViewMode === 'cards') return;
           currentViewMode = 'cards';
           renderActiveView();
-        });
-
-        document.getElementById('btn-reset-vouchers').addEventListener('click', () => {
-          debouncedSearch.cancel();
-          document.getElementById('vouchers-search-input').value = '';
-          document.getElementById('vouchers-scope-filter').value = 'all';
-          activeStatusFilter = 'all';
-          syncStatusPillsUI();
-          loadVouchers(1);
         });
 
         document.getElementById('btn-page-prev').addEventListener('click', () => {

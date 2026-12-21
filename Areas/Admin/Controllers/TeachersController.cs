@@ -19,6 +19,22 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         private const decimal MaxSalaryAmount = 9_999_999_999m;
         private const long TeacherLockOffset = 300_000_000L;
 
+        private sealed class TeacherQueryRow
+        {
+            public int id { get; set; }
+            public int userId { get; set; }
+            public string fullName { get; set; } = string.Empty;
+            public string email { get; set; } = string.Empty;
+            public string? avatarUrl { get; set; }
+            public bool isUserActive { get; set; }
+            public string? qualification { get; set; }
+            public decimal salary { get; set; }
+            public string? bio { get; set; }
+            public bool isVerified { get; set; }
+            public DateTime createdAt { get; set; }
+            public DateTime? updatedAt { get; set; }
+        }
+
         private readonly ApplicationDbContext _context;
         private readonly ILogger<TeachersController> _logger;
 
@@ -35,7 +51,11 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
         }
 
         [HttpGet("/Admin/api/Teachers/List")]
-        public async Task<IActionResult> List(string? search, string? verified, CancellationToken cancellationToken)
+        public async Task<IActionResult> List(
+            string? search,
+            string? verified,
+            CancellationToken cancellationToken,
+            [FromQuery] string? filters = null)
         {
             try
             {
@@ -60,7 +80,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     from t in _context.Teachers.AsNoTracking()
                     join u in _context.Users.AsNoTracking() on t.UserId equals u.Id
                     where u.Role == "teacher"
-                    select new
+                    select new TeacherQueryRow
                     {
                         id = t.Id,
                         userId = u.Id,
@@ -78,12 +98,19 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var term = search.Trim().ToLower();
-                    query = query.Where(x =>
-                        x.fullName.ToLower().Contains(term) ||
-                        x.email.ToLower().Contains(term) ||
-                        (x.qualification != null && x.qualification.ToLower().Contains(term)) ||
-                        (x.bio != null && x.bio.ToLower().Contains(term)));
+                    var searchExpr = AdminSmartFilterEngine.BuildSearchExpression<TeacherQueryRow>(search, term =>
+                    {
+                        var pat = AdminSmartFilterEngine.BuildContainsLikePattern(term);
+                        return x =>
+                            EF.Functions.ILike(x.fullName, pat, "\\") ||
+                            EF.Functions.ILike(x.email, pat, "\\") ||
+                            (x.qualification != null && EF.Functions.ILike(x.qualification, pat, "\\")) ||
+                            (x.bio != null && EF.Functions.ILike(x.bio, pat, "\\"));
+                    });
+                    if (searchExpr != null)
+                    {
+                        query = query.Where(searchExpr);
+                    }
                 }
 
                 if (!string.IsNullOrWhiteSpace(verified) && !verified.Equals("all", StringComparison.OrdinalIgnoreCase))
@@ -101,6 +128,42 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     {
                         query = query.Where(x => !x.isUserActive);
                     }
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    query = AdminSmartFilterEngine.ApplyFacetExpressions(query, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "isverified":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return x => x.isVerified == expected;
+                            }
+                            case "isactive":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return x => x.isUserActive == expected;
+                            }
+                            case "salary":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var hasMin = g.Min.HasValue;
+                                var hasMax = g.Max.HasValue;
+                                var minVal = g.Min ?? 0m;
+                                var maxVal = g.Max ?? 0m;
+                                return x => (!hasMin || x.salary >= minVal) && (!hasMax || x.salary <= maxVal);
+                            }
+                            default:
+                                return null;
+                        }
+                    });
                 }
 
                 var teachers = await query

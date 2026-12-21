@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using System.Text;
 using CNPM_EnglishLearning.Data;
 using CNPM_EnglishLearning.Models.Entities;
@@ -75,62 +76,150 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             decimal? minPrice,
             decimal? maxPrice,
             CancellationToken cancellationToken,
-            bool lookups = true)
+            string? matchMode = "and",
+            bool lookups = true,
+            [FromQuery] string? filters = null)
         {
             try
             {
                 await AdminCoreHelpers.SyncExpiredClassesAsync(_context, cancellationToken);
 
                 var query = _context.CourseClasses.AsNoTracking().AsQueryable();
+                var conditions = new List<Expression<Func<CourseClass, bool>>>();
 
                 if (courseId.HasValue && courseId.Value > 0)
                 {
-                    query = query.Where(c => c.CourseId == courseId.Value);
+                    var courseIdVal = courseId.Value;
+                    conditions.Add(c => c.CourseId == courseIdVal);
                 }
 
                 if (teacherId.HasValue && teacherId.Value > 0)
                 {
-                    var targetTeacherId = teacherId.Value;
-                    query = query.Where(c => _context.ClassTeachers.Any(ct => ct.ClassId == c.Id && ct.TeacherId == targetTeacherId));
+                    var teacherIdVal = teacherId.Value;
+                    conditions.Add(c => _context.ClassTeachers.Any(ct => ct.ClassId == c.Id && ct.TeacherId == teacherIdVal));
                 }
 
                 if (!string.IsNullOrWhiteSpace(status) && !status.Equals("all", StringComparison.OrdinalIgnoreCase))
                 {
-                    var normalizedStatus = status.Trim().ToLowerInvariant();
-                    query = query.Where(c => c.Status == normalizedStatus);
+                    var normStatus = status.Trim().ToLowerInvariant();
+                    conditions.Add(c => c.Status == normStatus);
                 }
 
-                if (!string.IsNullOrWhiteSpace(startDateFrom)
-                    && DateTime.TryParse(startDateFrom.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedFrom))
+                DateTime parsedFrom = default;
+                var hasStartFrom = !string.IsNullOrWhiteSpace(startDateFrom)
+                    && DateTime.TryParse(startDateFrom.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedFrom);
+                var dFrom = hasStartFrom ? DateTime.SpecifyKind(parsedFrom.Date, DateTimeKind.Unspecified) : default;
+
+                DateTime parsedTo = default;
+                var hasStartTo = !string.IsNullOrWhiteSpace(startDateTo)
+                    && DateTime.TryParse(startDateTo.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedTo);
+                var dTo = hasStartTo ? DateTime.SpecifyKind(parsedTo.Date, DateTimeKind.Unspecified) : default;
+
+                if (hasStartFrom && hasStartTo)
                 {
-                    var dFrom = DateTime.SpecifyKind(parsedFrom.Date, DateTimeKind.Unspecified);
-                    query = query.Where(c => c.StartDate >= dFrom);
+                    conditions.Add(c => c.StartDate >= dFrom && c.StartDate <= dTo);
+                }
+                else if (hasStartFrom)
+                {
+                    conditions.Add(c => c.StartDate >= dFrom);
+                }
+                else if (hasStartTo)
+                {
+                    conditions.Add(c => c.StartDate <= dTo);
                 }
 
-                if (!string.IsNullOrWhiteSpace(startDateTo)
-                    && DateTime.TryParse(startDateTo.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTo))
+                if (minPrice.HasValue && maxPrice.HasValue)
                 {
-                    var dTo = DateTime.SpecifyKind(parsedTo.Date, DateTimeKind.Unspecified);
-                    query = query.Where(c => c.StartDate <= dTo);
+                    var minPriceVal = minPrice.Value;
+                    var maxPriceVal = maxPrice.Value;
+                    conditions.Add(c => c.Price >= minPriceVal && c.Price <= maxPriceVal);
                 }
-
-                if (minPrice.HasValue)
+                else if (minPrice.HasValue)
                 {
-                    query = query.Where(c => c.Price >= minPrice.Value);
+                    var minPriceVal = minPrice.Value;
+                    conditions.Add(c => c.Price >= minPriceVal);
                 }
-
-                if (maxPrice.HasValue)
+                else if (maxPrice.HasValue)
                 {
-                    query = query.Where(c => c.Price <= maxPrice.Value);
+                    var maxPriceVal = maxPrice.Value;
+                    conditions.Add(c => c.Price <= maxPriceVal);
                 }
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var pattern = AdminCoreHelpers.BuildContainsLikePattern(search.Trim());
-                    query = query.Where(c =>
-                        EF.Functions.ILike(c.ClassCode, pattern, "\\") ||
-                        EF.Functions.ILike(c.ClassName, pattern, "\\") ||
-                        (c.Course != null && EF.Functions.ILike(c.Course.Title, pattern, "\\")));
+                    var searchExpr = AdminSmartFilterEngine.BuildSearchExpression<CourseClass>(search, term =>
+                    {
+                        var pat = AdminSmartFilterEngine.BuildContainsLikePattern(term);
+                        return c =>
+                            EF.Functions.ILike(c.ClassCode, pat, "\\") ||
+                            (c.ClassName != null && EF.Functions.ILike(c.ClassName, pat, "\\")) ||
+                            (c.Course != null && EF.Functions.ILike(c.Course.Title, pat, "\\"));
+                    });
+                    if (searchExpr != null)
+                    {
+                        conditions.Add(searchExpr);
+                    }
+                }
+
+                var isOrMode = string.Equals(matchMode?.Trim(), "or", StringComparison.OrdinalIgnoreCase);
+                if (isOrMode && conditions.Count >= 2)
+                {
+                    query = query.Where(AdminCoreHelpers.CombineWithOr(conditions));
+                }
+                else
+                {
+                    foreach (var cond in conditions)
+                    {
+                        query = query.Where(cond);
+                    }
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    query = AdminSmartFilterEngine.ApplyFacetExpressions(query, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "status":
+                            {
+                                var statuses = AdminSmartFilterEngine.ParseLowerStringValues(g);
+                                return statuses.Count == 0 ? null : c => statuses.Contains(c.Status.ToLower());
+                            }
+                            case "courseid":
+                            {
+                                var courseIds = AdminSmartFilterEngine.ParseIntValues(g);
+                                return courseIds.Count == 0 ? null : c => courseIds.Contains(c.CourseId);
+                            }
+                            case "teacherid":
+                            {
+                                var teacherIds = AdminSmartFilterEngine.ParseIntValues(g);
+                                return teacherIds.Count == 0
+                                    ? null
+                                    : c => _context.ClassTeachers.Any(ct => ct.ClassId == c.Id && teacherIds.Contains(ct.TeacherId));
+                            }
+                            case "price":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var hasMin = g.Min.HasValue;
+                                var hasMax = g.Max.HasValue;
+                                var minVal = g.Min ?? 0m;
+                                var maxVal = g.Max ?? 0m;
+                                return c => (!hasMin || c.Price >= minVal) && (!hasMax || c.Price <= maxVal);
+                            }
+                            case "startdate":
+                            {
+                                var hasFrom = AdminSmartFilterEngine.TryParseDate(g.From, out var fromDate);
+                                var hasTo = AdminSmartFilterEngine.TryParseDate(g.To, out var toDate);
+                                if (!hasFrom && !hasTo) return null;
+                                var fromStart = hasFrom ? AdminSmartFilterEngine.GetLocalDayBounds(fromDate).DayStart : default;
+                                var toEnd = hasTo ? AdminSmartFilterEngine.GetLocalDayBounds(toDate).DayEnd : default;
+                                return c => (!hasFrom || c.StartDate >= fromStart) && (!hasTo || c.StartDate < toEnd);
+                            }
+                            default:
+                                return null;
+                        }
+                    });
                 }
 
                 // Projection: chỉ lấy đúng các cột cần hiển thị (không Include / kéo cả entity Course + CourseClass)

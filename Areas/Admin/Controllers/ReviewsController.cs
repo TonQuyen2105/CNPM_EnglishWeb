@@ -9,6 +9,20 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
     [Authorize(Roles = "admin")]
     public class ReviewsController : Controller
     {
+        private sealed class ReviewQueryRow
+        {
+            public int id { get; set; }
+            public int userId { get; set; }
+            public string studentName { get; set; } = string.Empty;
+            public string studentEmail { get; set; } = string.Empty;
+            public int courseId { get; set; }
+            public string courseTitle { get; set; } = string.Empty;
+            public string? subjectName { get; set; }
+            public int rating { get; set; }
+            public string? comment { get; set; }
+            public DateTime createdAt { get; set; }
+        }
+
         private readonly ApplicationDbContext _context;
         private readonly ILogger<ReviewsController> _logger;
 
@@ -32,7 +46,8 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             int page = 1,
             int pageSize = 8,
             CancellationToken cancellationToken = default,
-            bool lookups = true)
+            bool lookups = true,
+            [FromQuery] string? filters = null)
         {
             try
             {
@@ -58,7 +73,7 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     join c in _context.Courses.AsNoTracking() on r.CourseId equals c.Id
                     join s in _context.Subjects.AsNoTracking() on c.SubjectId equals s.Id into subjGroup
                     from subj in subjGroup.DefaultIfEmpty()
-                    select new
+                    select new ReviewQueryRow
                     {
                         id = r.Id,
                         userId = u.Id,
@@ -84,12 +99,53 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var term = search.Trim().ToLower();
-                    query = query.Where(x =>
-                        x.studentName.ToLower().Contains(term) ||
-                        x.studentEmail.ToLower().Contains(term) ||
-                        x.courseTitle.ToLower().Contains(term) ||
-                        (x.comment != null && x.comment.ToLower().Contains(term)));
+                    var searchExpr = AdminSmartFilterEngine.BuildSearchExpression<ReviewQueryRow>(search, term =>
+                    {
+                        var pat = AdminSmartFilterEngine.BuildContainsLikePattern(term);
+                        return x =>
+                            EF.Functions.ILike(x.studentName, pat, "\\") ||
+                            EF.Functions.ILike(x.studentEmail, pat, "\\") ||
+                            EF.Functions.ILike(x.courseTitle, pat, "\\") ||
+                            (x.comment != null && EF.Functions.ILike(x.comment, pat, "\\"));
+                    });
+                    if (searchExpr != null)
+                    {
+                        query = query.Where(searchExpr);
+                    }
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    query = AdminSmartFilterEngine.ApplyFacetExpressions(query, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "courseid":
+                            {
+                                var courseIds = AdminSmartFilterEngine.ParseIntValues(g);
+                                return courseIds.Count == 0 ? null : x => courseIds.Contains(x.courseId);
+                            }
+                            case "rating":
+                            {
+                                var ratings = AdminSmartFilterEngine.ParseIntValues(g)
+                                    .Where(r => r is >= 1 and <= 5)
+                                    .ToList();
+                                return ratings.Count == 0 ? null : x => ratings.Contains(x.rating);
+                            }
+                            case "createdat":
+                            {
+                                var hasFrom = AdminSmartFilterEngine.TryParseDate(g.From, out var fromDate);
+                                var hasTo = AdminSmartFilterEngine.TryParseDate(g.To, out var toDate);
+                                if (!hasFrom && !hasTo) return null;
+                                var utcStart = hasFrom ? AdminSmartFilterEngine.GetVnDayUtcBounds(fromDate).UtcStart : default;
+                                var utcEnd = hasTo ? AdminSmartFilterEngine.GetVnDayUtcBounds(toDate).UtcEnd : default;
+                                return x => (!hasFrom || x.createdAt >= utcStart) && (!hasTo || x.createdAt < utcEnd);
+                            }
+                            default:
+                                return null;
+                        }
+                    });
                 }
 
                 var totalFiltered = await query.CountAsync(cancellationToken);

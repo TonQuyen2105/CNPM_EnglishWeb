@@ -1790,7 +1790,9 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
             string? toDate,
             decimal? minAmount,
             decimal? maxAmount,
-            CancellationToken cancellationToken = default)
+            string? matchMode = "and",
+            CancellationToken cancellationToken = default,
+            [FromQuery] string? filters = null)
         {
             try
             {
@@ -1822,57 +1824,123 @@ namespace CNPM_EnglishLearning.Areas.Admin.Controllers
                     totalPaidStudents
                 };
 
-                IEnumerable<InvoiceMainVm> filtered = allInvoices;
+                var predicates = new List<Func<InvoiceMainVm, bool>>();
 
                 if (!string.IsNullOrWhiteSpace(status) && !status.Equals("all", StringComparison.OrdinalIgnoreCase))
                 {
                     var normStatus = status.Trim().ToLowerInvariant();
-                    filtered = filtered.Where(x => string.Equals(x.Status, normStatus, StringComparison.OrdinalIgnoreCase));
+                    predicates.Add(x => string.Equals(x.Status, normStatus, StringComparison.OrdinalIgnoreCase));
                 }
 
                 if (!string.IsNullOrWhiteSpace(paymentMethod) && !paymentMethod.Equals("all", StringComparison.OrdinalIgnoreCase))
                 {
                     var normMethod = paymentMethod.Trim().ToLowerInvariant();
-                    filtered = filtered.Where(x => string.Equals(x.PaymentMethod, normMethod, StringComparison.OrdinalIgnoreCase));
+                    predicates.Add(x => string.Equals(x.PaymentMethod, normMethod, StringComparison.OrdinalIgnoreCase));
                 }
 
-                if (!string.IsNullOrWhiteSpace(fromDate)
-                    && DateTime.TryParse(fromDate.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedFrom))
+                DateTime parsedFrom = default;
+                var hasFromDate = !string.IsNullOrWhiteSpace(fromDate)
+                    && DateTime.TryParse(fromDate.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedFrom);
+                var dFrom = hasFromDate ? parsedFrom.Date : default;
+
+                DateTime parsedTo = default;
+                var hasToDate = !string.IsNullOrWhiteSpace(toDate)
+                    && DateTime.TryParse(toDate.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedTo);
+                var dTo = hasToDate ? parsedTo.Date : default;
+
+                if (hasFromDate || hasToDate)
                 {
-                    var dFrom = parsedFrom.Date;
-                    filtered = filtered.Where(x => ToVnTime(x.CreatedAt).Date >= dFrom);
+                    predicates.Add(x =>
+                    {
+                        var createdDate = ToVnTime(x.CreatedAt).Date;
+                        return (!hasFromDate || createdDate >= dFrom) && (!hasToDate || createdDate <= dTo);
+                    });
                 }
 
-                if (!string.IsNullOrWhiteSpace(toDate)
-                    && DateTime.TryParse(toDate.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTo))
+                if (minAmount.HasValue || maxAmount.HasValue)
                 {
-                    var dTo = parsedTo.Date;
-                    filtered = filtered.Where(x => ToVnTime(x.CreatedAt).Date <= dTo);
-                }
-
-                if (minAmount.HasValue)
-                {
-                    filtered = filtered.Where(x => x.TotalAmount >= minAmount.Value);
-                }
-
-                if (maxAmount.HasValue)
-                {
-                    filtered = filtered.Where(x => x.TotalAmount <= maxAmount.Value);
+                    var minVal = minAmount;
+                    var maxVal = maxAmount;
+                    predicates.Add(x =>
+                        (!minVal.HasValue || x.TotalAmount >= minVal.Value) &&
+                        (!maxVal.HasValue || x.TotalAmount <= maxVal.Value));
                 }
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var keyword = search.Trim();
-                    filtered = filtered.Where(x =>
-                        x.InvoiceCode.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                        x.StudentName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                        x.StudentEmail.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                        x.StudentPhone.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                        (!string.IsNullOrWhiteSpace(x.AppliedVoucherCode) && x.AppliedVoucherCode.Contains(keyword, StringComparison.OrdinalIgnoreCase)) ||
-                        x.Items.Any(i =>
-                            i.ClassCode.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                            i.ClassName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                            i.CourseTitle.Contains(keyword, StringComparison.OrdinalIgnoreCase)));
+                    var rawSearch = search;
+                    predicates.Add(x => AdminSmartFilterEngine.MatchesSearchMemory(x, rawSearch, (inv, term) =>
+                        inv.InvoiceCode.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        inv.StudentName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        inv.StudentEmail.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        inv.StudentPhone.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        (!string.IsNullOrWhiteSpace(inv.AppliedVoucherCode) && inv.AppliedVoucherCode.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                        inv.Items.Any(i =>
+                            i.ClassCode.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                            i.ClassName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                            i.CourseTitle.Contains(term, StringComparison.OrdinalIgnoreCase))));
+                }
+
+                IEnumerable<InvoiceMainVm> filtered = allInvoices;
+                if (predicates.Count > 0)
+                {
+                    var isOrMode = string.Equals(matchMode?.Trim(), "or", StringComparison.OrdinalIgnoreCase);
+                    filtered = isOrMode
+                        ? allInvoices.Where(x => predicates.Any(p => p(x)))
+                        : allInvoices.Where(x => predicates.All(p => p(x)));
+                }
+
+                var facetGroups = AdminSmartFilterEngine.ParseFacetGroups(filters);
+                if (facetGroups.Count > 0)
+                {
+                    filtered = AdminSmartFilterEngine.ApplyFacetMemory(filtered, facetGroups, g =>
+                    {
+                        switch (g.Field.ToLowerInvariant())
+                        {
+                            case "status":
+                            {
+                                var statuses = AdminSmartFilterEngine.ParseLowerStringValues(g);
+                                if (statuses.Count == 0) return null;
+                                var set = new HashSet<string>(statuses, StringComparer.OrdinalIgnoreCase);
+                                return x => set.Contains(x.Status);
+                            }
+                            case "paymentmethod":
+                            {
+                                var methods = AdminSmartFilterEngine.ParseLowerStringValues(g);
+                                if (methods.Count == 0) return null;
+                                var set = new HashSet<string>(methods, StringComparer.OrdinalIgnoreCase);
+                                return x => set.Contains(x.PaymentMethod);
+                            }
+                            case "hasvoucher":
+                            {
+                                var boolSet = AdminSmartFilterEngine.ParseBoolSet(g);
+                                if (boolSet.Count != 1) return null;
+                                var expected = boolSet.First();
+                                return x => !string.IsNullOrWhiteSpace(x.AppliedVoucherCode) == expected;
+                            }
+                            case "totalamount":
+                            {
+                                if (!g.Min.HasValue && !g.Max.HasValue) return null;
+                                var minVal = g.Min;
+                                var maxVal = g.Max;
+                                return x => (!minVal.HasValue || x.TotalAmount >= minVal.Value)
+                                    && (!maxVal.HasValue || x.TotalAmount <= maxVal.Value);
+                            }
+                            case "createdat":
+                            {
+                                var hasFrom = AdminSmartFilterEngine.TryParseDate(g.From, out var fromDate);
+                                var hasTo = AdminSmartFilterEngine.TryParseDate(g.To, out var toDate);
+                                if (!hasFrom && !hasTo) return null;
+                                return x =>
+                                {
+                                    var d = AdminSmartFilterEngine.ToVnDate(x.CreatedAt);
+                                    return (!hasFrom || d >= fromDate) && (!hasTo || d <= toDate);
+                                };
+                            }
+                            default:
+                                return null;
+                        }
+                    });
                 }
 
                 var items = filtered

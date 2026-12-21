@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261202a">
+  <link rel="stylesheet" href="../../../wwwroot/css/admin-polish.css?v=20261220b">
 
   <style>
     .user-profile-trigger {
@@ -202,7 +202,7 @@
         
   <div class="page-header" style="flex-wrap: wrap; gap: 0.75rem;">
     <div>
-      <h1 class="page-header-title">Quản lý Khóa học</h1>
+      <h1 class="page-header-title">Khóa học</h1>
     </div>
     <div class="page-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
       <input type="file" id="subject-excel-input" accept=".xlsx" style="display: none;">
@@ -212,24 +212,9 @@
     </div>
   </div>
 
-  <!-- Bộ lọc & Tìm kiếm -->
-  <div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-    <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
-      <div class="input-with-icon" style="flex: 1; min-width: 240px; max-width: 420px;">
-        <span class="input-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        </span>
-        <input type="text" id="subjects-search-input" class="form-control" placeholder="Tìm theo tên khóa học, mã khóa học hoặc mô tả...">
-      </div>
-      <div style="display: flex; gap: 0.75rem; align-items: center;">
-        <select id="subjects-status-filter" class="form-control" style="min-width: 200px;">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="1">Đang giảng dạy</option>
-          <option value="0">Tạm dừng mở lớp</option>
-        </select>
-        <button type="button" class="btn btn-secondary" id="btn-reset-subjects">Đặt lại</button>
-      </div>
-    </div>
+  <!-- Thanh lọc động -->
+  <div class="card" style="padding: 0.875rem 1.25rem; margin-bottom: 1.25rem; overflow: visible;">
+    <div id="subjects-filter-bar"></div>
   </div>
 
   <div class="grid grid-cols-4 gap-6" id="subjects-grid">
@@ -282,7 +267,8 @@
   </div>
 
   <!-- Shared Interactive Script -->
-  <script src="../../../wwwroot/js/site.js?v=20261202a"></script>
+  <script src="../../../wwwroot/js/site.js?v=20261220b"></script>
+  <script src="/js/admin-smart-filter.js?v=20261220b"></script>
   <script>
     (function () {
       function escapeHtml(str) {
@@ -513,11 +499,12 @@
         }
 
         try {
-          const params = new URLSearchParams({
-            search: (document.getElementById('subjects-search-input').value || '').trim(),
-            status: document.getElementById('subjects-status-filter').value || 'all'
-          });
-          const data = await fetchJson(`/Admin/api/Subjects/List?${params.toString()}`, { signal: controller.signal });
+          const filterState = subjectsFilterBuilder ? subjectsFilterBuilder.getState() : { search: '', filtersParam: '' };
+          const params = new URLSearchParams();
+          if (filterState.search) params.set('search', filterState.search);
+          if (filterState.filtersParam) params.set('filters', filterState.filtersParam);
+          const qs = params.toString();
+          const data = await fetchJson(qs ? `/Admin/api/Subjects/List?${qs}` : '/Admin/api/Subjects/List', { signal: controller.signal });
           subjectsCache = Array.isArray(data.items) ? data.items : [];
           renderSubjects(subjectsCache);
           hasLoadedOnce = true;
@@ -551,21 +538,38 @@
         }
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        loadSubjects();
+      let subjectsFilterBuilder = null;
 
-        const debouncedSearch = debounce(loadSubjects, 300);
-        document.getElementById('subjects-search-input').addEventListener('input', debouncedSearch);
-        document.getElementById('subjects-status-filter').addEventListener('change', () => {
-          debouncedSearch.cancel();
-          loadSubjects();
+      document.addEventListener('DOMContentLoaded', () => {
+        subjectsFilterBuilder = window.AdminSmartFilter.create({
+          container: '#subjects-filter-bar',
+          searchPlaceholder: 'Tìm khóa học...',
+          facets: [
+            {
+              key: 'isActive',
+              label: 'Trạng thái',
+              type: 'multi',
+              options: [
+                { value: 'active', label: 'Đang giảng dạy' },
+                { value: 'inactive', label: 'Tạm dừng' }
+              ]
+            },
+            {
+              key: 'courseCount',
+              label: 'Số môn học',
+              type: 'numberRange',
+              step: 1,
+              presets: [
+                { label: '0 môn', min: 0, max: 0 },
+                { label: '1–3 môn', min: 1, max: 3 },
+                { label: '≥ 4 môn', min: 4 }
+              ]
+            }
+          ],
+          onChange: () => loadSubjects()
         });
-        document.getElementById('btn-reset-subjects').addEventListener('click', () => {
-          debouncedSearch.cancel();
-          document.getElementById('subjects-search-input').value = '';
-          document.getElementById('subjects-status-filter').value = 'all';
-          loadSubjects();
-        });
+
+        loadSubjects();
 
         document.getElementById('btn-open-create-subject').addEventListener('click', openCreateMode);
 
