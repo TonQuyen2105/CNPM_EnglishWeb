@@ -3,347 +3,527 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng nhập - Hệ thống Trung tâm Đào tạo EduViet</title>
-  
+  <title>Đăng nhập Học viên - Hệ thống Quản lý Đào tạo EduViet</title>
+
   <!-- CSS Design System -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css?v=20261122a">
+  <link rel="stylesheet" href="/css/components.css?v=20261122a">
   <link rel="stylesheet" href="wwwroot/css/tokens.css">
   <link rel="stylesheet" href="wwwroot/css/base.css">
   <link rel="stylesheet" href="wwwroot/css/layout.css?v=20261122a">
   <link rel="stylesheet" href="wwwroot/css/components.css?v=20261122a">
 
   <style>
-    .auth-page {
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    .auth-shell {
       min-height: 100vh;
       display: flex;
-      background-color: var(--bg-page);
+      flex-direction: column;
+      background-color: #F8FAFC;
     }
 
-    /* Left Hero Column */
-    .auth-hero-col {
-      flex: 1.1;
-      background: linear-gradient(145deg, #1E3A8A 0%, #2563EB 50%, #0EA5E9 100%);
-      color: white;
-      padding: var(--space-12) var(--space-10);
+    /* Top Bar */
+    .auth-topbar {
+      height: 64px;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      position: relative;
-      overflow: hidden;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .auth-hero-col::before {
-      content: '';
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
-      top: -100px;
-      left: -100px;
-      pointer-events: none;
-    }
-
-    .auth-hero-col::after {
-      content: '';
-      position: absolute;
-      width: 400px;
-      height: 400px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(14,165,233,0.3) 0%, rgba(14,165,233,0) 70%);
-      bottom: -80px;
-      right: -80px;
-      pointer-events: none;
-    }
-
-    .hero-brand {
-      display: flex;
+    .topbar-brand {
+      display: inline-flex;
       align-items: center;
-      gap: var(--space-3);
-      font-size: var(--font-size-xl);
-      font-weight: var(--font-weight-extrabold);
-      letter-spacing: -0.02em;
-      position: relative;
-      z-index: 2;
+      gap: 12px;
+      text-decoration: none;
+      color: #0F172A;
     }
 
-    .hero-brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: var(--radius-lg);
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 520px;
-      margin: var(--space-8) 0;
-    }
-
-    .hero-title {
+    .topbar-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
       color: #FFFFFF;
-      font-size: 2.5rem;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: var(--space-4);
-    }
-
-    .hero-desc {
-      color: rgba(255, 255, 255, 0.9);
-      font-size: var(--font-size-base);
-      line-height: 1.6;
-      margin-bottom: var(--space-8);
-    }
-
-    .hero-features {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-    }
-
-    .hero-feature-item {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      font-size: var(--font-size-sm);
-      font-weight: var(--font-weight-medium);
-      color: rgba(255, 255, 255, 0.95);
-    }
-
-    .hero-feature-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
     }
 
-    .hero-footer {
-      position: relative;
-      z-index: 2;
-      font-size: var(--font-size-xs);
-      color: rgba(255, 255, 255, 0.7);
+    .topbar-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
     }
 
-    /* Right Form Column */
-    .auth-form-col {
+    .topbar-brand-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-brand-sub {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #64748B;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-link {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .topbar-link:hover {
+      background-color: #F1F5F9;
+      color: #1E3A8A;
+    }
+
+    /* Main Content */
+    .auth-main {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
-      padding: var(--space-8) var(--space-6);
-      background-color: var(--bg-surface);
-      overflow-y: auto;
+      justify-content: center;
+      padding: 40px 16px;
     }
 
-    .auth-form-card {
+    .auth-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      padding: 36px 32px 28px;
     }
 
-    .auth-header {
-      margin-bottom: var(--space-6);
+    .auth-card-header {
+      text-align: center;
+      margin-bottom: 26px;
     }
 
-    .auth-header h2 {
-      font-size: var(--font-size-2xl);
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1D4ED8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .auth-card-title {
+      margin: 0 0 8px 0;
+      font-size: 1.5rem;
       font-weight: 800;
-      color: var(--text-primary);
-      margin-bottom: var(--space-2);
+      color: #0F172A;
+      letter-spacing: -0.02em;
     }
 
-    .auth-header p {
-      color: var(--text-secondary);
-      font-size: var(--font-size-sm);
+    .auth-card-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: #64748B;
+      line-height: 1.5;
     }
 
-    /* Demo Account Quick Pick */
-    .demo-accounts {
-      margin-bottom: var(--space-6);
-      background-color: var(--primary-50);
-      border: 1px dashed var(--primary-300);
-      border-radius: var(--radius-xl);
-      padding: var(--space-4);
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
     }
 
-    .demo-accounts-title {
-      font-size: var(--font-size-xs);
-      font-weight: var(--font-weight-bold);
-      color: var(--primary-700);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: var(--space-3);
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1E293B;
+      margin-bottom: 6px;
+    }
+
+    .form-label .required {
+      color: #EF4444;
+      margin-left: 2px;
+    }
+
+    .input-with-icon {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: var(--space-2);
     }
 
-    .demo-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-2);
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
     }
 
-    .demo-pill-btn {
-      padding: var(--space-2) var(--space-2);
+    .input-with-icon .form-control {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 0 40px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: #0F172A;
       background-color: #FFFFFF;
-      border: 1px solid var(--primary-200);
-      border-radius: var(--radius-md);
-      font-size: var(--font-size-xs);
-      font-weight: var(--font-weight-semibold);
-      color: var(--primary-700);
-      text-align: center;
-      transition: all var(--transition-fast);
-      box-shadow: var(--shadow-xs);
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .demo-pill-btn:hover {
-      background-color: var(--primary-600);
-      color: #FFFFFF;
-      border-color: var(--primary-600);
-      transform: translateY(-1px);
+    .input-with-icon .form-control::placeholder {
+      color: #94A3B8;
     }
 
-    .demo-pill-btn span {
+    .input-with-icon .form-control.has-right-icon {
+      padding-right: 42px;
+    }
+
+    .input-with-icon .form-control:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .input-with-icon .form-control.is-invalid {
+      border-color: #EF4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+    }
+
+    .input-icon-right {
+      position: absolute;
+      right: 12px;
+      color: #64748B;
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-icon-right:hover {
+      color: #0F172A;
+      background-color: #F1F5F9;
+    }
+
+    .form-error {
+      display: none;
+      color: #DC2626;
+      font-size: 0.76rem;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .form-group.has-error .form-error {
       display: block;
-      font-size: 0.7rem;
-      font-weight: normal;
-      color: inherit;
-      opacity: 0.8;
     }
 
     .form-options {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: var(--space-5);
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .form-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: #475569;
+      line-height: 1.45;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .form-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563EB;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .forgot-link {
-      font-size: var(--font-size-xs);
-      font-weight: var(--font-weight-semibold);
-      color: var(--primary-600);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #2563EB;
+      text-decoration: none;
+      white-space: nowrap;
     }
 
     .forgot-link:hover {
       text-decoration: underline;
     }
 
+    .btn-auth-submit {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-auth-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-auth-submit:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-auth-submit:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Register Link & Portal Links */
+    .auth-switch-bar {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #E2E8F0;
+      text-align: center;
+      font-size: 0.86rem;
+      color: #475569;
+    }
+
+    .auth-switch-bar a {
+      color: #2563EB;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .auth-switch-bar a:hover {
+      text-decoration: underline;
+    }
+
+    .portal-links {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .portal-links a {
+      color: #64748B;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .portal-links a:hover {
+      color: #1D4ED8;
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    .auth-footer {
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748B;
+      border-top: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px 20px;
+      border-top: 1px solid #E2E8F0;
+      background: #F8FAFC;
+    }
+
+    /* Toast Container */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1100;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid #2563EB;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+      color: #0F172A;
+    }
+
+    .toast.toast-success { border-left-color: #16A34A; }
+    .toast.toast-error { border-left-color: #DC2626; }
+    .toast.toast-info { border-left-color: #2563EB; }
+
     /* Responsive */
-    @media (max-width: 900px) {
-      .auth-hero-col {
-        display: none;
+    @media (max-width: 560px) {
+      .auth-topbar {
+        padding: 0 16px;
       }
-      .auth-form-col {
-        padding: var(--space-6) var(--space-4);
+      .auth-card {
+        padding: 28px 20px 24px;
+        border-radius: 14px;
+      }
+      .form-options {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
   </style>
 </head>
 <body>
-
-  <div class="auth-page">
-    <!-- Cột trái: Giới thiệu & Minh hoạ -->
-    <div class="auth-hero-col">
-      <div class="hero-brand">
-        <div class="hero-brand-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+  <div class="auth-shell">
+    <!-- Top Bar -->
+    <header class="auth-topbar">
+      <a href="/index.html" class="topbar-brand">
+        <div class="topbar-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
             <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
           </svg>
         </div>
-        <span>Hệ thống Trung tâm Đào tạo EduViet</span>
-      </div>
-
-      <div class="hero-content">
-        <h1 class="hero-title">Nâng tầm quản trị đào tạo đa môn học chuẩn mực &amp; hiện đại</h1>
-        <p class="hero-desc">
-          Nền tảng tích hợp 3 cổng tương tác chuyên biệt cho Ban Quản trị, Giảng viên và Học viên. Quản lý lớp học, phân công giảng dạy, thẻ nhớ thông minh Spaced Repetition và ngân hàng đề thi toàn diện.
-        </p>
-
-        <div class="hero-features">
-          <div class="hero-feature-item">
-            <div class="hero-feature-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </div>
-            <span>3 Phân hệ tác nghiệp: Quản trị viên, Giáo viên và Học sinh</span>
-          </div>
-
-          <div class="hero-feature-item">
-            <div class="hero-feature-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </div>
-            <span>Ghi nhớ 60+ từ vựng Spaced Repetition & luyện đề 4 dạng câu hỏi</span>
-          </div>
-
-          <div class="hero-feature-item">
-            <div class="hero-feature-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </div>
-            <span>Báo cáo tiến độ và ước tính doanh thu khóa học minh bạch</span>
-          </div>
+        <div class="topbar-brand-text">
+          <span class="topbar-brand-name">EduViet</span>
+          <span class="topbar-brand-sub">Hệ thống Quản lý Đào tạo</span>
         </div>
-      </div>
+      </a>
 
-      <div class="hero-footer">
-        © 2026 Hệ thống Trung tâm Đào tạo EduViet. Bản quyền đã được bảo hộ.
-      </div>
-    </div>
+      <nav class="topbar-nav">
+        <a href="/index.html" class="topbar-link">Trang chủ</a>
+      </nav>
+    </header>
 
-    <!-- Cột phải: Form Đăng nhập -->
-    <div class="auth-form-col">
-      <div class="auth-form-card">
-        <div style="margin-bottom: 1.25rem;">
-          <a href="index.html" style="font-size: 0.8125rem; color: var(--primary-600); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            <span>Quay lại trang chủ EduViet</span>
-          </a>
-        </div>
-        <div class="auth-header">
-          <h2>Đăng nhập tài khoản</h2>
-          <p>Vui lòng nhập thông tin xác thực để truy cập vào hệ thống</p>
-        </div>
-
-        <!-- Khối Đăng Nhập Nhanh Cho Demo -->
-        <div class="demo-accounts">
-          <div class="demo-accounts-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+    <!-- Main Centered Card -->
+    <main class="auth-main">
+      <section class="auth-card" aria-label="Đăng nhập Cổng Học viên EduViet">
+        <div class="auth-card-header">
+          <div class="role-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
             </svg>
-            <span>Tài khoản Demo 3 Phân hệ (1-Click Fill)</span>
+            <span>Cổng Học viên (Student)</span>
           </div>
-          <div class="demo-pills">
-            <button type="button" class="demo-pill-btn" data-email="admin@englishlearning.example" data-role="Admin">
-              <strong>Admin</strong>
-              <span>Quản trị viên</span>
-            </button>
-            <button type="button" class="demo-pill-btn" data-email="teacher@englishlearning.example" data-role="Giảng viên">
-              <strong>Teacher</strong>
-              <span>Giảng viên</span>
-            </button>
-            <button type="button" class="demo-pill-btn" data-email="student@englishlearning.example" data-role="Học viên">
-              <strong>Student</strong>
-              <span>Học viên</span>
-            </button>
-          </div>
+          <h1 class="auth-card-title">Đăng nhập Học viên</h1>
+          <p class="auth-card-subtitle">Chào mừng bạn đến với Hệ thống Quản lý Đào tạo EduViet</p>
         </div>
 
-        <!-- Form đăng nhập chính -->
+        <!-- Form Đăng nhập -->
         <form id="login-form" method="POST" action="/Account/Login" novalidate>
           <!-- Email Field -->
           <div class="form-group" id="group-email">
@@ -357,12 +537,12 @@
                   <polyline points="22,6 12,13 2,6"></polyline>
                 </svg>
               </span>
-              <input 
-                type="email" 
-                id="login-email" 
-                name="email" 
-                class="form-control" 
-                placeholder="ví dụ: admin@el.com" 
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                class="form-control"
+                placeholder="hocvien@eduviet.edu.vn"
                 autocomplete="email"
                 required
               >
@@ -382,11 +562,11 @@
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
               </span>
-              <input 
-                type="password" 
-                id="login-password" 
-                name="password" 
-                class="form-control has-right-icon" 
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="form-control has-right-icon"
                 placeholder="Nhập mật khẩu"
                 autocomplete="current-password"
                 required
@@ -405,43 +585,40 @@
           <div class="form-options">
             <label class="form-check">
               <input type="checkbox" id="remember-me" checked>
-              <span>Ghi nhớ phiên đăng nhập</span>
+              <span>Ghi nhớ đăng nhập</span>
             </label>
             <a href="javascript:void(0)" class="forgot-link" id="btn-forgot-password">Quên mật khẩu?</a>
           </div>
 
           <!-- Submit Button -->
-          <button type="submit" class="btn btn-primary btn-lg" id="btn-submit" style="width: 100%;">
-            <span>Đăng nhập hệ thống</span>
+          <button type="submit" class="btn-auth-submit" id="btn-submit">
+            <span id="btn-submit-label">ĐĂNG NHẬP</span>
           </button>
         </form>
 
-        <!-- Navigation to Register -->
-        <div style="margin-top: 1.25rem; text-align: center; font-size: 0.9375rem; color: var(--text-secondary);">
-          Chưa có tài khoản học viên? <a href="register.html" style="font-weight: 700; color: var(--primary-600); text-decoration: none;">Đăng ký ngay &rarr;</a>
+        <!-- Register link for Student -->
+        <div class="auth-switch-bar">
+          Chưa có tài khoản? <a href="/register.html">Đăng ký ngay</a>
         </div>
 
-        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px dashed var(--border-color); text-align: center;">
-          <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.75rem;">
-            Truy cập trực tiếp giao diện HTML (Static Preview):
-          </div>
-          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-            <a href="areas/admin/views/dashboard.html" class="btn btn-sm btn-secondary">👑 Cổng Quản Trị</a>
-            <a href="/Teacher/dashboard.html" class="btn btn-sm btn-secondary">👨‍🏫 Cổng Giảng Viên</a>
-            <a href="areas/student/views/dashboard.html" class="btn btn-sm btn-secondary">🎓 Cổng Học Viên</a>
-          </div>
+        <!-- Subtle links to other dedicated portals -->
+        <div class="portal-links">
+          <a href="/teacher-login.html">Cổng Giảng viên</a>
+          <span>•</span>
+          <a href="/admin-login.html">Cổng Quản trị</a>
         </div>
+      </section>
+    </main>
 
-        <div style="margin-top: 1.25rem; text-align: center; font-size: 0.8125rem; color: var(--text-secondary);">
-          Xem trước các thành phần UI: <a href="styleguide.html" style="font-weight: 600;">Trang Design System Style Guide &rarr;</a>
-        </div>
-      </div>
-    </div>
+    <!-- Footer -->
+    <footer class="auth-footer">
+      © 2026 Hệ thống Quản lý Đào tạo EduViet
+    </footer>
   </div>
 
   <!-- Interactive Script -->
   <script>
-    // 1. Hệ thống Toast thông báo độc lập
+    // 1. Toast thông báo độc lập
     const toast = {
       show(message, type = 'info', title = 'Thông báo', duration = 3200) {
         let container = document.querySelector('.toast-container');
@@ -454,8 +631,8 @@
         item.className = `toast toast-${type}`;
         item.innerHTML = `
           <div class="toast-body">
-            <div class="toast-title" style="font-weight: 700; margin-bottom: 2px;">${title}</div>
-            <div class="toast-message" style="font-size: 0.85rem;">${message}</div>
+            <div class="toast-title" style="font-weight: 700; margin-bottom: 2px; font-size: 0.85rem;">${title}</div>
+            <div class="toast-message" style="font-size: 0.82rem; color: #475569;">${message}</div>
           </div>
         `;
         container.appendChild(item);
@@ -504,7 +681,7 @@
             <div class="modal-dialog">
               <div class="modal-header">
                 <h3 class="modal-title" id="app-modal-title"></h3>
-                <button type="button" class="modal-close" id="app-modal-close" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">&times;</button>
+                <button type="button" class="modal-close" id="app-modal-close" style="background:none;border:none;font-size:1.5rem;line-height:1;color:#64748B;cursor:pointer;">&times;</button>
               </div>
               <div class="modal-body" id="app-modal-body"></div>
               <div class="modal-footer" id="app-modal-footer"></div>
@@ -531,7 +708,7 @@
     const togglePasswordBtn = document.getElementById('toggle-password-btn');
     const eyeIcon = document.getElementById('eye-icon');
 
-    if (togglePasswordBtn && passwordInput) {
+    if (togglePasswordBtn && passwordInput && eyeIcon) {
       togglePasswordBtn.addEventListener('click', () => {
         const isPassword = passwordInput.getAttribute('type') === 'password';
         passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
@@ -541,46 +718,36 @@
       });
     }
 
-    const emailInput = document.getElementById('login-email');
-
-    // 5. Nút Quick Fill 1-Click cho 3 phân hệ
-    document.querySelectorAll('.demo-pill-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const email = btn.getAttribute('data-email');
-        if (emailInput) emailInput.value = email;
-        if (passwordInput) passwordInput.value = '123456';
-        clearErrors();
-        toast.info(`Đã điền email: ${email}`);
-      });
-    });
-
-    // 6. Quên mật khẩu Dialog
+    // 5. Quên mật khẩu Dialog
     const forgotLink = document.getElementById('btn-forgot-password');
     if (forgotLink) {
       forgotLink.addEventListener('click', () => {
         modal.open({
           title: 'Khôi phục mật khẩu',
           body: `
-            <div style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;">
-              <p>Hệ thống hiện tại đang sử dụng các tài khoản demo mặc định:</p>
-              <div style="background-color: var(--primary-50); padding: 1rem; border-radius: 12px; margin: 1rem 0; border: 1px solid var(--primary-200);">
-                <strong style="color: var(--primary-700); display: block; margin-bottom: 0.5rem;">Tài khoản mặc định:</strong>
-                <ul style="list-style: disc; padding-left: 1.25rem; margin: 0; color: var(--text-primary);">
+            <div style="font-size: 0.875rem; color: #475569; line-height: 1.6;">
+              <p style="margin-top: 0;">Hệ thống hiện tại đang sử dụng các tài khoản demo mặc định:</p>
+              <div style="background-color: #EFF6FF; padding: 14px 16px; border-radius: 10px; margin: 12px 0; border: 1px solid #BFDBFE;">
+                <strong style="color: #1D4ED8; display: block; margin-bottom: 6px;">Tài khoản mặc định:</strong>
+                <ul style="list-style: disc; padding-left: 20px; margin: 0; color: #0F172A;">
                   <li>Quản trị viên: <code>admin@el.com</code> / Mật khẩu: <code>123456</code></li>
                   <li>Giáo viên: <code>teacher@el.com</code> / Mật khẩu: <code>123456</code></li>
                   <li>Học sinh: <code>student@el.com</code> / Mật khẩu: <code>123456</code></li>
                 </ul>
               </div>
+              <p style="margin-bottom: 0; font-size: 0.8125rem; color: #64748B;">Nếu cần hỗ trợ cấp lại mật khẩu, vui lòng liên hệ Quản trị viên trung tâm EduViet.</p>
             </div>
           `,
-          footer: `<button type="button" class="btn btn-primary" data-dismiss="modal">Đã hiểu</button>`
+          footer: `<button type="button" class="btn-auth-submit" style="width:auto; height:38px; padding:0 18px; font-size:0.84rem;" data-dismiss="modal">Đã hiểu</button>`
         });
       });
     }
 
-    // 7. Xử lý Form Validation & Đăng nhập
+    // 6. Xử lý Form Validation & Đăng nhập
     const loginForm = document.getElementById('login-form');
+    const emailInput = document.getElementById('login-email');
     const btnSubmit = document.getElementById('btn-submit');
+    const btnSubmitLabel = document.getElementById('btn-submit-label');
     const groupEmail = document.getElementById('group-email');
     const groupPassword = document.getElementById('group-password');
     const errorEmail = document.getElementById('error-email');
@@ -639,8 +806,8 @@
         if (hasError) return;
 
         if (btnSubmit) {
-          btnSubmit.classList.add('loading');
           btnSubmit.disabled = true;
+          if (btnSubmitLabel) btnSubmitLabel.textContent = 'ĐANG XÁC THỰC...';
         }
 
         try {
@@ -649,7 +816,8 @@
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              email, password,
+              email,
+              password,
               remember: document.getElementById('remember-me').checked
             })
           });
@@ -696,8 +864,8 @@
           toast.error('Không kết nối được server. Hãy mở trang bằng địa chỉ của dotnet run.');
         } finally {
           if (btnSubmit) {
-            btnSubmit.classList.remove('loading');
             btnSubmit.disabled = false;
+            if (btnSubmitLabel) btnSubmitLabel.textContent = 'ĐĂNG NHẬP';
           }
         }
       });

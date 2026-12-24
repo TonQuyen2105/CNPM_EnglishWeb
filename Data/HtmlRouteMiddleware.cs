@@ -71,9 +71,31 @@ namespace CNPM_EnglishLearning.Data
             {
                 _viewMap["/login.html"] = loginFile;
                 _viewMap["/login"] = loginFile;
+                _viewMap["/student-login.html"] = loginFile;
+                _viewMap["/student-login"] = loginFile;
+                _viewMap["/Student/login.html"] = loginFile;
+                _viewMap["/Student/login"] = loginFile;
                 _viewMap["/Account/Login"] = loginFile;
                 _viewMap["/Account/Logout"] = loginFile;
                 _viewMap["/logout"] = loginFile;
+            }
+
+            var teacherLoginFile = Path.Combine(_contentRoot, "teacher-login.html");
+            if (File.Exists(teacherLoginFile))
+            {
+                _viewMap["/teacher-login.html"] = teacherLoginFile;
+                _viewMap["/teacher-login"] = teacherLoginFile;
+                _viewMap["/Teacher/login.html"] = teacherLoginFile;
+                _viewMap["/Teacher/login"] = teacherLoginFile;
+            }
+
+            var adminLoginFile = Path.Combine(_contentRoot, "admin-login.html");
+            if (File.Exists(adminLoginFile))
+            {
+                _viewMap["/admin-login.html"] = adminLoginFile;
+                _viewMap["/admin-login"] = adminLoginFile;
+                _viewMap["/Admin/login.html"] = adminLoginFile;
+                _viewMap["/Admin/login"] = adminLoginFile;
             }
 
             var registerFile = Path.Combine(_contentRoot, "register.html");
@@ -145,11 +167,19 @@ namespace CNPM_EnglishLearning.Data
                     var isNoStorePage =
                         cleanPath.Equals("/login.html", StringComparison.OrdinalIgnoreCase)
                         || cleanPath.Equals("/login", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/student-login.html", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/student-login", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/teacher-login.html", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/teacher-login", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/admin-login.html", StringComparison.OrdinalIgnoreCase)
+                        || cleanPath.Equals("/admin-login", StringComparison.OrdinalIgnoreCase)
                         || cleanPath.StartsWith("/Account/", StringComparison.OrdinalIgnoreCase)
                         || cleanPath.Equals("/logout", StringComparison.OrdinalIgnoreCase)
                         || cleanPath.StartsWith("/Teacher", StringComparison.OrdinalIgnoreCase)
                         || cleanPath.StartsWith("/Areas/Teacher", StringComparison.OrdinalIgnoreCase)
                         || filePath.EndsWith($"{Path.DirectorySeparatorChar}login.html", StringComparison.OrdinalIgnoreCase)
+                        || filePath.EndsWith($"{Path.DirectorySeparatorChar}teacher-login.html", StringComparison.OrdinalIgnoreCase)
+                        || filePath.EndsWith($"{Path.DirectorySeparatorChar}admin-login.html", StringComparison.OrdinalIgnoreCase)
                         || filePath.Contains($"{Path.DirectorySeparatorChar}Teacher{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase);
 
                     if (!isNoStorePage)
