@@ -35,4 +35,3 @@ App_Data/lesson-media/
 
 # Local PostgreSQL override & full SQL dump
 appsettings.Local.json
-Database/local_full_backup.sql
