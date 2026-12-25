@@ -403,13 +403,26 @@
 
       async function loadExamsData() {
         try {
-          const token = localStorage.getItem('student_token') || 'token-student-8';
+          let token = null;
+          try {
+            const rawUser = localStorage.getItem('student_user');
+            if (rawUser) {
+              const u = JSON.parse(rawUser);
+              if (u && u.id && String(u.role || '').toLowerCase() === 'student') {
+                token = 'token-student-' + u.id;
+              }
+            }
+          } catch (_) {}
+          if (!token) token = localStorage.getItem('student_token');
+          const reqHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
           const [examsRes, historyRes] = await Promise.all([
             fetch('/api/v1/student/exams', {
-              headers: { 'Authorization': 'Bearer ' + token }
+              credentials: 'same-origin',
+              headers: reqHeaders
             }),
             fetch('/api/v1/student/user-exams/history', {
-              headers: { 'Authorization': 'Bearer ' + token }
+              credentials: 'same-origin',
+              headers: reqHeaders
             })
           ]);
 

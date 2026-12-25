@@ -585,21 +585,54 @@
         });
       }
 
+      function getStudentAuthHeaders() {
+        const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+        let token = null;
+        try {
+          const rawUser = localStorage.getItem('student_user');
+          if (rawUser) {
+            const u = JSON.parse(rawUser);
+            if (u && u.id && String(u.role || '').toLowerCase() === 'student') {
+              token = 'token-student-' + u.id;
+            }
+          }
+        } catch (_) {}
+        if (!token) {
+          token = localStorage.getItem('student_token');
+        }
+        if (token) {
+          headers['Authorization'] = 'Bearer ' + token;
+        }
+        return headers;
+      }
+
+      async function parseApiJson(res, fallbackMessage) {
+        const text = await res.text();
+        let json = null;
+        if (text) {
+          try {
+            json = JSON.parse(text);
+          } catch (_) {
+            const preview = text.trim().slice(0, 600);
+            throw new Error(`Máy chủ trả về lỗi HTTP ${res.status} (không phải JSON): ${preview || fallbackMessage}`);
+          }
+        }
+        if (!res.ok || !json || !json.success || !json.data) {
+          throw new Error((json && json.message) || `${fallbackMessage} (HTTP ${res.status})`);
+        }
+        return json;
+      }
+
       // Khởi tạo phiên làm bài thi
       async function startSession() {
         try {
           const res = await fetch(`/api/v1/student/exams/${examId}/start`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + (localStorage.getItem('student_token') || 'token-student-8')
-            }
+            credentials: 'same-origin',
+            headers: getStudentAuthHeaders()
           });
 
-          const json = await res.json();
-          if (!json.success || !json.data) {
-            throw new Error(json.message || 'Không thể khởi tạo phiên thi');
-          }
+          const json = await parseApiJson(res, 'Không thể khởi tạo phiên thi');
 
           examSession = json.data;
           renderSessionData();
@@ -849,18 +882,19 @@
           if (!examSession) return;
           try {
             isSavingAnswer = true;
-            await fetch(`/api/v1/student/user-exams/${examSession.user_exam_id}/answers`, {
+            const saveRes = await fetch(`/api/v1/student/user-exams/${examSession.user_exam_id}/answers`, {
               method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + (localStorage.getItem('student_token') || 'token-student-8')
-              },
+              credentials: 'same-origin',
+              headers: getStudentAuthHeaders(),
               body: JSON.stringify({
                 question_id: questionId,
                 selected_option_id: selectedOptionId,
                 text_answer: textAnswer
               })
             });
+            if (!saveRes.ok) {
+              throw new Error(`HTTP ${saveRes.status}`);
+            }
             if (autoSaveStatus) {
               const now = new Date();
               const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1094,16 +1128,11 @@
 
           const res = await fetch(`/api/v1/student/user-exams/${examSession.user_exam_id}/submit`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + (localStorage.getItem('student_token') || 'token-student-8')
-            }
+            credentials: 'same-origin',
+            headers: getStudentAuthHeaders()
           });
 
-          const json = await res.json();
-          if (!json.success || !json.data) {
-            throw new Error(json.message || 'Không thể nộp bài thi');
-          }
+          const json = await parseApiJson(res, 'Không thể nộp bài thi');
 
           isExamSubmitted = true;
           const result = json.data;

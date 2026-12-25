@@ -854,6 +854,7 @@
               localStorage.setItem('teacher_user', JSON.stringify(userPayload));
             } else if (role === 'student') {
               localStorage.setItem('student_user', JSON.stringify(userPayload));
+              localStorage.removeItem('student_token');
             }
             localStorage.removeItem('session_user');
           } catch (_) {}

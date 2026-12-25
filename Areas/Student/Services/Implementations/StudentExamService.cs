@@ -17,6 +17,13 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
         {
         }
 
+        private static DateTime ToUtc(DateTime value) => value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+
         /// <summary>
         /// 6.1. Lấy danh sách bài thi hiện có (thuộc khóa học đã đăng ký hoặc bài thi tự do).
         /// </summary>
@@ -101,8 +108,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
                 var completedAttempts = attempts.Where(a => a.Status != ExamInProgress).ToList();
                 var activeAttempt = attempts
-                    .Where(a => a.Status == ExamInProgress && a.StartedAt.AddMinutes(ex.DurationMinutes) > now)
-                    .OrderByDescending(a => a.StartedAt)
+                    .Where(a => a.Status == ExamInProgress && ToUtc(a.StartedAt).AddMinutes(ex.DurationMinutes) > now)
+                    .OrderByDescending(a => ToUtc(a.StartedAt))
                     .FirstOrDefault();
 
                 var attemptCount = completedAttempts.Count;
@@ -197,14 +204,14 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
             // Đóng tự động các phiên in_progress đã quá thời gian làm bài
             var expiredSessions = existingUserExams
-                .Where(ue => ue.Status == ExamInProgress && ue.StartedAt.AddMinutes(exam.DurationMinutes) <= now)
+                .Where(ue => ue.Status == ExamInProgress && ToUtc(ue.StartedAt).AddMinutes(exam.DurationMinutes) <= now)
                 .ToList();
 
             if (expiredSessions.Count > 0)
             {
                 foreach (var expired in expiredSessions)
                 {
-                    expired.SubmittedAt = expired.StartedAt.AddMinutes(exam.DurationMinutes);
+                    expired.SubmittedAt = ToUtc(expired.StartedAt).AddMinutes(exam.DurationMinutes);
                     expired.TotalScore ??= 0m;
                     expired.Status = ExamFailed;
                 }
@@ -213,7 +220,7 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
             // Nếu vẫn còn phiên in_progress chưa hết giờ thì trả về phiên đó kèm các đáp án nháp đã lưu
             var activeSession = existingUserExams
-                .FirstOrDefault(ue => ue.Status == ExamInProgress && ue.StartedAt.AddMinutes(exam.DurationMinutes) > now);
+                .FirstOrDefault(ue => ue.Status == ExamInProgress && ToUtc(ue.StartedAt).AddMinutes(exam.DurationMinutes) > now);
 
             if (activeSession == null)
             {
@@ -329,7 +336,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 };
             }).ToList();
 
-            var expiresAt = activeSession.StartedAt.AddMinutes(exam.DurationMinutes);
+            var startedAtUtc = ToUtc(activeSession.StartedAt);
+            var expiresAt = startedAtUtc.AddMinutes(exam.DurationMinutes);
             var remainingSeconds = (int)Math.Max(0, (expiresAt - now).TotalSeconds);
 
             var sessionDto = new ExamSessionStartDto
@@ -339,7 +347,7 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 ExamTitle = exam.Title,
                 AttemptNumber = activeSession.AttemptNumber,
                 DurationMinutes = exam.DurationMinutes,
-                StartedAt = activeSession.StartedAt,
+                StartedAt = startedAtUtc,
                 ExpiresAt = expiresAt,
                 RemainingSeconds = remainingSeconds,
                 Status = activeSession.Status,
@@ -384,7 +392,7 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 return ServiceResult<SaveExamAnswerResponseDto>.BadRequest("Phiên thi này đã kết thúc, không thể lưu thay đổi đáp án.");
             }
 
-            var expiresAt = userExam.StartedAt.AddMinutes(sessionInfo.DurationMinutes);
+            var expiresAt = ToUtc(userExam.StartedAt).AddMinutes(sessionInfo.DurationMinutes);
             if (DateTime.UtcNow > expiresAt.AddMinutes(1)) // Ân hạn 1 phút cho độ trễ mạng
             {
                 return ServiceResult<SaveExamAnswerResponseDto>.BadRequest("Đã hết thời gian làm bài thi.");
@@ -622,14 +630,15 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
             await Db.SaveChangesAsync();
 
-            var durationSeconds = (int)Math.Max(0, (now - userExam.StartedAt).TotalSeconds);
+            var startedAtUtc = ToUtc(userExam.StartedAt);
+            var durationSeconds = (int)Math.Max(0, (now - startedAtUtc).TotalSeconds);
 
             var resultDto = new SubmitExamResultDto
             {
                 UserExamId = userExam.Id,
                 ExamId = exam.Id,
                 ExamTitle = exam.Title,
-                StartedAt = userExam.StartedAt,
+                StartedAt = startedAtUtc,
                 SubmittedAt = now,
                 DurationSeconds = durationSeconds,
                 TotalQuestions = examQuestions.Count,
@@ -716,8 +725,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
 
             var historyDtos = rawHistory.Select(item =>
             {
-                var endTime = item.SubmittedAt ?? item.StartedAt;
-                var durationSec = (int)Math.Max(0, (endTime - item.StartedAt).TotalSeconds);
+                var startedAtUtc = ToUtc(item.StartedAt);
+                var submittedAtUtc = item.SubmittedAt.HasValue ? ToUtc(item.SubmittedAt.Value) : (DateTime?)null;
+                var endTime = submittedAtUtc ?? startedAtUtc;
+                var durationSec = (int)Math.Max(0, (endTime - startedAtUtc).TotalSeconds);
                 var isGraded = (item.Status == ExamPassed || item.Status == ExamFailed);
 
                 var enrolledClass = item.CourseId.HasValue 
@@ -735,8 +746,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                     ClassName = enrolledClass?.ClassName,
                     ClassCode = enrolledClass?.ClassCode,
                     AttemptNumber = item.AttemptNumber,
-                    StartedAt = item.StartedAt,
-                    SubmittedAt = item.SubmittedAt,
+                    StartedAt = startedAtUtc,
+                    SubmittedAt = submittedAtUtc,
                     DurationSeconds = durationSec,
                     CorrectAnswersCount = isGraded ? correctCountByUserExam.GetValueOrDefault(item.Id, 0) : 0,
                     TotalQuestions = totalQuestionsByExam.GetValueOrDefault(item.ExamId, 0),
@@ -883,8 +894,10 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 };
             }).ToList();
 
-            var endTime = userExam.SubmittedAt ?? userExam.StartedAt;
-            var durationSeconds = (int)Math.Max(0, (endTime - userExam.StartedAt).TotalSeconds);
+            var startedAtUtc = ToUtc(userExam.StartedAt);
+            var submittedAtUtc = userExam.SubmittedAt.HasValue ? ToUtc(userExam.SubmittedAt.Value) : (DateTime?)null;
+            var endTime = submittedAtUtc ?? startedAtUtc;
+            var durationSeconds = (int)Math.Max(0, (endTime - startedAtUtc).TotalSeconds);
 
             CourseClass? enrolledClass = null;
             if (exam.CourseId.HasValue)
@@ -908,8 +921,8 @@ namespace CNPM_EnglishLearning.Areas.Student.Services.Implementations
                 ClassName = enrolledClass?.ClassName,
                 ClassCode = enrolledClass?.ClassCode,
                 AttemptNumber = userExam.AttemptNumber,
-                StartedAt = userExam.StartedAt,
-                SubmittedAt = userExam.SubmittedAt,
+                StartedAt = startedAtUtc,
+                SubmittedAt = submittedAtUtc,
                 DurationSeconds = durationSeconds,
                 TotalScore = userExam.TotalScore,
                 PassScore = exam.PassScore,

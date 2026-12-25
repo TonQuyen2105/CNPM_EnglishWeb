@@ -291,13 +291,25 @@
       }
 
       try {
-        const token = localStorage.getItem('student_token') || 'token-student-8';
+        let token = null;
+        try {
+          const rawUser = localStorage.getItem('student_user');
+          if (rawUser) {
+            const u = JSON.parse(rawUser);
+            if (u && u.id && String(u.role || '').toLowerCase() === 'student') {
+              token = 'token-student-' + u.id;
+            }
+          }
+        } catch (_) {}
+        if (!token) token = localStorage.getItem('student_token');
+        const reqHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
         let targetId = userExamId;
 
         // Nếu không có userExamId trên URL, tự động tìm bài nộp mới nhất của học sinh
         if (!targetId) {
           const histRes = await fetch('/api/v1/student/user-exams/history', {
-            headers: { 'Authorization': 'Bearer ' + token }
+            credentials: 'same-origin',
+            headers: reqHeaders
           });
           const histJson = await histRes.json();
           if (histJson.success && Array.isArray(histJson.data) && histJson.data.length > 0) {
@@ -311,7 +323,8 @@
         }
 
         const res = await fetch(`/api/v1/student/user-exams/${targetId}/review`, {
-          headers: { 'Authorization': 'Bearer ' + token }
+          credentials: 'same-origin',
+          headers: reqHeaders
         });
         const json = await res.json();
 
